@@ -1,0 +1,69 @@
+<?php
+
+use App\Http\Controllers\BranchController;
+use App\Http\Controllers\CounterController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\TokenController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\RoleController;
+
+Route::prefix('user')->group(function () {
+    Route::post('/create', [UserController::class, 'create']);
+    Route::post('/login', [UserController::class, 'login']);
+    Route::post('/logout', [UserController::class, 'logout'])->middleware("auth:sanctum");
+
+    Route::patch('/update/{id}', [UserController::class, 'update']);
+    Route::patch('/update/password/{id}', [UserController::class, 'updatePassword']);
+    Route::patch('/archive/{id}', [UserController::class, 'archive']);
+    Route::patch('/restore/{id}', [UserController::class, 'restore']);
+
+    Route::get('/getusers', [UserController::class, 'getUsers']);
+    Route::get('/getuser/{id}', [UserController::class, 'getUserById']);
+});
+
+
+Route::prefix('role')->group(function () {
+    Route::get('/show', [RoleController::class, 'show']);
+});
+
+Route::prefix('branch')->group(function () {
+    Route::post('/create', [BranchController::class, 'create']);
+
+    Route::patch('/update/{id}', [BranchController::class, 'update']);
+    Route::patch('/update/status/{id}/{status}', [BranchController::class, 'updateActiveStatus']);
+    Route::patch('/archive/{id}', [BranchController::class, 'archive']);
+    Route::patch('/restore/{id}', [BranchController::class, 'restore']);
+
+    Route::get('/getbranches', [BranchController::class, 'getBranches']);
+    Route::get('/getbranch/{id}', [BranchController::class, 'getBranchById']);
+});
+
+Route::prefix('service')->group(function () {
+    Route::post('/create', [ServiceController::class, 'create']);
+
+    Route::patch('/update/{id}', [ServiceController::class, 'update']);
+    Route::patch('/archive/{id}', [ServiceController::class, 'archive']);
+    Route::patch('/restore/{id}', [ServiceController::class, 'restore']);
+
+    Route::get('/getservices', [ServiceController::class, 'getServices']);
+    Route::get('/getservice/{id}', [ServiceController::class, 'getServiceById']);
+});
+
+Route::prefix('counter')->group(function () {
+    Route::post('create/{branch_id}', [CounterController::class, 'create']);
+
+    Route::patch('update/{id}', [CounterController::class, 'update']);
+    Route::patch('archive/{id}', [CounterController::class, 'archive']);
+    Route::patch('restore/{id}', [CounterController::class, 'restore']);
+
+    Route::get('/getcounters/{branch_id}', [CounterController::class, 'getBranchCounters']);
+    Route::get('/getcounter/{id}', [CounterController::class, 'getCounterById']);
+});
+
+Route::prefix('token')->group(function() {
+    Route::post('/create/{branch_id}/{counter_id}/{service_id}/{user_id}', [TokenController::class, 'create']);
+    Route::patch('/update/status/{id}/{status}', [TokenController::class, 'updateStatus']);
+    Route::patch('/redirect/{id}', [TokenController::class, 'redirect']);
+});
