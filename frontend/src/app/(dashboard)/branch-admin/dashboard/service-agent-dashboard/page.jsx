@@ -1,15 +1,12 @@
-// import Search from '@/app/my-components/Search'
-
-import CardUser from '@/views/card-basic/CardUser'
+'use client'
 import CustomCard from '@/views/card-basic/CustomCard'
 import Table from '@/views/dashboard/Table'
 import { Button } from '@mui/material'
 import { Cog } from 'lucide-react'
 import { Activity } from 'lucide-react'
-import { Archive } from 'lucide-react'
-import { ShieldX } from 'lucide-react'
-import { Building2 } from 'lucide-react'
-import React from 'react'
+import React, { useState } from 'react'
+import RemoveAgent from '@/app/(dashboard)/branch-admin/dialog/RemoveAgent'
+import ArchiveAgent from '@/app/(dashboard)/branch-admin/dialog/ArchiveAgent'
 
 function Page() {
   const data = [
@@ -35,6 +32,34 @@ function Page() {
       status: 'archive'
     }
   ]
+
+  const actions = [
+    {
+      label: 'Assign Counter', action: 'navigate', link: ''
+    },
+    {
+      label: 'Change Counter', action: 'dialog',
+    },
+    {
+      label: 'Remove as Agent', action: 'dialog',
+    },
+    {
+      label: 'Archive Agent', action: 'dialog',
+    }
+  ]
+
+  const [openDialog, setOpenDialog] = useState(false);
+  const [dialogLabel, setDialogLabel] = useState();
+
+  const handleDialog = (open, label) => {
+    setOpenDialog(open);
+    setDialogLabel(label);
+  }
+
+  const closeDialog = () => {
+    setOpenDialog(false);
+    setDialogLabel('');
+  }
 
   return (
     <div>
@@ -62,8 +87,18 @@ function Page() {
         <Table
           column_name={['#', 'Name', 'Email', 'City', 'Assigned Counter No', 'Status', 'Actions']}
           table_data={data}
-          actions={['Assign Counter', 'Change Counter', 'Remove as Agent', 'Archive']}
+          actions={actions}
+          handleDialog={handleDialog}
         />
+
+        {openDialog && dialogLabel === 'Remove as Agent' && (
+          <RemoveAgent open={openDialog} onClose={closeDialog} />
+        )}
+
+        {openDialog && dialogLabel === 'Archive Agent' && (
+          <ArchiveAgent open={openDialog} onClose={closeDialog} />
+        )}
+
       </div>
     </div>
   )

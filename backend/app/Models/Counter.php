@@ -11,4 +11,16 @@ class Counter extends Model
 
     public $timestamps = true;
     protected $guarded = [];
+
+    public function services()
+    {
+        return $this->belongsToMany(Service::class)
+            ->withPivot('est_wait_time', 'service_status')
+            ->withTimestamps();
+    }
+
+    public function agents()
+    {
+        return $this->hasMany(User::class);
+    }
 }

@@ -7,14 +7,14 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import {
   Pagination,
   PaginationContent,
-  PaginationEllipsis,
   PaginationItem,
   PaginationLink,
   PaginationNext,
   PaginationPrevious
 } from '@/components/ui/pagination'
+import { useRouter } from 'next/navigation'
 
-const Table = ({ column_name, table_data, actions, onAction }) => {
+const Table = ({ column_name, table_data, actions, handleDialog }) => {
   const [currentPage, setCurrentPage] = useState(1)
   const recordsPerPage = 10
   const totalPages = Math.ceil((table_data?.length || 0) / recordsPerPage)
@@ -30,7 +30,7 @@ const Table = ({ column_name, table_data, actions, onAction }) => {
     } else if (['inactive', 'banned', 'cancel'].includes(status?.toLowerCase())) {
       badgeColor = 'bg-red-100'
       textColor = 'text-red-700'
-    } else {
+    } else if ('archive'.includes(status?.toLowerCase())) {
       badgeColor = 'bg-gray-100'
       textColor = 'text-gray-700'
     }
@@ -38,6 +38,14 @@ const Table = ({ column_name, table_data, actions, onAction }) => {
   }
 
   const keys = Object.keys(table_data[0])
+  const router = useRouter();
+  const handleAction = (action) => {
+    if (action.action === 'dialog') {
+      handleDialog(true, action.label);
+    } else if (action.action === 'navigate') {
+      router.push(action.link);
+    }
+  }
 
   return (
     <Card>
@@ -79,12 +87,9 @@ const Table = ({ column_name, table_data, actions, onAction }) => {
                       {actions.map((action, i) => (
                         <DropdownMenuItem
                           key={i}
-                          onClick={() => onAction(action, row)} // 👈 Calls parent handler
-                          className={`${
-                            action.toLowerCase().includes('archive') ? 'text-red-600 focus:text-red-600' : ''
-                          }`}
+                          onClick={(() => handleAction(action))}
                         >
-                          {action}
+                          {action.label}
                         </DropdownMenuItem>
                       ))}
                     </DropdownMenuContent>
@@ -97,30 +102,32 @@ const Table = ({ column_name, table_data, actions, onAction }) => {
       </div>
 
       {/* Pagination visible only if >10 records */}
-      {table_data.length > recordsPerPage && (
-        <div className='flex justify-center items-center py-4'>
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious href='#' onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} />
-              </PaginationItem>
-
-              {[...Array(totalPages)].map((_, i) => (
-                <PaginationItem key={i}>
-                  <PaginationLink href='#' isActive={currentPage === i + 1} onClick={() => setCurrentPage(i + 1)}>
-                    {i + 1}
-                  </PaginationLink>
+      {
+        table_data.length > recordsPerPage && (
+          <div className='flex justify-center items-center py-4'>
+            <Pagination>
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious href='#' onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} />
                 </PaginationItem>
-              ))}
 
-              <PaginationItem>
-                <PaginationNext href='#' onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
-      )}
-    </Card>
+                {[...Array(totalPages)].map((_, i) => (
+                  <PaginationItem key={i}>
+                    <PaginationLink href='#' isActive={currentPage === i + 1} onClick={() => setCurrentPage(i + 1)}>
+                      {i + 1}
+                    </PaginationLink>
+                  </PaginationItem>
+                ))}
+
+                <PaginationItem>
+                  <PaginationNext href='#' onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          </div>
+        )
+      }
+    </Card >
   )
 }
 

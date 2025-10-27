@@ -20,7 +20,7 @@ const CardUser = () => {
             <span className='p-3 bg-white rounded-xl shadow-sm'>
               <Wrench size={36} className='text-blue-700' />
             </span>
-            <h1 className='text-white text-3xl font-semibold'>Add Branch</h1>
+            <h1 className='text-white text-3xl font-semibold'>Update Branch</h1>
           </div>
           <p className='text-blue-100 mt-2 text-sm tracking-wide'>Create a new branch and configure its details</p>
         </div>

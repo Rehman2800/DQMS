@@ -1,16 +1,14 @@
-// import Search from '@/app/my-components/Search'
+'use client'
 
-import CardUser from '@/views/card-basic/CardUser'
 import CustomCard from '@/views/card-basic/CustomCard'
 import Table from '@/views/dashboard/Table'
-import { Button } from '@mui/material'
 import { MapPin } from 'lucide-react'
 import { Cog } from 'lucide-react'
 import { Activity } from 'lucide-react'
-import { Archive } from 'lucide-react'
 import { ShieldX } from 'lucide-react'
-import { Building2 } from 'lucide-react'
-import React from 'react'
+import React, { useState } from 'react'
+import MakeBranchAdmin from '@/app/(dashboard)/admin/dialog/MakeBranchAdmin'
+import MakeServiceAgent from '@/app/(dashboard)/admin/dialog/MakeServiceAgent'
 
 function Page() {
   const data = [
@@ -40,6 +38,31 @@ function Page() {
     }
   ]
 
+  const actions = [
+    {
+      label: 'Make Branch Admin', action: 'dialog',
+    },
+    {
+      label: 'Make Service Agent', action: 'dialog',
+    },
+    {
+      label: 'View Profile', action: 'navigate', link: ''
+    }
+  ]
+
+  const [openDialog, setOpenDialog] = useState(false);
+  const [dialogLabel, setDialogLabel] = useState('');
+
+  const handleDialog = (open, label) => {
+    setOpenDialog(open);
+    setDialogLabel(label);
+  }
+
+  const closeDialog = () => {
+    setOpenDialog(false);
+    setDialogLabel('');
+  }
+
   return (
     <div>
       <div className='my-5 flex justify-between'>
@@ -63,8 +86,20 @@ function Page() {
         <Table
           column_name={['#', 'Name', 'Email', 'City', 'Role', 'Assigned Branch', 'Status', 'Actions']}
           table_data={data}
-          actions={['Make branch Admin', 'Make Service Agent', 'View Profile']}
+          actions={actions}
+          handleDialog={handleDialog}
         />
+        {
+          openDialog && dialogLabel === 'Make Branch Admin' && (
+            <MakeBranchAdmin open={openDialog} onClose={closeDialog} />
+          )
+        }
+
+        {
+          openDialog && dialogLabel === 'Make Service Agent' && (
+            <MakeServiceAgent open={openDialog} onClose={closeDialog} />
+          )
+        }
       </div>
     </div>
   )

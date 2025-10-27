@@ -1,4 +1,5 @@
 // import Search from '@/app/my-components/Search'
+'use client'
 
 import CustomCard from '@/views/card-basic/CustomCard'
 import Table from '@/views/dashboard/Table'
@@ -8,7 +9,8 @@ import { Activity } from 'lucide-react'
 import { Archive } from 'lucide-react'
 import { ShieldX } from 'lucide-react'
 
-import React from 'react'
+import React, { useState } from 'react'
+import ArchiveService from '@/app/(dashboard)/admin/dialog/ArchiveService' // optional if using another dialog
 
 function Page() {
   const data = [
@@ -31,6 +33,29 @@ function Page() {
       status: 'archive'
     }
   ]
+
+  const actions = [
+    {
+      label: 'Edit Service', action: 'navigate', link: '/admin/forms/update-service'
+    },
+    {
+      label: 'Archive Service', action: 'dialog',
+    },
+
+  ]
+
+  const [openDialog, setOpenDialog] = useState(false);
+  const [dialogLabel, setDialogLabel] = useState();
+
+  const handleDialog = (open, label) => {
+    setOpenDialog(open);
+    setDialogLabel(label);
+  }
+
+  const closeDialog = () => {
+    setOpenDialog(false);
+    setDialogLabel('');
+  }
 
   return (
     <div>
@@ -59,8 +84,14 @@ function Page() {
         <Table
           column_name={['#', 'Code', 'Name', 'Assigned Counters', 'Status', 'Actions']}
           table_data={data}
-          actions={['Edit Service', 'Archive Service']}
+          actions={actions}
+          handleDialog={handleDialog}
         />
+        {
+          openDialog && dialogLabel === 'Archive Service' && (
+            <ArchiveService open={openDialog} onClose={closeDialog} />
+          )
+        }
       </div>
     </div>
   )

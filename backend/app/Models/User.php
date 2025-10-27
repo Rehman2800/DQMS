@@ -21,6 +21,15 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $guarded = [];
 
+    public function roles() {
+        return $this->belongsToMany(User::class);
+    }
+
+    public function counters() {
+        return $this->belongsTo()
+    }
+
+
     // Mutators
     protected function firstName(): Attribute
     {

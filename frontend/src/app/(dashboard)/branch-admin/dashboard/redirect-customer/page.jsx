@@ -1,15 +1,9 @@
 // import Search from '@/app/my-components/Search'
+'use client'
 
-import CardUser from '@/views/card-basic/CardUser'
-import CustomCard from '@/views/card-basic/CustomCard'
+import React, { useState } from 'react'
 import Table from '@/views/dashboard/Table'
-import { Button } from '@mui/material'
-import { Cog } from 'lucide-react'
-import { Activity } from 'lucide-react'
-import { Archive } from 'lucide-react'
-import { ShieldX } from 'lucide-react'
-import { Building2 } from 'lucide-react'
-import React from 'react'
+import CancelToken from '@/app/(dashboard)/branch-admin/dialog/CancelToken'
 
 function Page() {
   const data = [
@@ -22,6 +16,28 @@ function Page() {
       redirect_reason: 'System down'
     }
   ]
+
+  const actions = [
+    {
+      label: 'Redirect Token', action: 'navigate', link: '/branch-admin/pages/redirect-token'
+    },
+    {
+      label: 'Cancel Token', action: 'dialog', link: ''
+    }
+  ]
+
+  const [openDialog, setOpenDialog] = useState(false);
+  const [dialogLabel, setDialogLabel] = useState();
+
+  const handleDialog = (open, label) => {
+    setOpenDialog(open);
+    setDialogLabel(label);
+  }
+
+  const closeDialog = () => {
+    setOpenDialog(false);
+    setDialogLabel('');
+  }
 
   return (
     <div>
@@ -39,8 +55,13 @@ function Page() {
         <Table
           column_name={['#', 'Name', 'Token Number', 'Service', 'Counter No', 'Agent', 'Redirect Reason', 'Actions']}
           table_data={data}
-          actions={['Redirect Token', 'Cancel Token']}
+          actions={actions}
+          handleDialog={handleDialog}
         />
+
+        {openDialog && dialogLabel === 'Cancel Token' && (
+          <CancelToken open={openDialog} onClose={closeDialog} />
+        )}
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 // import Search from '@/app/my-components/Search'
-
+'use client'
 import CardUser from '@/views/card-basic/CardUser'
 import CustomCard from '@/views/card-basic/CustomCard'
 import Table from '@/views/dashboard/Table'
@@ -8,7 +8,8 @@ import { Activity } from 'lucide-react'
 import { Archive } from 'lucide-react'
 import { ShieldX } from 'lucide-react'
 import { Building2 } from 'lucide-react'
-import React from 'react'
+import React, { useState } from 'react'
+import ArchiveBranch from '@/app/(dashboard)/admin/dialog/ArchiveBranch' // optional if using another dialog
 
 function Page() {
   const data = [
@@ -54,6 +55,24 @@ function Page() {
     }
   ]
 
+  const actions = [
+    { label: 'Manage Branch', action: 'navigate', link: '/admin/forms/update-branch' },
+    { label: 'Archive Branch', action: 'dialog' },
+  ]
+
+  const [openDialog, setOpenDialog] = useState(false);
+  const [dialogLabel, setDialogLabel] = useState();
+
+  const handleDialog = (open, label) => {
+    setOpenDialog(open);
+    setDialogLabel(label);
+  }
+
+  const closeDialog = () => {
+    setOpenDialog(false);
+    setDialogLabel('');
+  }
+
   return (
     <div>
       <div className='my-5 flex justify-between'>
@@ -81,8 +100,13 @@ function Page() {
         <Table
           column_name={['#', 'Branch Code', 'Name', 'City', 'Branch Admin', 'Total Counters', 'Status', 'Actions']}
           table_data={data}
-          actions={['Edit Branch', 'Archive Branch']}
-        ></Table>
+          actions={actions}
+          handleDialog={handleDialog}
+        />
+
+        {openDialog && dialogLabel === 'Archive Branch' && (
+          <ArchiveBranch open={openDialog} onClose={closeDialog} />
+        )}
       </div>
     </div>
   )
