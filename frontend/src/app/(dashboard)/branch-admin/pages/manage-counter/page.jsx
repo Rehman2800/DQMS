@@ -1,93 +1,116 @@
-// import Search from '@/app/my-components/Search'
-'use client';
-
-import CustomCard from '@/views/card-basic/CustomCard'
-import Table from '@/views/dashboard/Table'
-import { Cog } from 'lucide-react'
-import { Activity } from 'lucide-react'
-import { ShieldX } from 'lucide-react'
+'use client'
 
 import React, { useState } from 'react'
-import MarkInactive from '@/app/(dashboard)/branch-admin/dialog/MarkInactive';
-import RemoveService from '@/app/(dashboard)/branch-admin/dialog/RemoveService';
-import { Button } from '@mui/material';
+import CustomCard from '@/views/card-basic/CustomCard'
+import Table from '@/views/dashboard/Table'
+import { Cog, Activity, ShieldX } from 'lucide-react'
+import MarkInactive from '@/app/(dashboard)/branch-admin/dialog/MarkInactive'
+import RemoveService from '@/app/(dashboard)/branch-admin/dialog/RemoveService'
+import { Button } from '@mui/material'
 
-
-function Page() {
+const ManageCounterPage = () => {
   const data = [
     {
-      service_code: 'Sr-100',
+      service_code: 'SR-100',
       service_name: 'Cash Deposit',
       avg_wait_time: '34',
-      status: 'active'
+      status: 'Active'
+    },
+    {
+      service_code: 'SR-200',
+      service_name: 'Utility Bill Payment',
+      avg_wait_time: '28',
+      status: 'Inactive'
     }
   ]
 
   const actions = [
-    {
-      label: 'Mark Inactive',
-      action: 'dialog',
-    },
-    {
-      label: 'Remove Service',
-      action: 'dialog',
-    }
+    { label: 'Mark Inactive', action: 'dialog' },
+    { label: 'Remove Service', action: 'dialog' }
   ]
 
-  const [openDialog, setOpenDialog] = useState(false);
-  const [dialogLabel, setDialogLabel] = useState();
+  const [openDialog, setOpenDialog] = useState(false)
+  const [dialogLabel, setDialogLabel] = useState('')
 
   const handleDialog = (open, label) => {
-    setOpenDialog(open);
-    setDialogLabel(label);
+    setOpenDialog(open)
+    setDialogLabel(label)
   }
 
   const closeDialog = () => {
-    setOpenDialog(false);
-    setDialogLabel('');
+    setOpenDialog(false)
+    setDialogLabel('')
   }
 
   return (
-    <div>
-      <div className='flex justify-between'>
+    <div className='p-8'>
+      {/* Page Header */}
+      <div className='bg-gradient-to-r from-green-600 via-emerald-500 to-green-700 text-white p-8 rounded-2xl shadow-lg mb-10 flex justify-between items-center'>
         <div>
-          <h1 className='my-10'>Counter 1</h1>
-          <h2>Assigned Agents: Ali, Asif</h2>
+          <h1 className='text-3xl font-bold tracking-wide'>Manage Counter</h1>
+          <p className='text-lg mt-1 opacity-90'>
+            Counter <span className='font-semibold'>#1</span> — Assigned Agents: <span className='font-semibold'>Ali, Asif</span>
+          </p>
         </div>
-        <div className='mt-10'>
-          <Button variant='contained' color='error'>Close Booking</Button>
-          <Button className='ml-3' variant='contained' color='warning'>Close Counter</Button>
+
+        <div className='flex gap-3'>
+          <Button
+            variant='contained'
+            color='error'
+            sx={{
+              borderRadius: '12px',
+              px: 3,
+              py: 1,
+              textTransform: 'none',
+              fontWeight: 600
+            }}
+          >
+            Close Booking
+          </Button>
+          <Button
+            variant='contained'
+            color='warning'
+            sx={{
+              borderRadius: '12px',
+              px: 3,
+              py: 1,
+              textTransform: 'none',
+              fontWeight: 600
+            }}
+          >
+            Close Counter
+          </Button>
         </div>
-      </div>
-      <div className='my-5 flex justify-between'>
-        <CustomCard color='blue' heading='Total Services' icon={Cog} number='3'></CustomCard>
-        <CustomCard color='green' heading='Active Services' icon={Activity} number='3'></CustomCard>
-        <CustomCard color='red' heading='Inactive Services' icon={ShieldX} number='3'></CustomCard>
       </div>
 
-      <div className='mt-12'>
+      {/* Statistic Cards */}
+      <div className='flex flex-wrap justify-between gap-6 mb-12'>
+        <CustomCard color='blue' heading='Total Services' icon={Cog} number='3' />
+        <CustomCard color='green' heading='Active Services' icon={Activity} number='2' />
+        <CustomCard color='red' heading='Inactive Services' icon={ShieldX} number='1' />
+      </div>
+
+      {/* Services Table */}
+      <div className='bg-white rounded-2xl shadow-md p-6'>
+        <h3 className='text-xl font-semibold text-gray-800 mb-4'>Services on This Counter</h3>
         <Table
-          column_name={['#', 'Service Code', 'Service Name', 'Avg wait time', 'Status', 'Actions']}
+          column_name={['#', 'Service Code', 'Service Name', 'Avg Wait Time (min)', 'Status', 'Actions']}
           table_data={data}
           actions={actions}
           handleDialog={handleDialog}
         />
 
-        {
-          openDialog && dialogLabel === 'Mark Inactive' && (
-            <MarkInactive open={openDialog} onClose={closeDialog} />
-          )
-        }
+        {/* Dialogs */}
+        {openDialog && dialogLabel === 'Mark Inactive' && (
+          <MarkInactive open={openDialog} onClose={closeDialog} />
+        )}
 
-        {
-          openDialog && dialogLabel === 'Remove Service' && (
-            <RemoveService open={openDialog} onClose={closeDialog} />
-          )
-        }
-
+        {openDialog && dialogLabel === 'Remove Service' && (
+          <RemoveService open={openDialog} onClose={closeDialog} />
+        )}
       </div>
     </div>
   )
 }
 
-export default Page
+export default ManageCounterPage

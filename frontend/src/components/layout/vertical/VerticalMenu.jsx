@@ -1,263 +1,388 @@
-// MUI Imports
-import Chip from '@mui/material/Chip'
-import { useTheme } from '@mui/material/styles'
+'use client'
 
-// Third-party Imports
-import PerfectScrollbar from 'react-perfect-scrollbar'
+import React, { useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import {
+  Drawer,
+  List,
+  ListItemButton,
+  ListItemText,
+  Collapse,
+  Divider,
+  Typography,
+  Box,
+  IconButton,
+  useMediaQuery
+} from '@mui/material'
+import {
+  ChevronLeft,
+  ChevronDown,
+  ChevronUp,
+  Menu as MenuIcon,
+  Users,
+  Settings,
+  LayoutDashboard,
+  Building2,
+  PlusCircle,
+  Monitor,
+  Banknote
+} from 'lucide-react'
 
-// Component Imports
-import { Menu, SubMenu, MenuItem, MenuSection } from '@menu/vertical-menu'
+// === Reusable design tokens ===
+const COLORS = {
+  primary: '#6d28d9',
+  hoverBg: 'rgba(124,58,237,0.08)',
+  activeBg: 'rgba(124,58,237,0.15)'
+}
+const SIZES = { mainItem: 38, subItem: 34 }
 
-// Hook Imports
-import useVerticalNav from '@menu/hooks/useVerticalNav'
+export default function Sidebar() {
+  const [drawerOpen, setDrawerOpen] = useState(true)
+  const [openSections, setOpenSections] = useState({
+    admin: false,
+    branchAdmin: false,
+    serviceAgent: false,
+    user: false
+  })
+  const isMobile = useMediaQuery('(max-width:900px)')
+  const pathname = usePathname()
 
-// Styled Component Imports
-import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNavExpandIcon'
+  const toggleSection = (section) =>
+    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }))
 
-// Style Imports
-import menuItemStyles from '@core/styles/vertical/menuItemStyles'
-import menuSectionStyles from '@core/styles/vertical/menuSectionStyles'
-
-const RenderExpandIcon = ({ open, transitionDuration }) => (
-  <StyledVerticalNavExpandIcon open={open} transitionDuration={transitionDuration}>
-    <i className='ri-arrow-right-s-line' />
-  </StyledVerticalNavExpandIcon>
-)
-
-const VerticalMenu = ({ scrollMenu }) => {
-  // Hooks
-  const theme = useTheme()
-  const { isBreakpointReached, transitionDuration } = useVerticalNav()
-  const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
+  const userRoles = ['admin', 'branchAdmin', 'serviceAgent', 'user']
 
   return (
-    // eslint-disable-next-line lines-around-comment
-    /* Custom scrollbar instead of browser scroll, remove if you want browser scroll only */
-    <ScrollWrapper
-      {...(isBreakpointReached
-        ? {
-            className: 'bs-full overflow-y-auto overflow-x-hidden',
-            onScroll: container => scrollMenu(container, false)
+    <Box sx={{ display: 'flex' }}>
+      {/* Toggle Button when closed */}
+      {!drawerOpen && (
+        <IconButton
+          onClick={() => setDrawerOpen(true)}
+          aria-label="Open menu"
+          sx={{
+            position: 'fixed',
+            top: 16,
+            left: 16,
+            zIndex: 1300,
+            background: `linear-gradient(135deg, ${COLORS.primary}, #8b5cf6)`,
+            color: 'white',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+            '&:hover': { background: 'linear-gradient(135deg, #7c3aed, #9d8aff)' }
+          }}>
+          <MenuIcon size={20} />
+        </IconButton>
+      )}
+
+      {/* Sidebar Drawer */}
+      <Drawer
+        variant={isMobile ? 'temporary' : 'persistent'}
+        anchor="left"
+        open={drawerOpen}
+        onClose={() => isMobile && setDrawerOpen(false)}
+        sx={{
+          '& .MuiDrawer-paper': {
+            width: 260,
+            background: 'linear-gradient(160deg, #fafaff 0%, #ffffff 100%)',
+            borderRight: `1px solid ${COLORS.hoverBg}`,
+            boxShadow: '4px 0 12px rgba(0,0,0,0.08)',
+            transition: 'all 0.3s ease'
           }
-        : {
-            options: { wheelPropagation: false, suppressScrollX: true },
-            onScrollY: container => scrollMenu(container, true)
-          })}
-    >
-      {/* Incase you also want to scroll NavHeader to scroll with Vertical Menu, remove NavHeader from above and paste it below this comment */}
-      {/* Vertical Menu */}
-      <Menu
-        menuItemStyles={menuItemStyles(theme)}
-        renderExpandIcon={({ open }) => <RenderExpandIcon open={open} transitionDuration={transitionDuration} />}
-        renderExpandedMenuItemIcon={{ icon: <i className='ri-circle-line' /> }}
-        menuSectionStyles={menuSectionStyles(theme)}
-      >
-        <SubMenu
-          label='Dashboards'
-          icon={<i className='ri-home-smile-line' />}
-          suffix={<Chip label='5' size='small' color='error' />}
-        >
-          <MenuSection label='Branch Management'>
-            <MenuItem href='#'>Branch List</MenuItem>
-            <MenuItem href='#'>Add Branch</MenuItem>
-          </MenuSection>
+        }}>
+        {/* Header */}
+        <Box
+          sx={{
+            p: 2.2,
+            px: 3,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            background: `linear-gradient(135deg, ${COLORS.primary}, #7c3aed)`,
+            color: 'white'
+          }}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            DQMS Panel
+          </Typography>
+          <IconButton
+            aria-label="Close menu"
+            sx={{ color: 'white', '&:hover': { background: 'rgba(255,255,255,0.2)' } }}
+            onClick={() => setDrawerOpen(false)}>
+            <ChevronLeft size={18} />
+          </IconButton>
+        </Box>
 
-          <MenuSection label='Branch Admin Management'>
-            <MenuItem href='/'>Branch Admin List</MenuItem>
-          </MenuSection>
+        {/* === Menu List === */}
+        <List sx={{ mt: 1, flexGrow: 1, px: 1 }}>
+          {/* ADMIN SECTION */}
+          {userRoles.includes('admin') && (
+            <>
+              <SectionLabel text="Admin Section" />
+              <CollapsibleSection
+                title="Admin"
+                icon={<Users size={18} />}
+                open={openSections.admin}
+                onClick={() => toggleSection('admin')}>
+                <SubItem
+                  icon={<LayoutDashboard size={16} />}
+                  text="Dashboard"
+                  href="/admin"
+                  active={pathname === '/admin'}
+                />
+                <NestedMenu
+                  title="Branch Management"
+                  icon={<Building2 size={16} />}
+                  items={[
+                    { label: 'Dashboard', href: '/admin/dashboard/branch' },
+                    { label: 'Add Branch', href: '/admin/forms/add-branch' }
+                  ]}
+                />
+                <NestedMenu
+                  title="Branch Admin Management"
+                  icon={<Settings size={16} />}
+                  items={[
+                    { label: 'Dashboard', href: '/admin/dashboard/branch-admin' }
+                  ]}
+                />
+                <NestedMenu
+                  title="Service Management"
+                  icon={<Settings size={16} />}
+                  items={[
+                    { label: 'Dashboard', href: '/admin/dashboard/service' },
+                    { label: 'Add Service', href: '/admin/forms/add-service' }
+                  ]}
+                />
+              </CollapsibleSection>
+              <Divider sx={{ my: 1 }} />
+            </>
+          )}
 
-          <MenuSection label='Service Management'>
-            <MenuItem href='/'>Service Management</MenuItem>
-          </MenuSection>
-        </SubMenu>
-        <SubMenu
-          label='Front Pages'
-          icon={<i className='ri-file-copy-line' />}
-          suffix={<Chip label='Pro' size='small' color='primary' variant='tonal' />}
-        >
-          <MenuItem href={`${process.env.NEXT_PUBLIC_PRO_URL}/front-pages/landing-page`} target='_blank'>
-            Landing
-          </MenuItem>
-          <MenuItem href={`${process.env.NEXT_PUBLIC_PRO_URL}/front-pages/pricing`} target='_blank'>
-            Pricing
-          </MenuItem>
-          <MenuItem href={`${process.env.NEXT_PUBLIC_PRO_URL}/front-pages/payment`} target='_blank'>
-            Payment
-          </MenuItem>
-          <MenuItem href={`${process.env.NEXT_PUBLIC_PRO_URL}/front-pages/checkout`} target='_blank'>
-            Checkout
-          </MenuItem>
-          <MenuItem href={`${process.env.NEXT_PUBLIC_PRO_URL}/front-pages/help-center`} target='_blank'>
-            Help Center
-          </MenuItem>
-        </SubMenu>
-        <MenuSection label='Apps & Pages'>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_PRO_URL}/apps/email`}
-            icon={<i className='ri-mail-open-line' />}
-            suffix={<Chip label='Pro' size='small' color='primary' variant='tonal' />}
-            target='_blank'
-          >
-            Email
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_PRO_URL}/apps/chat`}
-            icon={<i className='ri-wechat-line' />}
-            suffix={<Chip label='Pro' size='small' color='primary' variant='tonal' />}
-            target='_blank'
-          >
-            Chat
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_PRO_URL}/apps/calendar`}
-            icon={<i className='ri-calendar-line' />}
-            suffix={<Chip label='Pro' size='small' color='primary' variant='tonal' />}
-            target='_blank'
-          >
-            Calendar
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_PRO_URL}/apps/kanban`}
-            icon={<i className='ri-drag-drop-line' />}
-            suffix={<Chip label='Pro' size='small' color='primary' variant='tonal' />}
-            target='_blank'
-          >
-            Kanban
-          </MenuItem>
-          <MenuItem href='/account-settings' icon={<i className='ri-user-settings-line' />}>
-            Account Settings
-          </MenuItem>
-          <SubMenu label='Auth Pages' icon={<i className='ri-shield-keyhole-line' />}>
-            <MenuItem href='/login' target='_blank'>
-              Login
-            </MenuItem>
-            <MenuItem href='/register' target='_blank'>
-              Register
-            </MenuItem>
-            <MenuItem href='/forgot-password' target='_blank'>
-              Forgot Password
-            </MenuItem>
-          </SubMenu>
-          <SubMenu label='Miscellaneous' icon={<i className='ri-question-line' />}>
-            <MenuItem href='/error' target='_blank'>
-              Error
-            </MenuItem>
-            <MenuItem href='/under-maintenance' target='_blank'>
-              Under Maintenance
-            </MenuItem>
-          </SubMenu>
-          <MenuItem href='/card-basic' icon={<i className='ri-bar-chart-box-line' />}>
-            Cards
-          </MenuItem>
-        </MenuSection>
-        <MenuSection label='Forms & Tables'>
-          <MenuItem href='/form-layouts' icon={<i className='ri-layout-4-line' />}>
-            Form Layouts
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_PRO_URL}/forms/form-validation`}
-            icon={<i className='ri-checkbox-multiple-line' />}
-            suffix={<Chip label='Pro' size='small' color='primary' variant='tonal' />}
-            target='_blank'
-          >
-            Form Validation
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_PRO_URL}/forms/form-wizard`}
-            icon={<i className='ri-git-commit-line' />}
-            suffix={<Chip label='Pro' size='small' color='primary' variant='tonal' />}
-            target='_blank'
-          >
-            Form Wizard
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_PRO_URL}/react-table`}
-            icon={<i className='ri-table-alt-line' />}
-            suffix={<Chip label='Pro' size='small' color='primary' variant='tonal' />}
-            target='_blank'
-          >
-            React Table
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/user-interface/form-elements`}
-            icon={<i className='ri-radio-button-line' />}
-            suffix={<i className='ri-external-link-line text-xl' />}
-            target='_blank'
-          >
-            Form Elements
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/user-interface/mui-table`}
-            icon={<i className='ri-table-2' />}
-            suffix={<i className='ri-external-link-line text-xl' />}
-            target='_blank'
-          >
-            MUI Tables
-          </MenuItem>
-        </MenuSection>
-        <MenuSection label='Misc'>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/user-interface/foundation`}
-            icon={<i className='ri-pantone-line' />}
-            suffix={<i className='ri-external-link-line text-xl' />}
-            target='_blank'
-          >
-            Foundation
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/user-interface/components`}
-            icon={<i className='ri-toggle-line' />}
-            suffix={<i className='ri-external-link-line text-xl' />}
-            target='_blank'
-          >
-            Components
-          </MenuItem>
-          <MenuItem
-            href={`${process.env.NEXT_PUBLIC_DOCS_URL}/docs/menu-examples/overview`}
-            icon={<i className='ri-menu-search-line' />}
-            suffix={<i className='ri-external-link-line text-xl' />}
-            target='_blank'
-          >
-            Menu Examples
-          </MenuItem>
-          <MenuItem
-            href={`https://github.com/themeselection/${process.env.NEXT_PUBLIC_REPO_NAME}/issues`}
-            icon={<i className='ri-lifebuoy-line' />}
-            suffix={<i className='ri-external-link-line text-xl' />}
-            target='_blank'
-          >
-            Raise Support
-          </MenuItem>
-          <MenuItem
-            href={process.env.NEXT_PUBLIC_DOCS_URL}
-            icon={<i className='ri-book-line' />}
-            suffix={<i className='ri-external-link-line text-xl' />}
-            target='_blank'
-          >
-            Documentation
-          </MenuItem>
-          <SubMenu label='Others' icon={<i className='ri-more-line' />}>
-            <MenuItem suffix={<Chip label='New' size='small' color='info' />}>Item With Badge</MenuItem>
-            <MenuItem
-              href='https://themeselection.com'
-              target='_blank'
-              suffix={<i className='ri-external-link-line text-xl' />}
-            >
-              External Link
-            </MenuItem>
-            <SubMenu label='Menu Levels'>
-              <MenuItem>Menu Level 2</MenuItem>
-              <SubMenu label='Menu Level 2'>
-                <MenuItem>Menu Level 3</MenuItem>
-                <MenuItem>Menu Level 3</MenuItem>
-              </SubMenu>
-            </SubMenu>
-            <MenuItem disabled>Disabled Menu</MenuItem>
-          </SubMenu>
-        </MenuSection>
-      </Menu>
-    </ScrollWrapper>
+          {/* BRANCH ADMIN SECTION */}
+          {userRoles.includes('branchAdmin') && (
+            <>
+              <SectionLabel text="Branch Admin" />
+              <CollapsibleSection
+                title="Branch Admin"
+                icon={<Monitor size={18} />}
+                open={openSections.branchAdmin}
+                onClick={() => toggleSection('branchAdmin')}>
+                <SubItem
+                  icon={<LayoutDashboard size={16} />}
+                  text="Dashboard"
+                  href="/branch-admin"
+                  active={pathname === '/branch-admin'}
+                />
+                <NestedMenu
+                  title="Counter Management"
+                  icon={<Banknote size={16} />}
+                  items={[
+                    { label: 'Dashboard', href: '/branch-admin/dashboard/counter' },
+                    { label: 'Add Counter', href: '/branch-admin/form/add-counter' }
+                  ]}
+                />
+                <NestedMenu
+                  title="Redirected Clients"
+                  icon={<Settings size={16} />}
+                  items={[
+                    { label: 'Dashboard', href: '/branch-admin/dashboard/redirect-customer' }
+                  ]}
+                />
+                <NestedMenu
+                  title="Agent Management"
+                  icon={<Settings size={16} />}
+                  items={[
+                    { label: 'Dashboard', href: '/branch-admin/dashboard/service-agent' }
+                  ]}
+                />
+                <NestedMenu
+                  title="Service Management"
+                  icon={<Settings size={16} />}
+                  items={[
+                    { label: 'Dashboard', href: '/branch-admin/dashboard/service' }
+                  ]}
+                />
+              </CollapsibleSection>
+              <Divider sx={{ my: 1 }} />
+            </>
+          )}
+
+
+
+        {/* Service Agent SECTION */}
+        {userRoles.includes('serviceAgent') && (
+          <>
+            <SectionLabel text="Service Agent" />
+            <CollapsibleSection
+              title="Service Agent"
+              icon={<Monitor size={18} />}
+              open={openSections.serviceAgent}
+              onClick={() => toggleSection('serviceAgent')}>
+              <SubItem
+                icon={<LayoutDashboard size={16} />}
+                text="Dashboard"
+                href="/service-agent"
+                active={pathname === '/service-agent'}
+              />
+              <NestedMenu
+                title="Counter Management"
+                icon={<Banknote size={16} />}
+                items={[
+                  { label: 'Dashboard', href: '/branch-admin/dashboard/counter' },
+                  { label: 'Add Counter', href: '/branch-admin/form/add-counter' }
+                ]}
+              />
+              <NestedMenu
+                title="Redirected Clients"
+                icon={<Settings size={16} />}
+                items={[
+                  { label: 'Dashboard', href: '/branch-admin/dashboard/redirect-customer' }
+                ]}
+              />
+              <NestedMenu
+                title="Agent Management"
+                icon={<Settings size={16} />}
+                items={[
+                  { label: 'Dashboard', href: '/branch-admin/dashboard/service-agent' }
+                ]}
+              />
+              <NestedMenu
+                title="Service Management"
+                icon={<Settings size={16} />}
+                items={[
+                  { label: 'Dashboard', href: '/branch-admin/dashboard/service' }
+                ]}
+              />
+            </CollapsibleSection>
+            <Divider sx={{ my: 1 }} />
+          </>
+        )}
+      </List>
+
+        {/* Footer */}
+        <Box
+          sx={{
+            textAlign: 'center',
+            py: 1.5,
+            fontSize: '0.75rem',
+            color: '#6b7280',
+            borderTop: '1px solid rgba(0,0,0,0.05)'
+          }}>
+          © 2025 DQMS
+        </Box>
+      </Drawer>
+    </Box>
   )
 }
 
-export default VerticalMenu
+/* ===== Helper Components ===== */
+function SectionLabel({ text }) {
+  return (
+    <Typography
+      variant="caption"
+      sx={{
+        ml: 3,
+        mb: 0.5,
+        fontWeight: 600,
+        color: COLORS.primary,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5
+      }}>
+      {text}
+    </Typography>
+  )
+}
+
+function CollapsibleSection({ title, icon, open, onClick, children }) {
+  return (
+    <>
+      <ListItemButton
+        onClick={onClick}
+        sx={{
+          mx: 1,
+          borderRadius: 2,
+          py: 0.5,
+          minHeight: SIZES.mainItem,
+          '&:hover': { background: COLORS.hoverBg }
+        }}>
+        <Box sx={{ color: COLORS.primary, mr: 1 }}>{icon}</Box>
+        <ListItemText
+          primary={title}
+          primaryTypographyProps={{ fontWeight: 600, fontSize: '0.9rem' }}
+        />
+        {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+      </ListItemButton>
+      <Collapse in={open} timeout="auto" unmountOnExit>
+        <Box sx={{ pl: 2 }}>{children}</Box>
+      </Collapse>
+    </>
+  )
+}
+
+function SubItem({ icon, text, href, active }) {
+  return (
+    <Link href={href || '#'} style={{ textDecoration: 'none', color: 'inherit' }}>
+      <ListItemButton
+        sx={{
+          pl: 6,
+          py: 0.7,
+          mx: 1,
+          borderRadius: 2,
+          background: active ? COLORS.activeBg : 'transparent',
+          '&:hover': {
+            background: COLORS.hoverBg,
+            transform: 'translateX(4px)'
+          }
+        }}>
+        <Box sx={{ color: COLORS.primary, mr: 1 }}>{icon}</Box>
+        <ListItemText
+          primary={text}
+          primaryTypographyProps={{ fontSize: '0.9rem' }}
+        />
+      </ListItemButton>
+    </Link>
+  )
+}
+
+function NestedMenu({ title, icon, items }) {
+  const [open, setOpen] = useState(false)
+  const pathname = usePathname()
+
+  return (
+    <>
+      <ListItemButton
+        onClick={() => setOpen(!open)}
+        sx={{
+          pl: 6,
+          mx: 1,
+          py: 0.5,
+          borderRadius: 2,
+          '&:hover': { background: COLORS.hoverBg }
+        }}>
+        <Box sx={{ color: COLORS.primary, mr: 1 }}>{icon}</Box>
+        <ListItemText primary={title} primaryTypographyProps={{ fontSize: '0.9rem' }} />
+        {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+      </ListItemButton>
+
+      <Collapse in={open} timeout="auto" unmountOnExit>
+        {items.map((item, i) => (
+          <Link key={i} href={item.href || '#'} style={{ textDecoration: 'none', color: 'inherit' }}>
+            <ListItemButton
+              sx={{
+                pl: 8,
+                py: 0.65,
+                mx: 1,
+                borderRadius: 2,
+                background: pathname === item.href ? COLORS.activeBg : 'transparent',
+                '&:hover': { background: COLORS.hoverBg, transform: 'translateX(4px)' }
+              }}>
+              <PlusCircle size={15} color="#10b981" style={{ marginRight: 8 }} />
+              <ListItemText
+                primary={item.label}
+                primaryTypographyProps={{ fontSize: '0.85rem' }}
+              />
+            </ListItemButton>
+          </Link>
+        ))}
+      </Collapse>
+    </>
+  )
+}

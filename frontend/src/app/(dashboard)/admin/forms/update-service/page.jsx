@@ -2,8 +2,9 @@
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import { Button, TextField } from '@mui/material'
-import { Cog } from 'lucide-react'
-import { Wrench } from 'lucide-react'
+import { Building2, Cog } from 'lucide-react'
+import { Wrench, Settings } from 'lucide-react'
+import * as React from 'react'
 
 const CardUser = () => {
   return (
@@ -18,7 +19,15 @@ const CardUser = () => {
 
         <CardContent className='relative'>
           <form action='#'>
-            <div className='w-full bolder mt-5 mb-4 mr-5'>Service Code</div>
+            <div className='w-full h-25 p-5 bg-gray-100 rounded-lg flex justify-start items-center'>
+              <div className='p-5 bg-purple-500 rounded-lg flex justify-center items-center'>
+                <Settings size={30} color='white' />
+              </div>
+              <div className='flex flex-col ml-3'>
+                <span className='text-purple-800'>Service Code</span>
+                <span className='text-2xl font-bold text-purple-600'>Sr-300</span>
+              </div>
+            </div>
 
             <div className='w-full mt-5 mb-4'>
               <TextField

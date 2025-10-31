@@ -1,5 +1,6 @@
 // Third-party Imports
 import 'react-perfect-scrollbar/dist/css/styles.css'
+import 'leaflet/dist/leaflet.css'
 
 // Style Imports
 import '@/app/globals.css'

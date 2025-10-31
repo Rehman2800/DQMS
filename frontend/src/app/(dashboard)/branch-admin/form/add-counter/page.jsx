@@ -1,61 +1,102 @@
-// MUI Imports
+'use client'
+
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import { Button, TextField } from '@mui/material'
-import { Cog } from 'lucide-react'
-import { MonitorDot } from 'lucide-react'
-import { UserRoundPlus } from 'lucide-react'
+import { MonitorDot, Building2, MapPin, Hash } from 'lucide-react'
 
-const CardUser = () => {
+const CardAddCounter = () => {
   return (
     <div className='flex justify-center'>
-      <Card className='w-[900px]'>
-        <div className='h-48 bg-gradient-to-r from-purple-600 to-purple-800 flex items-center justify-center px-8 rounded-t-lg rounded-b-none shadow-md'>
-          <span className='p-3 mr-2 bg-white border-10 border-purple-200 rounded-lg'>
-            <MonitorDot size={35} className='text-blue-700' />
-          </span>
-          <h1 className='text-white text-3xl font-semibold'>Add Counter</h1>
+      <Card className='w-[700px] rounded-2xl shadow-xl border border-gray-200'>
+        {/* Header */}
+        <div className='h-44 bg-gradient-to-r from-green-600 via-emerald-500 to-green-700 flex items-center justify-center gap-3 rounded-t-2xl shadow-md'>
+          <div className='p-4 bg-white rounded-xl shadow-inner'>
+            <MonitorDot size={38} className='text-emerald-600' />
+          </div>
+          <h1 className='text-white text-3xl font-bold tracking-wide'>Add Counter</h1>
         </div>
 
-        <CardContent className='relative'>
+        {/* Form */}
+        <CardContent className='p-8'>
           <form action='#'>
-            <div className='w-full my-5 h-25 p-5 bg-gray-100 rounded-lg flex justify-start items-center'>
-              <div className='p-5 bg-blue-500 rounded-lg flex justify-center items-center'>
-                <UserRoundPlus size={30} color='white' />
-              </div>
-              <div className='flex flex-col ml-3'>
-                <span className='text-blue-800'>User</span>
-                <span className='text-2xl font-bold text-blue-600'>Ali</span>
-              </div>
-            </div>
-            <div className='flex justify-between'>
-              <div className='w-full mt-5 mb-4 mr-5'>
-                <TextField fullWidth type='text' label='Service Code' placeholder='e.g S-100' />
+            <div className='flex flex-col gap-6'>
+
+              {/* Counter Number */}
+              <div className='flex items-center gap-3'>
+                <div className='p-3 bg-blue-500 rounded-lg'>
+                  <Hash size={22} color='white' />
+                </div>
+                <TextField
+                  fullWidth
+                  label='Counter Number'
+                  placeholder='e.g. 10'
+                  variant='outlined'
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  value='24'
+                />
               </div>
 
-              <div className='w-full mt-5 mb-4'>
-                <TextField fullWidth type='text' label='Name' placeholder='service name' />
+              {/* Branch Name */}
+              <div className='flex items-center gap-3'>
+                <div className='p-3 bg-purple-500 rounded-lg'>
+                  <Building2 size={22} color='white' />
+                </div>
+                <TextField
+                  fullWidth
+                  label='Branch Name'
+                  placeholder='e.g. City Branch'
+                  variant='outlined'
+                  InputProps={{
+                    readOnly: true,
+                  }}
+                  value='Main Branch'
+                />
               </div>
-            </div>
 
-            <div className='mt-5 mb-4'>
-              <TextField
-                fullWidth
-                multiline
-                label='Description'
-                placeholder='Enter branch description...'
-                variant='outlined'
-                maxRows={8} // Optional: limit how tall it can get
-              />
-            </div>
+              {/* Location (optional) */}
+              <div className='flex items-center gap-3'>
+                <div className='p-3 bg-green-500 rounded-lg'>
+                  <MapPin size={22} color='white' />
+                </div>
+                <TextField
+                  fullWidth
+                  label='Location (Optional)'
+                  placeholder='e.g. Ground Floor, Section A'
+                  variant='outlined'
+                />
+              </div>
 
-            <div className='flex justify-center gap-3 mt-6'>
-              <Button variant='outlined' color='secondary'>
-                Cancel
-              </Button>
-              <Button variant='contained' color='primary'>
-                Save
-              </Button>
+              {/* Buttons */}
+              <div className='flex justify-center gap-4 mt-4'>
+                <Button
+                  variant='outlined'
+                  color='secondary'
+                  sx={{
+                    borderRadius: '12px',
+                    px: 4,
+                    py: 1,
+                    textTransform: 'none',
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant='contained'
+                  sx={{
+                    backgroundColor: '#16a34a',
+                    '&:hover': { backgroundColor: '#15803d' },
+                    borderRadius: '12px',
+                    px: 4,
+                    py: 1,
+                    textTransform: 'none',
+                  }}
+                >
+                  Save
+                </Button>
+              </div>
             </div>
           </form>
         </CardContent>
@@ -64,4 +105,4 @@ const CardUser = () => {
   )
 }
 
-export default CardUser
+export default CardAddCounter

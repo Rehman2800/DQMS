@@ -1,36 +1,162 @@
-// MUI Imports
+'use client'
+
+import { useState } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import { Building2 } from 'lucide-react'
-import { TextField } from '@mui/material'
+import { Button, TextField, Checkbox, FormControlLabel } from '@mui/material'
+import { Building2, MapPin } from 'lucide-react'
+import MapDialog from '@/app/(dashboard)/admin/dialog/MapDialog.jsx'
 
-const CardUser = () => {
+export default function CardUser() {
+  const [allTimeActive, setAllTimeActive] = useState(false)
+  const [branchPosition, setBranchPosition] = useState([31.5204, 74.3587])
+  const [openDialog, setOpenDialog] = useState(false)
+
+  const handleAllTimeActive = () => setAllTimeActive(!allTimeActive)
+  const handleOpenDialog = () => setOpenDialog(!openDialog)
+
   return (
-    <div className='flex justify-center'>
-      <Card className='w-[900px]'>
-        <div className='h-48 bg-gradient-to-r from-blue-600 to-blue-800 flex items-center justify-center px-8 rounded-t-lg rounded-b-none shadow-md'>
-          <span className='p-3 mr-2 bg-white border-10 border-blue-200 rounded-lg'>
-            <Building2 size={35} className='text-blue-700' />
+    <div className="flex justify-center mt-8">
+      <Card className="w-[900px] shadow-2xl rounded-2xl border border-blue-200">
+        {/* === Header Section === */}
+        <div className="h-48 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center px-8 rounded-t-2xl shadow-md">
+          <span className="p-3 mr-3 bg-white rounded-xl shadow-lg">
+            <Building2 size={35} className="text-blue-700" />
           </span>
-          <h1 className='text-white text-3xl font-semibold'>Add Branch</h1>
+          <h1 className="text-white text-3xl font-semibold tracking-wide">Add Branch</h1>
         </div>
 
-        <CardContent className='relative'>
-          <form action='#'>
-            <div className='mt-5 mb-4'>
-              <TextField fullWidth type='text' label='Branch Code' placeholder='' />
+        {/* === Form Section === */}
+        <CardContent className="relative p-8 bg-gradient-to-br from-blue-50 via-white to-sky-50">
+          <form action="#">
+            {/* Branch Code + Name */}
+            <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
+              <TextField fullWidth type="text" label="Branch Code" placeholder="e.g. B-101" />
+              <TextField fullWidth type="text" label="Branch Name" placeholder="e.g. Defence Branch" />
             </div>
 
-            <div className='mt-5 mb-4'>
-              <TextField fullWidth type='email' label='Email' placeholder='branch email...' />
+            {/* Email + Phone */}
+            <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
+              <TextField fullWidth type="email" label="Email" placeholder="e.g. branch@email.com" />
+              <TextField fullWidth type="text" label="Phone Number" placeholder="e.g. +92 300 1234567" />
             </div>
 
-            <div className='mt-5 mb-4'>
-              <TextField fullWidth type='text' label='Phone Number' placeholder='' />
+            {/* All Time Active */}
+            <div className="flex flex-col md:flex-row justify-between gap-5 mb-5 bg-blue-50 px-4 py-2 rounded-lg border border-blue-100">
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    onClick={handleAllTimeActive}
+                    sx={{
+                      color: '#1e40af',
+                      '&.Mui-checked': { color: '#1e40af' },
+                    }}
+                  />
+                }
+                label={<span className="text-blue-800 font-medium">All Time Active</span>}
+              />
             </div>
 
-            <div className='mt-5 mb-4'>
-              <TextField fullWidth type='text' label='Phone Number' placeholder='' />
+            {/* Opening & Closing Time */}
+            {!allTimeActive && (
+              <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
+                <TextField fullWidth type="time" label="Opening Time" InputLabelProps={{ shrink: true }} />
+                <TextField fullWidth type="time" label="Closing Time" InputLabelProps={{ shrink: true }} />
+              </div>
+            )}
+
+            {/* Address */}
+            <div className="flex flex-col mb-5">
+              <TextField
+                fullWidth
+                multiline
+                minRows={2}
+                label="Address"
+                placeholder="Enter full branch address..."
+                variant="outlined"
+              />
+            </div>
+
+            {/* Map */}
+            <div className="mb-5">
+              <h2 className="text-xl font-semibold mb-2 flex items-center gap-2 text-blue-700">
+                <MapPin size={22} /> Branch Location
+              </h2>
+              <Button
+                variant="contained"
+                onClick={handleOpenDialog}
+                startIcon={<MapPin size={20} />}
+                sx={{
+                  background: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)',
+                  color: '#fff',
+                  fontWeight: 600,
+                  textTransform: 'none',
+                  borderRadius: '12px',
+                  px: 3,
+                  py: 1.4,
+                  boxShadow: '0 4px 14px rgba(37, 99, 235, 0.4)',
+                  transition: 'all 0.3s ease',
+                  '&:hover': {
+                    background: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
+                    boxShadow: '0 6px 20px rgba(37, 99, 235, 0.5)',
+                    transform: 'translateY(-2px)',
+                  },
+                  '&:active': { transform: 'translateY(0)' },
+                }}
+              >
+                Select Location
+              </Button>
+
+              {openDialog && (
+                <MapDialog
+                  open={openDialog}
+                  onClose={() => setOpenDialog(false)}
+                  defaultPosition={branchPosition}
+                  onSelectLocation={(pos) => {
+                    setBranchPosition(pos)
+                    console.log('Selected Location:', pos)
+                  }}
+                />
+              )}
+            </div>
+
+            {/* Buttons */}
+            <div className="flex justify-center gap-4 mt-4">
+              <Button
+                variant="outlined"
+                sx={{
+                  textTransform: 'none',
+                  borderRadius: '10px',
+                  px: 4,
+                  py: 1.2,
+                  borderColor: '#2563eb',
+                  color: '#2563eb',
+                  fontWeight: 600,
+                  '&:hover': {
+                    background: 'rgba(37,99,235,0.1)',
+                    borderColor: '#1e40af',
+                  },
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="contained"
+                sx={{
+                  background: 'linear-gradient(to right, #2563eb, #1e40af)',
+                  textTransform: 'none',
+                  borderRadius: '10px',
+                  px: 4,
+                  py: 1.2,
+                  fontWeight: 600,
+                  boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
+                  '&:hover': {
+                    background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
+                  },
+                }}
+              >
+                Save Branch
+              </Button>
             </div>
           </form>
         </CardContent>
@@ -38,5 +164,3 @@ const CardUser = () => {
     </div>
   )
 }
-
-export default CardUser

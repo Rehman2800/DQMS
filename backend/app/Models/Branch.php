@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Branch extends Model
@@ -12,12 +14,17 @@ class Branch extends Model
     protected $guarded = [];
     public $timestamps = true;
 
-    public function services()
+    public function services(): BelongsToMany
     {
         return $this->belongsToMany(Service::class)
             ->using(BranchService::class)
             ->withPivot('status', 'avg_wait_time')
             ->withTimestamps();
+    }
+
+    public function tokens(): HasMany
+    {
+        return $this->hasMany(Token::class);
     }
 }
 
