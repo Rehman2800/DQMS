@@ -222,35 +222,13 @@ export default function Sidebar() {
                 href="/service-agent"
                 active={pathname === '/service-agent'}
               />
-              <NestedMenu
-                title="Counter Management"
-                icon={<Banknote size={16} />}
-                items={[
-                  { label: 'Dashboard', href: '/branch-admin/dashboard/counter' },
-                  { label: 'Add Counter', href: '/branch-admin/form/add-counter' }
-                ]}
+              <SubItem
+                icon={<LayoutDashboard size={16} />}
+                text="Work Panel"
+                href="/service-agent/dashboard/work-panel"
+                active={pathname === "/service-agent/dashboard/work-panel"}
               />
-              <NestedMenu
-                title="Redirected Clients"
-                icon={<Settings size={16} />}
-                items={[
-                  { label: 'Dashboard', href: '/branch-admin/dashboard/redirect-customer' }
-                ]}
-              />
-              <NestedMenu
-                title="Agent Management"
-                icon={<Settings size={16} />}
-                items={[
-                  { label: 'Dashboard', href: '/branch-admin/dashboard/service-agent' }
-                ]}
-              />
-              <NestedMenu
-                title="Service Management"
-                icon={<Settings size={16} />}
-                items={[
-                  { label: 'Dashboard', href: '/branch-admin/dashboard/service' }
-                ]}
-              />
+
             </CollapsibleSection>
             <Divider sx={{ my: 1 }} />
           </>

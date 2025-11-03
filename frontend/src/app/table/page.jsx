@@ -90,7 +90,7 @@ const rowsData = [
     username: '@megan78',
     email: 'Patrick.Howe73@gmail.com',
     iconClass: 'text-success',
-    roleIcon: 'ri-user-3-line',
+    roleIcon: 'ri-(user)-3-line',
     role: 'Subscriber',
     status: 'active'
   }
