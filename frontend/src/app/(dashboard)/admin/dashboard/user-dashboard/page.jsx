@@ -1,14 +1,14 @@
 'use client'
 
-import CustomCard from '@/views/card-basic/CustomCard'
-import Table from '@/views/dashboard/Table'
+import CustomCard from '@views/card-basic/CustomCard.jsx'
+import Table from '@views/dashboard/Table.jsx'
 import { MapPin } from 'lucide-react'
 import { Cog } from 'lucide-react'
 import { Activity } from 'lucide-react'
 import { ShieldX } from 'lucide-react'
 import React, { useState } from 'react'
-import MakeBranchAdmin from '@/app/(dashboard)/admin/dialog/MakeBranchAdmin'
-import MakeServiceAgent from '@/app/(dashboard)/admin/dialog/MakeServiceAgent'
+import MakeBranchAdmin from '@/app/(dashboard)/admin/dialog/MakeBranchAdmin.jsx'
+import MakeServiceAgent from '@/app/(dashboard)/admin/dialog/MakeServiceAgent.jsx'
 
 function Page() {
   const data = [

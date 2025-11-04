@@ -17,27 +17,21 @@ import BookToken from '@/app/(user)/dialog/BookToken.jsx'
 const steps = ['Select City', 'Select Branch', 'Select Service', 'Booking']
 
 export default function HorizontalLinearStepper() {
-  const [activeStep, setActiveStep] = React.useState(0)
-  const [selectedCity, setSelectedCity] = React.useState('')
-  const [selectedBranch, setSelectedBranch] = React.useState('')
-  const [selectedService, setSelectedService] = React.useState('')
+  const [activeStep, setActiveStep] = useState(0)
+  const [selectedCity, setSelectedCity] = useState('')
+  const [selectedBranch, setSelectedBranch] = useState('')
+  const [selectedService, setSelectedService] = useState('')
+  const [openDialog, setOpenDialog] = useState(false)
 
   const handleNext = () => setActiveStep((prev) => prev + 1)
   const handleBack = () => setActiveStep((prev) => prev - 1)
-
-  const [openDialog, setOpenDialog] = useState('false');
-  const handleDialog = ()=>{
-    setOpenDialog(!openDialog);
-  }
-  const closeDialog = ()=>{
-    setOpenDialog(false);
-  }
+  const handleDialog = () => setOpenDialog(true)
+  const closeDialog = () => setOpenDialog(false)
 
   const renderStepContent = (step) => {
     switch (step) {
       case 0:
         return (
-
           <FormControl fullWidth>
             <InputLabel>City</InputLabel>
             <Select
@@ -51,8 +45,8 @@ export default function HorizontalLinearStepper() {
               <MenuItem value="Islamabad">Islamabad</MenuItem>
             </Select>
           </FormControl>
-
         )
+
       case 1:
         return (
           <FormControl fullWidth>
@@ -68,6 +62,7 @@ export default function HorizontalLinearStepper() {
             </Select>
           </FormControl>
         )
+
       case 2:
         return (
           <FormControl fullWidth>
@@ -83,73 +78,105 @@ export default function HorizontalLinearStepper() {
             </Select>
           </FormControl>
         )
+
       case 3:
         return (
           <Box textAlign="center">
-            <Button variant="contained" size="large" color="primary" onClick={handleDialog}>
+            <Button
+              variant="contained"
+              size="large"
+              color="primary"
+              onClick={handleDialog}
+              sx={{ mt: 2 }}
+            >
               Book Token
             </Button>
-            {
-              openDialog && <BookToken open={openDialog} setClose={closeDialog} />
-            }
+            {openDialog && <BookToken open={openDialog} onClose={closeDialog} />}
           </Box>
         )
+
       default:
         return <Typography>Something went wrong</Typography>
     }
   }
 
   return (
-    <div className={'my-auto'}>
-      <Box sx={{ width: '100%', display: 'flex', justifyContent: 'center', mt: 6 }}>
+    <Box
+      sx={{
+        width: '100%',
+        minHeight: '80vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        px: { xs: 2, sm: 4, md: 6 },
+        py: { xs: 4, sm: 6, md: 8 }
+      }}
+    >
+      <Box
+        sx={{
+          width: { xs: '100%', sm: '90%', md: '60%', lg: '45%' },
+          p: { xs: 3, sm: 4, md: 5 },
+          borderRadius: 2,
+          border: 1,
+          borderColor: 'grey.300',
+          boxShadow: 3,
+          bgcolor: 'background.paper',
+          transition: '0.3s ease'
+        }}
+      >
+        {/* Stepper Header */}
+        <Stepper activeStep={activeStep} alternativeLabel>
+          {steps.map((label) => (
+            <Step key={label}>
+              <StepLabel>{label}</StepLabel>
+            </Step>
+          ))}
+        </Stepper>
+
+        {/* Step Content */}
         <Box
           sx={{
-            width: { xs: '90%', sm: '70%', md: '50%' },
-            p: 4,
-            borderRadius: 2,
-            border: 1,
-            borderColor: 'grey.300',
-            boxShadow: 3,
-            bgcolor: 'background.paper'
+            mt: { xs: 4, sm: 6 },
+            mx: 'auto',
+            width: { xs: '100%', sm: '80%' }
           }}
         >
-
-          <Stepper activeStep={activeStep} alternativeLabel>
-            {steps.map((label) => (
-              <Step key={label}>
-                <StepLabel>{label}</StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-
-          <div className={'my-48 mx-20 px-20'}>
-            <Box sx={{ mt: 4 }}>{renderStepContent(activeStep)}</Box>
-          </div>
-
-          {activeStep < steps.length && (
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 3 }}>
-              <Button disabled={activeStep === 0} onClick={handleBack}>
-                Back
-              </Button>
-
-              {/* Next button disabled until selection */}
-              {activeStep < steps.length - 1 ?
-                <Button
-                  variant="contained"
-                  onClick={handleNext}
-                  disabled={
-                    (activeStep === 0 && !selectedCity) ||
-                    (activeStep === 1 && !selectedBranch) ||
-                    (activeStep === 2 && !selectedService)
-                  }
-                >
-                  Next
-                </Button> : null
-              }
-            </Box>
-          )}
+          {renderStepContent(activeStep)}
         </Box>
+
+        {/* Navigation Buttons */}
+        {activeStep < steps.length && (
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              mt: { xs: 3, sm: 4 }
+            }}
+          >
+            <Button
+              disabled={activeStep === 0}
+              onClick={handleBack}
+              variant="outlined"
+            >
+              Back
+            </Button>
+
+            {activeStep < steps.length - 1 && (
+              <Button
+                variant="contained"
+                onClick={handleNext}
+                disabled={
+                  (activeStep === 0 && !selectedCity) ||
+                  (activeStep === 1 && !selectedBranch) ||
+                  (activeStep === 2 && !selectedService)
+                }
+              >
+                Next
+              </Button>
+            )}
+          </Box>
+        )}
       </Box>
-    </div>
+    </Box>
   )
 }

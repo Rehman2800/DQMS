@@ -9,6 +9,8 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 import { User2, Building2, Layers, Activity } from 'lucide-react'
+import CancelToken from '@/app/(user)/dialog/CancelToken.jsx'
+import { useState } from 'react'
 
 export default function ModernTokenCard() {
   const token = {
@@ -20,6 +22,14 @@ export default function ModernTokenCard() {
     nowServing: 'Token 35'
   }
 
+  const [openDialog, setOpenDialog] = useState(false)
+  const handleDialog = () => {
+    setOpenDialog(true)
+  }
+  const closeDialog = () => {
+    setOpenDialog(false)
+  }
+
   return (
     <Card
       sx={{
@@ -29,7 +39,7 @@ export default function ModernTokenCard() {
         borderRadius: 3,
         boxShadow: 4,
         background: 'linear-gradient(145deg, #f0f4ff, #ffffff)',
-        p: 2,
+        p: 2
       }}
     >
       <CardContent>
@@ -80,13 +90,17 @@ export default function ModernTokenCard() {
             color: '#fff',
             borderRadius: 2,
             px: 4,
-            py:2,
+            py: 2,
             fontWeight: 600
           }}
+          onClick={handleDialog}
         >
           Cancel Token
         </Button>
       </CardActions>
+      {
+        openDialog && <CancelToken open={openDialog} onClose={closeDialog} />
+      }
     </Card>
   )
 }

@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import { Dialog, DialogTitle, DialogContent, Button } from '@mui/material'
 import dynamic from 'next/dynamic'
 
-const MapView = dynamic(() => import('@/app/(dashboard)/admin/dialog/MapView'), {
+const MapView = dynamic(() => import('@/app/(dashboard)/admin/dialog/MapView.jsx'), {
   ssr: false,
   loading: () => (
     <div className="flex items-center justify-center h-[400px] w-full text-gray-400">

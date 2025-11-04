@@ -31,13 +31,16 @@ const ForgotPassword = ({ mode }) => {
     <div className='flex flex-col justify-center items-center min-bs-[100dvh] relative p-6'>
       <Card className='flex flex-col sm:is-[450px]'>
         <CardContent className='p-6 sm:!p-12'>
-          <Link href='/' className='flex justify-center items-center mbe-6'>
-            <Logo />
-          </Link>
-          <Typography variant='h4'>Forgot Password 🔒</Typography>
+          <div className="flex justify-center items-center gap-3 my-5">
+            <div className="flex items-center gap-2 hover:opacity-90 transition-opacity">
+              <i className="ri-stack-line text-indigo-600 text-4xl" />
+              <span className="font-bold text-gray-800 text-2xl">DQMS</span>
+            </div>
+          </div>
+          <Typography variant='h4'>Forgot Password</Typography>
           <div className='flex flex-col gap-5'>
             <Typography className='mbs-1'>
-              Enter your email and we&#39;ll send you instructions to reset your password
+              Enter your email and we&#39;ll send you link to reset your password
             </Typography>
             <Form noValidate autoComplete='off' className='flex flex-col gap-5'>
               <TextField autoFocus fullWidth label='Email' />

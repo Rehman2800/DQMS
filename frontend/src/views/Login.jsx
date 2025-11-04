@@ -51,14 +51,15 @@ const Login = ({ mode }) => {
     <div className='flex flex-col justify-center items-center min-bs-[100dvh] relative p-6'>
       <Card className='flex flex-col sm:is-[450px]'>
         <CardContent className='p-6 sm:!p-12'>
-          <Link href='/' className='flex justify-center items-center mbe-6'>
-            <Logo />
-          </Link>
-          <div className='flex flex-col gap-5'>
-            <div>
-              <Typography variant='h4'>{`Welcome to ${themeConfig.templateName}!👋🏻`}</Typography>
-              <Typography className='mbs-1'>Please sign-in to your account and start the adventure</Typography>
+
+          <div className="flex justify-center items-center gap-3">
+            <div className="flex items-center gap-2 hover:opacity-90 transition-opacity">
+              <i className="ri-stack-line text-indigo-600 text-4xl" />
+              <span className="font-bold text-gray-800 text-2xl">DQMS</span>
             </div>
+          </div>
+
+          <div className='mt-20 flex flex-col gap-5'>
             <form noValidate autoComplete='off' onSubmit={handleSubmit} className='flex flex-col gap-5'>
               <TextField autoFocus fullWidth label='Email' />
               <TextField
@@ -98,15 +99,6 @@ const Login = ({ mode }) => {
               </div>
               <Divider className='gap-3'>or</Divider>
               <div className='flex justify-center items-center gap-2'>
-                <IconButton size='small' className='text-facebook'>
-                  <i className='ri-facebook-fill' />
-                </IconButton>
-                <IconButton size='small' className='text-twitter'>
-                  <i className='ri-twitter-fill' />
-                </IconButton>
-                <IconButton size='small' className='text-github'>
-                  <i className='ri-github-fill' />
-                </IconButton>
                 <IconButton size='small' className='text-googlePlus'>
                   <i className='ri-google-fill' />
                 </IconButton>

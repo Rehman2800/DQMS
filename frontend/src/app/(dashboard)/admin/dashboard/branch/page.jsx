@@ -5,9 +5,9 @@ import { Button } from '@mui/material'
 import { Building2, Activity, ShieldX, Archive, Search } from 'lucide-react'
 import Link from 'next/link'
 
-import CustomCard from '@/views/card-basic/CustomCard'
-import Table from '@/views/dashboard/Table'
-import ArchiveBranch from '@/app/(dashboard)/admin/dialog/ArchiveBranch'
+import CustomCard from '@views/card-basic/CustomCard.jsx'
+import Table from '@views/dashboard/Table.jsx'
+import ArchiveBranch from '@/app/(dashboard)/admin/dialog/ArchiveBranch.jsx'
 
 export default function Page() {
   const data = [
@@ -94,7 +94,7 @@ export default function Page() {
           />
         </div>
 
-        <Link href='/admin/forms/add-branch' passHref>
+        <Link href='/src/app/(dashboard)/admin/forms/add-branch' passHref>
           <Button
             variant='contained'
             color='primary'

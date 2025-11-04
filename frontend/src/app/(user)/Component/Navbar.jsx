@@ -7,46 +7,49 @@ import { useState } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Badge from '@mui/material/Badge'
 import Tooltip from '@mui/material/Tooltip'
-import Menu from '@mui/material/Menu'
-import MenuItem from '@mui/material/MenuItem'
-import Avatar from '@mui/material/Avatar'
 
 // Lucide Icons
-import { Bell, Sun, Moon } from 'lucide-react'
+import { Bell, Menu, X } from 'lucide-react'
 
-// Optional Components
-import NavSearch from '@components/layout/shared/search/index.jsx'
+// Custom Components
+import UserDropdown from '@components/layout/shared/UserDropdown'
 
-// Navbar Component
 const Navbar = () => {
-  const [anchorEl, setAnchorEl] = useState(null)
-  const open = Boolean(anchorEl)
-
-  const handleUserMenu = (event) => {
-    setAnchorEl(event.currentTarget)
-  }
-
-  const handleClose = () => {
-    setAnchorEl(null)
-  }
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <nav className="w-screen sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100">
       <div className="max-w-full mx-auto flex items-center justify-between px-6 py-3">
         {/* Left Section */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {/* Logo / Brand */}
-          <Link href="/public" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
+          <Link
+            href="/"
+            className="flex items-center gap-2 hover:opacity-90 transition-opacity"
+          >
             <i className="ri-stack-line text-indigo-600 text-2xl" />
-            <span className="font-bold text-gray-800 text-lg hidden sm:block">DQMS</span>
+            <span className="font-bold text-gray-800 text-lg">DQMS</span>
           </Link>
-
-          <ul className={'flex list-none font-bold ml-20 text-xl'}>
-            <li className={'ml-5 cursor-pointer'}>Home</li>
-            <li className={'ml-5 cursor-pointer'}>My Tokens</li>
-            <li className={'ml-5 cursor-pointer'}>Book Token</li>
-          </ul>
         </div>
+
+        {/* Desktop Menu */}
+        <ul className="hidden md:flex list-none font-bold text-lg gap-8">
+          <Link href="/">
+            <li className="cursor-pointer hover:text-indigo-600 transition-colors">
+              Home
+            </li>
+          </Link>
+          <Link href="/my-tokens">
+            <li className="cursor-pointer hover:text-indigo-600 transition-colors">
+              My Tokens
+            </li>
+          </Link>
+          <Link href="/book-token">
+            <li className="cursor-pointer hover:text-indigo-600 transition-colors">
+              Book Token
+            </li>
+          </Link>
+        </ul>
 
         {/* Right Section */}
         <div className="flex items-center gap-3 sm:gap-4">
@@ -60,22 +63,36 @@ const Navbar = () => {
           </Tooltip>
 
           {/* User Menu */}
-          <IconButton onClick={handleUserMenu} size="small" className="ml-2">
-            <Avatar alt="User" src="/avatar.png" />
-          </IconButton>
-          <Menu
-            anchorEl={anchorEl}
-            open={open}
-            onClose={handleClose}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          <div className="mr-2">
+            <UserDropdown />
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            className="md:hidden p-2 text-gray-600 hover:text-indigo-600 transition-all duration-200"
+            onClick={() => setMenuOpen(!menuOpen)}
           >
-            <MenuItem onClick={handleClose}>Profile</MenuItem>
-            <MenuItem onClick={handleClose}>Settings</MenuItem>
-            <MenuItem onClick={handleClose}>Logout</MenuItem>
-          </Menu>
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Dropdown Menu */}
+      {menuOpen && (
+        <div className="md:hidden bg-white border-t border-gray-100 shadow-sm">
+          <ul className="flex flex-col items-start px-6 py-4 gap-3 font-semibold text-gray-700">
+            <Link href="/" onClick={() => setMenuOpen(false)}>
+              <li className="hover:text-indigo-600 transition-colors">Home</li>
+            </Link>
+            <Link href="/my-tokens" onClick={() => setMenuOpen(false)}>
+              <li className="hover:text-indigo-600 transition-colors">My Tokens</li>
+            </Link>
+            <Link href="/book-token" onClick={() => setMenuOpen(false)}>
+              <li className="hover:text-indigo-600 transition-colors">Book Token</li>
+            </Link>
+          </ul>
+        </div>
+      )}
     </nav>
   )
 }

@@ -13,8 +13,6 @@ import classnames from 'classnames'
 
 // Component Imports
 import NavToggle from './NavToggle'
-import NavSearch from '@components/layout/shared/search'
-import ModeDropdown from '@components/layout/shared/ModeDropdown'
 import UserDropdown from '@components/layout/shared/UserDropdown'
 
 // Icon Imports (Lucide)
@@ -35,21 +33,14 @@ const NavbarContent = () => {
         </div>
 
         {/* Brand / Logo */}
-        <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
-          <i className="ri-stack-line text-indigo-600 text-2xl" />
-          <span className="font-semibold text-gray-800 text-lg hidden sm:block">DQMS</span>
-        </Link>
+        <i className="ri-stack-line text-indigo-600 text-2xl" />
+        <span className="font-semibold text-gray-800 text-lg hidden sm:block">DQMS</span>
 
-        {/* Search */}
-        <div className="hidden md:block w-72">
-          <NavSearch />
-        </div>
       </div>
 
       {/* Right Section */}
       <div className="flex items-center gap-3 sm:gap-4">
-        {/* Dark/Light Mode Switch */}
-        <ModeDropdown />
+
 
         {/* Notifications */}
         <Tooltip title="Notifications" arrow>

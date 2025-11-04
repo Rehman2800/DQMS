@@ -1,49 +1,71 @@
-import * as React from 'react';
-import Button from '@mui/material/Button';
-import Dialog from '@mui/material/Dialog';
-import DialogActions from '@mui/material/DialogActions';
-import DialogContent from '@mui/material/DialogContent';
-import DialogContentText from '@mui/material/DialogContentText';
-import DialogTitle from '@mui/material/DialogTitle';
+'use client'
 
-export default function AlertDialog() {
-  const [open, setOpen] = React.useState(false);
+import React from 'react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@/components/ui/alert-dialog'
+import Link from 'next/link'
 
-  const handleClickOpen = () => {
-    setOpen(true);
-  };
-
-  const handleClose = () => {
-    setOpen(false);
-  };
-
+export default function BookToken({ open, onClose }) {
   return (
-    <React.Fragment>
-      <Button variant="outlined" onClick={handleClickOpen}>
-        Open alert dialog
-      </Button>
-      <Dialog
-        open={open}
-        onClose={handleClose}
-        aria-labelledby="alert-dialog-title"
-        aria-describedby="alert-dialog-description"
+    <AlertDialog open={open} onOpenChange={onClose}>
+      <AlertDialogContent
+        className="
+          w-[90%] sm:w-[400px] md:w-[480px]
+          max-w-full rounded-xl
+          p-4 sm:p-6 md:p-8
+          bg-white shadow-lg
+          transition-all duration-300
+        "
       >
-        <DialogTitle id="alert-dialog-title">
-          {"Use Google's location service?"}
-        </DialogTitle>
-        <DialogContent>
-          <DialogContentText id="alert-dialog-description">
-            Let Google help apps determine location. This means sending anonymous
-            location data to Google, even when no apps are running.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose}>Disagree</Button>
-          <Button onClick={handleClose} autoFocus>
-            Agree
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </React.Fragment>
-  );
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-lg sm:text-xl font-semibold text-gray-800">
+            Book Token
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-sm sm:text-base text-gray-600 mt-2 leading-relaxed">
+            Are you sure you want to proceed with booking{' '}
+            <span className="font-semibold text-indigo-600">Token #54</span> for the{' '}
+            <span className="font-semibold text-indigo-600">Cash Withdrawal</span> service?
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        <AlertDialogFooter className="mt-6 flex flex-col sm:flex-row sm:justify-end sm:gap-3">
+          <AlertDialogCancel
+            onClick={onClose}
+            className="
+              w-full sm:w-auto
+              mb-2 sm:mb-0
+              border border-gray-300 hover:bg-gray-100
+              text-gray-700 transition-all
+            "
+          >
+            Cancel
+          </AlertDialogCancel>
+
+          <Link href="/my-tokens" className="w-full sm:w-auto">
+            <AlertDialogAction
+              onClick={() => {
+                // Add logic here if needed before closing
+                onClose()
+              }}
+              className="
+                w-full sm:w-auto
+                bg-indigo-600 hover:bg-indigo-700
+                text-white transition-all
+              "
+            >
+              Confirm
+            </AlertDialogAction>
+          </Link>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
 }

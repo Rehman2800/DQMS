@@ -24,7 +24,7 @@ export default function Page() {
           <p className="text-gray-600 text-lg text-center">
             Click below to book your token instantly
           </p>
-          <Link href={'/my-tokens'}>
+          <Link href={'/book-token'}>
             <Button
               variant="contained"
               size="large"
