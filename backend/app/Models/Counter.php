@@ -22,9 +22,9 @@ class Counter extends Model
             ->withTimestamps();
     }
 
-    public function agents(): HasMany
+    public function employees(): HasMany
     {
-        return $this->hasMany(User::class);
+        return $this->hasMany(Employee::class);
     }
 
     public function tokens(): HasMany

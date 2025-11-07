@@ -37,14 +37,14 @@ const TooltipContent = () => {
         <Button variant='contained' href={process.env.NEXT_PUBLIC_PRO_URL} target='_blank'>
           Demo
         </Button>
-        <Button
-          variant='outlined'
-          href='https://themeselection.com/item/materio-mui-nextjs-admin-template'
-          target='_blank'
-          className='mis-4'
-        >
-          Download
-        </Button>
+        {/*<Button*/}
+        {/*  variant='outlined'*/}
+        {/*  href='https://themeselection.com/item/materio-mui-nextjs-admin-template'*/}
+        {/*  target='_blank'*/}
+        {/*  className='mis-4'*/}
+        {/*>*/}
+        {/*  Download*/}
+        {/*</Button>*/}
       </CardActions>
     </Card>
   )
@@ -58,15 +58,15 @@ const UpgradeToProButton = () => {
         placement='top-end'
         slotProps={{ tooltip: { style: { padding: 0, backgroundColor: 'transparent', maxInlineSize: 400 } } }}
       >
-        <a
-          className={styles.button}
-          role='button'
-          href='https://themeselection.com/item/materio-mui-nextjs-admin-template'
-          target='_blank'
-        >
-          Upgrade to Pro
-          <span className={styles.buttonInner} />
-        </a>
+        {/*<a*/}
+        {/*  className={styles.button}*/}
+        {/*  role='button'*/}
+        {/*  href='https://themeselection.com/item/materio-mui-nextjs-admin-template'*/}
+        {/*  target='_blank'*/}
+        {/*>*/}
+        {/*  Upgrade to Pro*/}
+        {/*  <span className={styles.buttonInner} />*/}
+        {/*</a>*/}
       </Tooltip>
     </div>
   )

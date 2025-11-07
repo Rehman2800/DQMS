@@ -26,6 +26,11 @@ class Branch extends Model
     {
         return $this->hasMany(Token::class);
     }
+
+    public function employees(): HasMany
+    {
+        return $this->HasMany(Employee::class);
+    }
 }
 
 

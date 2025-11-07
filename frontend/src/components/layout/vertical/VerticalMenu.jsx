@@ -15,235 +15,269 @@ import {
   IconButton,
   useMediaQuery
 } from '@mui/material'
+
 import {
   ChevronLeft,
   ChevronDown,
   ChevronUp,
   Menu as MenuIcon,
   Users,
-  Settings,
   LayoutDashboard,
-  Building2,
-  PlusCircle,
   Monitor,
-  Banknote
+  ShieldCheck,
+  Wrench,
+  GitBranch,
+  Route,
+  UserSquare,
+  ListChecks,
+  Layers,
+  Plus,
+  List as ListIcon,
+  PanelBottom
 } from 'lucide-react'
 
-// === Reusable design tokens ===
+/* ===== Design Tokens ===== */
 const COLORS = {
   primary: '#6d28d9',
-  hoverBg: 'rgba(124,58,237,0.08)',
-  activeBg: 'rgba(124,58,237,0.15)'
+  surface: '#ffffff',
+  border: '#e5e7eb',
+  hover: 'rgba(109,40,217,0.08)',
+  active: 'rgba(109,40,217,0.15)'
 }
-const SIZES = { mainItem: 38, subItem: 34 }
+
+const SIZES = {
+  mainItem: 40
+}
 
 export default function Sidebar() {
   const [drawerOpen, setDrawerOpen] = useState(true)
   const [openSections, setOpenSections] = useState({
     admin: false,
     branchAdmin: false,
-    serviceAgent: false,
-    user: false
+    serviceAgent: false
   })
-  const isMobile = useMediaQuery('(max-width:900px)')
+
   const pathname = usePathname()
+  const isMobile = useMediaQuery('(max-width:900px)')
 
-  const toggleSection = (section) =>
-    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }))
+  const toggleSection = section =>
+    setOpenSections(prev => ({ ...prev, [section]: !prev[section] }))
 
-  const userRoles = ['admin', 'branchAdmin', 'serviceAgent', 'user']
+  const userRoles = ['admin', 'branchAdmin', 'serviceAgent']
 
   return (
     <Box sx={{ display: 'flex' }}>
-      {/* Toggle Button when closed */}
       {!drawerOpen && (
         <IconButton
           onClick={() => setDrawerOpen(true)}
-          aria-label="Open menu"
           sx={{
             position: 'fixed',
             top: 16,
             left: 16,
-            zIndex: 1300,
-            background: `linear-gradient(135deg, ${COLORS.primary}, #8b5cf6)`,
-            color: 'white',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-            '&:hover': { background: 'linear-gradient(135deg, #7c3aed, #9d8aff)' }
-          }}>
+            zIndex: 1500,
+            background: COLORS.primary,
+            color: 'white'
+          }}
+        >
           <MenuIcon size={20} />
         </IconButton>
       )}
 
-      {/* Sidebar Drawer */}
       <Drawer
         variant={isMobile ? 'temporary' : 'persistent'}
-        anchor="left"
+        anchor='left'
         open={drawerOpen}
         onClose={() => isMobile && setDrawerOpen(false)}
         sx={{
           '& .MuiDrawer-paper': {
             width: 260,
-            background: 'linear-gradient(160deg, #fafaff 0%, #ffffff 100%)',
-            borderRight: `1px solid ${COLORS.hoverBg}`,
-            boxShadow: '4px 0 12px rgba(0,0,0,0.08)',
-            transition: 'all 0.3s ease'
+            background: COLORS.surface,
+            borderRight: `1px solid ${COLORS.border}`,
+            boxShadow: '3px 0 12px rgba(0,0,0,0.05)'
           }
-        }}>
-        {/* Header */}
+        }}
+      >
+        {/* ===== Header ===== */}
         <Box
           sx={{
-            p: 2.2,
+            p: 2.5,
             px: 3,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: `linear-gradient(135deg, ${COLORS.primary}, #7c3aed)`,
-            color: 'white'
-          }}>
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-            DQMS Panel
-          </Typography>
-          <IconButton
-            aria-label="Close menu"
-            sx={{ color: 'white', '&:hover': { background: 'rgba(255,255,255,0.2)' } }}
-            onClick={() => setDrawerOpen(false)}>
+            background: COLORS.surface,
+            borderBottom: `1px solid ${COLORS.border}`
+          }}
+        >
+          <Box>
+            <Typography
+              variant='h6'
+              sx={{
+                fontWeight: 700,
+                fontSize: '1rem',
+                letterSpacing: 0.3,
+                color: COLORS.primary
+              }}
+            >
+              DQMS Panel
+            </Typography>
+
+            <Box
+              sx={{
+                width: 32,
+                height: 3,
+                background: COLORS.primary,
+                borderRadius: 10,
+                mt: 0.5
+              }}
+            />
+          </Box>
+
+          <IconButton sx={{ color: COLORS.primary }} onClick={() => setDrawerOpen(false)}>
             <ChevronLeft size={18} />
           </IconButton>
         </Box>
 
-        {/* === Menu List === */}
-        <List sx={{ mt: 1, flexGrow: 1, px: 1 }}>
+        {/* ===== Menu ===== */}
+        <List sx={{ mt: 2, px: 1 }}>
           {/* ADMIN SECTION */}
           {userRoles.includes('admin') && (
             <>
-              <SectionLabel text="Admin Section" />
+              <SectionLabel text='Admin Section' />
+
               <CollapsibleSection
-                title="Admin"
+                title='Admin'
                 icon={<Users size={18} />}
                 open={openSections.admin}
-                onClick={() => toggleSection('admin')}>
+                onClick={() => toggleSection('admin')}
+              >
                 <SubItem
                   icon={<LayoutDashboard size={16} />}
-                  text="Dashboard"
-                  href="/admin"
+                  text='Dashboard'
+                  href='/admin'
                   active={pathname === '/admin'}
                 />
+
                 <NestedMenu
-                  title="Branch Management"
-                  icon={<Building2 size={16} />}
+                  title='Branch Management'
+                  icon={<GitBranch size={16} />}
                   items={[
-                    { label: 'Dashboard', href: '/admin/dashboard/branch' },
-                    { label: 'Add Branch', href: '/admin/forms/add-branch' }
+                    { label: 'Summary', href: '/admin/dashboard/branch', icon: <ListIcon size={14} /> },
+                    { label: 'Add Branch', href: '/admin/forms/add-branch', icon: <Plus size={14} /> }
                   ]}
                 />
+
                 <NestedMenu
-                  title="Branch Admin Management"
-                  icon={<Settings size={16} />}
+                  title='Branch Admins'
+                  icon={<ShieldCheck size={16} />}
                   items={[
-                    { label: 'Dashboard', href: '/admin/dashboard/branch-admin' }
+                    { label: 'Summary', href: '/admin/dashboard/branch-admin', icon: <ListIcon size={14} /> }
                   ]}
                 />
+
                 <NestedMenu
-                  title="Service Management"
-                  icon={<Settings size={16} />}
+                  title='Service Management'
+                  icon={<Wrench size={16} />}
                   items={[
-                    { label: 'Dashboard', href: '/admin/dashboard/service' },
-                    { label: 'Add Service', href: '/admin/forms/add-service' }
+                    { label: 'Summary', href: '/admin/dashboard/service', icon: <ListIcon size={14} /> },
+                    { label: 'Add Service', href: '/admin/forms/add-service', icon: <Plus size={14} /> }
                   ]}
                 />
               </CollapsibleSection>
-              <Divider sx={{ my: 1 }} />
+
+              <Divider sx={{ my: 1.5 }} />
             </>
           )}
 
           {/* BRANCH ADMIN SECTION */}
           {userRoles.includes('branchAdmin') && (
             <>
-              <SectionLabel text="Branch Admin" />
+              <SectionLabel text='Branch Admin' />
+
               <CollapsibleSection
-                title="Branch Admin"
+                title='Branch Admin'
                 icon={<Monitor size={18} />}
                 open={openSections.branchAdmin}
-                onClick={() => toggleSection('branchAdmin')}>
+                onClick={() => toggleSection('branchAdmin')}
+              >
                 <SubItem
                   icon={<LayoutDashboard size={16} />}
-                  text="Dashboard"
-                  href="/branch-admin"
+                  text='Dashboard'
+                  href='/branch-admin'
                   active={pathname === '/branch-admin'}
                 />
+
                 <NestedMenu
-                  title="Counter Management"
-                  icon={<Banknote size={16} />}
+                  title='Counter Management'
+                  icon={<ListChecks size={16} />}
                   items={[
-                    { label: 'Dashboard', href: '/branch-admin/dashboard/counter' },
-                    { label: 'Add Counter', href: '/branch-admin/form/add-counter' }
+                    { label: 'Summary', href: '/branch-admin/dashboard/counter', icon: <ListIcon size={14} /> },
+                    { label: 'Add Counter', href: '/branch-admin/form/add-counter', icon: <Plus size={14} /> }
                   ]}
                 />
+
                 <NestedMenu
-                  title="Redirected Clients"
-                  icon={<Settings size={16} />}
+                  title='Redirected Clients'
+                  icon={<Route size={16} />}
                   items={[
-                    { label: 'Dashboard', href: '/branch-admin/dashboard/redirect-customer' }
+                    { label: 'Summary', href: '/branch-admin/dashboard/redirect-customer', icon: <ListIcon size={14} /> }
                   ]}
                 />
+
                 <NestedMenu
-                  title="Agent Management"
-                  icon={<Settings size={16} />}
+                  title='Agent Management'
+                  icon={<UserSquare size={16} />}
                   items={[
-                    { label: 'Dashboard', href: '/branch-admin/dashboard/service-agent' }
+                    { label: 'Summary', href: '/branch-admin/dashboard/service-agent', icon: <ListIcon size={14} /> }
                   ]}
                 />
+
                 <NestedMenu
-                  title="Service Management"
-                  icon={<Settings size={16} />}
+                  title='Service Management'
+                  icon={<Layers size={16} />}
                   items={[
-                    { label: 'Dashboard', href: '/branch-admin/dashboard/service' }
+                    { label: 'Summary', href: '/branch-admin/dashboard/service', icon: <ListIcon size={14} /> }
                   ]}
                 />
               </CollapsibleSection>
-              <Divider sx={{ my: 1 }} />
+
+              <Divider sx={{ my: 1.5 }} />
             </>
           )}
 
+          {/* SERVICE AGENT SECTION */}
+          {userRoles.includes('serviceAgent') && (
+            <>
+              <SectionLabel text='Service Agent' />
 
+              <CollapsibleSection
+                title='Service Agent'
+                icon={<Users size={18} />}
+                open={openSections.serviceAgent}
+                onClick={() => toggleSection('serviceAgent')}
+              >
+                <SubItem
+                  icon={<LayoutDashboard size={16} />}
+                  text='Dashboard'
+                  href='/service-agent'
+                  active={pathname === '/service-agent'}
+                />
 
-        {/* Service Agent SECTION */}
-        {userRoles.includes('serviceAgent') && (
-          <>
-            <SectionLabel text="Service Agent" />
-            <CollapsibleSection
-              title="Service Agent"
-              icon={<Monitor size={18} />}
-              open={openSections.serviceAgent}
-              onClick={() => toggleSection('serviceAgent')}>
-              <SubItem
-                icon={<LayoutDashboard size={16} />}
-                text="Dashboard"
-                href="/service-agent"
-                active={pathname === '/service-agent'}
-              />
-              <SubItem
-                icon={<LayoutDashboard size={16} />}
-                text="Work Panel"
-                href="/service-agent/dashboard/work-panel"
-                active={pathname === "/service-agent/dashboard/work-panel"}
-              />
+                <SubItem
+                  icon={<PanelBottom size={16} />}
+                  text='Work Panel'
+                  href='/service-agent/dashboard/work-panel'
+                  active={pathname === '/service-agent/dashboard/work-panel'}
+                />
+              </CollapsibleSection>
 
-            </CollapsibleSection>
-            <Divider sx={{ my: 1 }} />
-          </>
-        )}
-      </List>
+              <Divider sx={{ my: 1.5 }} />
+            </>
+          )}
+        </List>
 
         {/* Footer */}
-        <Box
-          sx={{
-            textAlign: 'center',
-            py: 1.5,
-            fontSize: '0.75rem',
-            color: '#6b7280',
-            borderTop: '1px solid rgba(0,0,0,0.05)'
-          }}>
+        <Box sx={{ textAlign: 'center', py: 2, color: '#6b7280', fontSize: '0.8rem' }}>
           © 2025 DQMS
         </Box>
       </Drawer>
@@ -251,19 +285,21 @@ export default function Sidebar() {
   )
 }
 
-/* ===== Helper Components ===== */
+/* ===== SUB COMPONENTS ===== */
+
 function SectionLabel({ text }) {
   return (
     <Typography
-      variant="caption"
+      variant='caption'
       sx={{
-        ml: 3,
-        mb: 0.5,
+        ml: 2.5,
+        mb: 0.8,
         fontWeight: 600,
         color: COLORS.primary,
         textTransform: 'uppercase',
         letterSpacing: 0.5
-      }}>
+      }}
+    >
       {text}
     </Typography>
   )
@@ -277,18 +313,21 @@ function CollapsibleSection({ title, icon, open, onClick, children }) {
         sx={{
           mx: 1,
           borderRadius: 2,
-          py: 0.5,
           minHeight: SIZES.mainItem,
-          '&:hover': { background: COLORS.hoverBg }
-        }}>
+          '&:hover': { background: COLORS.hover }
+        }}
+      >
         <Box sx={{ color: COLORS.primary, mr: 1 }}>{icon}</Box>
+
         <ListItemText
           primary={title}
-          primaryTypographyProps={{ fontWeight: 600, fontSize: '0.9rem' }}
+          primaryTypographyProps={{ fontWeight: 600, fontSize: '0.92rem' }}
         />
+
         {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </ListItemButton>
-      <Collapse in={open} timeout="auto" unmountOnExit>
+
+      <Collapse in={open} timeout='auto' unmountOnExit>
         <Box sx={{ pl: 2 }}>{children}</Box>
       </Collapse>
     </>
@@ -297,24 +336,18 @@ function CollapsibleSection({ title, icon, open, onClick, children }) {
 
 function SubItem({ icon, text, href, active }) {
   return (
-    <Link href={href || '#'} style={{ textDecoration: 'none', color: 'inherit' }}>
+    <Link href={href} style={{ textDecoration: 'none', color: 'inherit' }}>
       <ListItemButton
         sx={{
           pl: 6,
-          py: 0.7,
           mx: 1,
           borderRadius: 2,
-          background: active ? COLORS.activeBg : 'transparent',
-          '&:hover': {
-            background: COLORS.hoverBg,
-            transform: 'translateX(4px)'
-          }
-        }}>
+          background: active ? COLORS.active : 'transparent',
+          '&:hover': { background: COLORS.hover }
+        }}
+      >
         <Box sx={{ color: COLORS.primary, mr: 1 }}>{icon}</Box>
-        <ListItemText
-          primary={text}
-          primaryTypographyProps={{ fontSize: '0.9rem' }}
-        />
+        <ListItemText primary={text} primaryTypographyProps={{ fontSize: '0.9rem' }} />
       </ListItemButton>
     </Link>
   )
@@ -331,32 +364,29 @@ function NestedMenu({ title, icon, items }) {
         sx={{
           pl: 6,
           mx: 1,
-          py: 0.5,
           borderRadius: 2,
-          '&:hover': { background: COLORS.hoverBg }
-        }}>
+          '&:hover': { background: COLORS.hover }
+        }}
+      >
         <Box sx={{ color: COLORS.primary, mr: 1 }}>{icon}</Box>
         <ListItemText primary={title} primaryTypographyProps={{ fontSize: '0.9rem' }} />
         {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </ListItemButton>
 
-      <Collapse in={open} timeout="auto" unmountOnExit>
-        {items.map((item, i) => (
-          <Link key={i} href={item.href || '#'} style={{ textDecoration: 'none', color: 'inherit' }}>
+      <Collapse in={open} timeout='auto' unmountOnExit>
+        {items.map((item, idx) => (
+          <Link href={item.href} key={idx} style={{ textDecoration: 'none', color: 'inherit' }}>
             <ListItemButton
               sx={{
                 pl: 8,
-                py: 0.65,
                 mx: 1,
                 borderRadius: 2,
-                background: pathname === item.href ? COLORS.activeBg : 'transparent',
-                '&:hover': { background: COLORS.hoverBg, transform: 'translateX(4px)' }
-              }}>
-              <PlusCircle size={15} color="#10b981" style={{ marginRight: 8 }} />
-              <ListItemText
-                primary={item.label}
-                primaryTypographyProps={{ fontSize: '0.85rem' }}
-              />
+                background: pathname === item.href ? COLORS.active : 'transparent',
+                '&:hover': { background: COLORS.hover }
+              }}
+            >
+              <Box sx={{ color: COLORS.primary, mr: 1 }}>{item.icon}</Box>
+              <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: '0.85rem' }} />
             </ListItemButton>
           </Link>
         ))}

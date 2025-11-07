@@ -11,63 +11,88 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from '@/components/ui/alert-dialog'
+import { XCircle, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 
 export default function CancelToken({ open, onClose }) {
   return (
     <AlertDialog open={open} onOpenChange={onClose}>
       <AlertDialogContent
         className="
-          w-[90%] sm:w-[400px] md:w-[480px]
-          max-w-full rounded-xl
-          p-4 sm:p-6 md:p-8
-          bg-white shadow-lg
-          transition-all duration-300
+          bg-white p-0 rounded-2xl shadow-xl
+          border border-gray-100 overflow-hidden
+          w-[92%] sm:w-[420px]
         "
       >
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-lg sm:text-xl font-semibold text-gray-800">
-            Cancel Token
-          </AlertDialogTitle>
 
-          <AlertDialogDescription className="text-sm sm:text-base text-gray-600 mt-2 leading-relaxed">
-            Are you sure you want to cancel{' '}
-            <span className="font-semibold text-indigo-600">Token #54</span> for the{' '}
-            <span className="font-semibold text-indigo-600">Cash Withdrawal</span> service?
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <AlertDialogFooter className="mt-6 flex flex-col sm:flex-row sm:justify-end sm:gap-3">
-          {/* Cancel Button */}
-          <AlertDialogCancel
-            onClick={onClose}
-            className="
-              w-full sm:w-auto
-              mb-2 sm:mb-0
-              border border-gray-300 hover:bg-gray-100
-              text-gray-700 transition-all
-            "
+        {/* Top Header Section */}
+        <div className="relative bg-gradient-to-br from-red-500 via-red-600 to-red-700 p-6 text-white">
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex items-center gap-3"
           >
-            Cancel
-          </AlertDialogCancel>
+            <XCircle className="w-8 h-8 text-red-200" />
+            <h2 className="text-xl font-bold tracking-wide">Cancel Token</h2>
+          </motion.div>
 
-          {/* Confirm Button */}
-          <Link href="/my-tokens" className="w-full sm:w-auto">
-            <AlertDialogAction
-              onClick={() => {
-                // Optional: add cancel logic here before closing
-                onClose()
-              }}
+          <div className="absolute inset-0 opacity-20 bg-[url('/grid.svg')] bg-cover" />
+        </div>
+
+        {/* Main Content */}
+        <div className="p-6">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+              <XCircle className="w-5 h-5 text-red-600" />
+              Confirm Cancellation
+            </AlertDialogTitle>
+
+            <AlertDialogDescription className="text-gray-600 text-sm mt-2 leading-relaxed">
+              You are about to cancel
+              <span className="font-semibold text-red-600"> Token #54 </span>
+              for the
+              <span className="font-semibold text-red-600"> Cash Withdrawal </span>
+              service.
+              <br />
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <div className="mt-6" />
+
+          <AlertDialogFooter className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+
+            <AlertDialogCancel
+              onClick={onClose}
               className="
                 w-full sm:w-auto
-                bg-red-600 hover:bg-red-700
-                text-white transition-all
+                rounded-lg border border-gray-300
+                text-gray-700 hover:bg-gray-100
+                transition p-2
               "
             >
-              Confirm
-            </AlertDialogAction>
-          </Link>
-        </AlertDialogFooter>
+              Close
+            </AlertDialogCancel>
+
+            <Link href="/my-tokens" className="w-full sm:w-auto">
+              <AlertDialogAction
+                onClick={onClose}
+                className="
+                  w-full sm:w-auto
+                  rounded-lg bg-red-600 hover:bg-red-700
+                  text-white transition p-2
+                  flex items-center justify-center gap-2 shadow-md
+                "
+              >
+                Confirm
+                <ArrowRight className="w-4 h-4" />
+              </AlertDialogAction>
+            </Link>
+
+          </AlertDialogFooter>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   )

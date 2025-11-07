@@ -11,60 +11,71 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from '@/components/ui/alert-dialog'
+import { CheckCircle, Ticket, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 
 export default function BookToken({ open, onClose }) {
   return (
     <AlertDialog open={open} onOpenChange={onClose}>
       <AlertDialogContent
-        className="
-          w-[90%] sm:w-[400px] md:w-[480px]
-          max-w-full rounded-xl
-          p-4 sm:p-6 md:p-8
-          bg-white shadow-lg
-          transition-all duration-300
-        "
+        className="bg-white p-0 rounded-2xl shadow-xl border border-gray-100 overflow-hidden w-[92%] sm:w-[420px]"
       >
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-lg sm:text-xl font-semibold text-gray-800">
-            Book Token
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-sm sm:text-base text-gray-600 mt-2 leading-relaxed">
-            Are you sure you want to proceed with booking{' '}
-            <span className="font-semibold text-indigo-600">Token #54</span> for the{' '}
-            <span className="font-semibold text-indigo-600">Cash Withdrawal</span> service?
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <AlertDialogFooter className="mt-6 flex flex-col sm:flex-row sm:justify-end sm:gap-3">
-          <AlertDialogCancel
-            onClick={onClose}
-            className="
-              w-full sm:w-auto
-              mb-2 sm:mb-0
-              border border-gray-300 hover:bg-gray-100
-              text-gray-700 transition-all
-            "
+        {/* Top Section */}
+        <div className="relative bg-gradient-to-br from-purple-500 via-purple-600 to-purple-700 p-6 text-white">
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="flex items-center gap-3"
           >
-            Cancel
-          </AlertDialogCancel>
+            <Ticket className="w-8 h-8 text-purple-200" />
+            <h2 className="text-xl font-bold tracking-wide">Book Your Token</h2>
+          </motion.div>
 
-          <Link href="/my-tokens" className="w-full sm:w-auto">
-            <AlertDialogAction
-              onClick={() => {
-                // Add logic here if needed before closing
-                onClose()
-              }}
-              className="
-                w-full sm:w-auto
-                bg-indigo-600 hover:bg-indigo-700
-                text-white transition-all
-              "
+          <div className="absolute inset-0 opacity-20 bg-[url('/grid.svg')] bg-cover" />
+        </div>
+
+        {/* Content Section */}
+        <div className="p-6">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-purple-600" />
+              Confirm Booking
+            </AlertDialogTitle>
+
+            <AlertDialogDescription className="text-gray-600 text-sm mt-2 leading-relaxed">
+              You are about to book
+              <span className="font-semibold text-purple-600"> Token #54 </span>
+              for the
+              <span className="font-semibold text-purple-600"> Cash Withdrawal </span>
+              service.
+              <br />
+              Please confirm to continue.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <div className="mt-6" />
+
+          <AlertDialogFooter className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+            <AlertDialogCancel
+              onClick={onClose}
+              className="w-full sm:w-auto rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100 transition p-2"
             >
-              Confirm
-            </AlertDialogAction>
-          </Link>
-        </AlertDialogFooter>
+              Cancel
+            </AlertDialogCancel>
+
+            <Link href="/my-tokens" className="w-full sm:w-auto">
+              <AlertDialogAction
+                onClick={onClose}
+                className="w-full sm:w-auto rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition p-2 flex items-center justify-center gap-2 shadow-md"
+              >
+                Confirm
+                <ArrowRight className="w-4 h-4" />
+              </AlertDialogAction>
+            </Link>
+          </AlertDialogFooter>
+        </div>
       </AlertDialogContent>
     </AlertDialog>
   )

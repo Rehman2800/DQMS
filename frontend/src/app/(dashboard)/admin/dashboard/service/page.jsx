@@ -66,7 +66,7 @@ export default function Page() {
           />
         </div>
 
-        <Link href={'/src/app/(dashboard)/admin/forms/add-service'} passHref>
+        <Link href={'/admin/forms/add-service'} passHref>
           <Button
             variant='contained'
             color='primary'

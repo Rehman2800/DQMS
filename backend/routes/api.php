@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CounterController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\TokenController;
 use Illuminate\Http\Request;
@@ -23,9 +24,11 @@ Route::prefix('user')->group(function () {
     Route::get('/getuser/{id}', [UserController::class, 'getUserById']);
 });
 
-
-Route::prefix('role')->group(function () {
-    Route::get('/show', [RoleController::class, 'show']);
+Route::prefix('employee')->group(function () {
+    Route::post('/create/manager/{id}/{branchId}', [EmployeeController::class, 'createManager']);
+    Route::post('/create/agent/{id}/{branchId}/{counterId}', [EmployeeController::class, 'createAgent']);
+    Route::patch('/archive/{id}', [EmployeeController::class, 'archive']);
+    Route::patch('/restore/{id}', [EmployeeController::class, 'restore']);
 });
 
 Route::prefix('branch')->group(function () {

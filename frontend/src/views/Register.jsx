@@ -91,7 +91,7 @@ const Register = ({ mode }) => {
           </Typography>
 
           <form noValidate autoComplete="off" onSubmit={handleSubmit}>
-            <Grid container spacing={2} >
+            <Grid container spacing={2}>
               {/* First & Last Name */}
               <Grid item xs={12} sm={6} className={'my-3'}>
                 <TextField
@@ -103,7 +103,7 @@ const Register = ({ mode }) => {
                   required
                 />
               </Grid>
-              <Grid item xs={12} sm={6}   className={'my-3'}>
+              <Grid item xs={12} sm={6} className={'my-3'}>
                 <TextField
                   fullWidth
                   label="Last Name"
@@ -278,23 +278,6 @@ const Register = ({ mode }) => {
                 Sign in instead
               </Link>
             </Typography>
-
-            <Divider sx={{ my: 3 }}>Or</Divider>
-
-            <div className="flex justify-center items-center gap-3">
-              <IconButton size="small" className="text-facebook">
-                <i className="ri-facebook-fill" />
-              </IconButton>
-              <IconButton size="small" className="text-twitter">
-                <i className="ri-twitter-fill" />
-              </IconButton>
-              <IconButton size="small" className="text-github">
-                <i className="ri-github-fill" />
-              </IconButton>
-              <IconButton size="small" className="text-googlePlus">
-                <i className="ri-google-fill" />
-              </IconButton>
-            </div>
           </form>
         </CardContent>
       </Card>

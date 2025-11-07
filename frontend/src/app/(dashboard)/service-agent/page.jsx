@@ -1,76 +1,117 @@
 'use client'
 
-import React from 'react'
-import { Building2, MonitorDot, Layers, Users, Ticket } from 'lucide-react'
-import { Button } from '@mui/material'
+import React, { useState } from 'react'
+import {
+  Building2,
+  MonitorDot,
+  Layers,
+  Users,
+  Ticket
+} from 'lucide-react'
 
 const ServiceAgent = () => {
+  const [currentAgentStatus, setCurrentAgentStatus] = useState('Available')
+
+  const [queue] = useState([
+    { id: 1, number: 'A03', service: 'New Account Opening', status: 'Waiting' },
+    { id: 2, number: 'A04', service: 'Deposits/Withdrawals', status: 'Waiting' }
+  ])
+
   const stats = [
-    { title: 'Total Branches', value: 12, icon: Building2, color: 'from-indigo-500 to-indigo-700' },
-    { title: 'Total Counters', value: 48, icon: MonitorDot, color: 'from-blue-500 to-blue-700' },
-    { title: 'Total Services', value: 24, icon: Layers, color: 'from-green-500 to-green-700' },
-    { title: 'Total Users', value: 560, icon: Users, color: 'from-orange-500 to-orange-700' },
-    { title: 'Active Tokens', value: 89, icon: Ticket, color: 'from-purple-500 to-purple-700' },
+    { title: 'Total Tokens', value: 12, icon: Building2, color: 'from-indigo-500 to-indigo-700' },
+    { title: 'Tokens Served (Today)', value: 48, icon: MonitorDot, color: 'from-blue-500 to-blue-700' },
+    { title: 'Pending in My Queue', value: queue.length, icon: Layers, color: 'from-green-500 to-green-700' },
+    { title: 'Est. Wait Time (min)', value: 4, icon: Users, color: 'from-orange-500 to-orange-700' },
+    { title: 'No Shows (Today)', value: 89, icon: Ticket, color: 'from-purple-500 to-purple-700' }
+  ]
+
+  const services = [
+    { name: 'Cash Deposit', tokensToday: 40, avgTime: 3, pending: 5 },
+    { name: 'Cash Withdrawal', tokensToday: 32, avgTime: 4, pending: 2 },
+    { name: 'Account Opening', tokensToday: 15, avgTime: 10, pending: 3 }
+  ]
+
+  const serviceGradients = [
+    'from-teal-500 to-cyan-600',
+    'from-amber-500 to-orange-600',
+    'from-violet-500 to-purple-700'
   ]
 
   return (
-    <div className='p-8 min-h-screen bg-gray-50'>
+    <div className="p-4 md:p-8 min-h-screen bg-gray-50">
+
       {/* Header */}
-      <div className='mb-10 flex flex-col sm:flex-row sm:items-center sm:justify-between'>
-        <div>
-          <h1 className='text-4xl font-bold text-gray-800 tracking-tight mb-2'>
-            DQMS Admin Dashboard
-          </h1>
-          <p className='text-gray-500 text-lg'>
-            Welcome back, Admin 👋 — here’s an overview of your system
-          </p>
-        </div>
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-800">
+          Agent Dashboard (Counter 04)
+        </h1>
+        <p className="text-gray-500 mt-1">
+          Manage your queue efficiently and serve customers.
+        </p>
       </div>
 
-      {/* Stats Cards */}
-      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-12'>
-        {stats.map((item, index) => {
+      {/* Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-10">
+        {stats.map((item, i) => {
           const Icon = item.icon
           return (
             <div
-              key={index}
-              className={`bg-gradient-to-r ${item.color} text-white p-6 rounded-2xl shadow-lg flex flex-col justify-between transform hover:scale-[1.02] transition-transform duration-300`}
+              key={i}
+              className={`p-6 bg-gradient-to-r ${item.color} text-white rounded-2xl shadow-lg hover:scale-[1.02] transition-transform`}
             >
-              <div className='flex items-center justify-between'>
-                <Icon size={36} className='opacity-90' />
-              </div>
-              <div className='mt-4'>
-                <p className='text-lg opacity-90'>{item.title}</p>
-                <h2 className='text-3xl font-bold'>{item.value}</h2>
-              </div>
+              <Icon size={34} className="opacity-90" />
+              <p className="mt-4 text-lg opacity-90">{item.title}</p>
+              <h2 className="text-3xl font-bold">{item.value}</h2>
             </div>
           )
         })}
       </div>
 
-      {/* Quick Actions */}
-      <div className='bg-white rounded-2xl shadow-md p-6'>
-        <h2 className='text-xl font-semibold text-gray-800 mb-4'>
-          Quick Actions
-        </h2>
-        <div className='flex flex-wrap gap-4'>
-          <Button variant='outlined' color='primary'>
-            Manage Branches
-          </Button>
-          <Button variant='outlined' color='success'>
-            View Counters
-          </Button>
-          <Button variant='outlined' color='secondary'>
-            Manage Services
-          </Button>
-          <Button variant='outlined' color='warning'>
-            View Users
-          </Button>
-          <Button variant='outlined' color='error'>
-            Token Reports
-          </Button>
-        </div>
+      {/* Services Offered */}
+      <h1 className="text-2xl font-bold text-gray-800 mb-6">
+        Services Offered ({services.length})
+      </h1>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {services.map((service, index) => (
+          <div
+            key={index}
+            className={`p-6 rounded-2xl shadow-xl bg-gradient-to-br ${serviceGradients[index % serviceGradients.length]}
+        text-white hover:scale-[1.03] transition-all duration-300 backdrop-blur-sm`}
+          >
+
+            {/* Title Section */}
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-semibold tracking-wide drop-shadow-sm">
+                {service.name}
+              </h2>
+            </div>
+
+            {/* Stats Block */}
+            <div className="space-y-4 bg-white/10 p-4 rounded-xl shadow-inner backdrop-blur-lg">
+
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium opacity-90">Tokens Today</span>
+                <span className="text-lg font-bold">{service.tokensToday}</span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium opacity-90">Average Time</span>
+                <span className="text-lg font-bold">{service.avgTime} min</span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium opacity-90">Pending</span>
+                <span className="text-lg font-bold">{service.pending}</span>
+              </div>
+            </div>
+
+          </div>
+        ))}
       </div>
+
+
+
     </div>
   )
 }

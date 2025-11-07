@@ -12,8 +12,6 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (DevelopmentData::$USERS as $userData) {
-            User::create($userData);
-        }
+
     }
 }

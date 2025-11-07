@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('location',100);
             $table->text('address');
             $table->string('profile_pic', 255)->nullable();
+            $table->boolean("is_employee")->default(false);
             $table->enum('status', ['active', 'blocked', 'archived'])->default('active');
             $table->timestamp('email_verified_at')->nullable();
             $table->softDeletes();
