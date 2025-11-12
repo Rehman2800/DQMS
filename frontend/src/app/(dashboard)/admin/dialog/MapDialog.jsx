@@ -41,7 +41,7 @@ export default function MapDialog({ open, onClose, onSelectLocation, defaultPosi
         </div>
 
         <p className="mt-4 text-sm text-gray-500 text-center">
-          Selected: <b>{selectedPosition[0].toFixed(5)}</b>, <b>{selectedPosition[1].toFixed(5)}</b>
+          Selected: <b>{selectedPosition[0]}</b>, <b>{selectedPosition[1]}</b>
         </p>
       </DialogContent>
     </Dialog>

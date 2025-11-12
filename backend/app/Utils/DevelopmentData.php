@@ -91,7 +91,43 @@ class DevelopmentData
         [
             'first_name' => 'Waqar',
             'last_name' => 'Amjad',
-            'email' => 'user@gmail.com',
+            'email' => 'user01@gmail.com',
+            'password' => 'Abc123@',
+            'gender' => 'male',
+            'date_of_birth' => '1990-01-01',
+            'phone_number' => '+92 300123456789',
+            'location' => 'Lahore',
+            'address' => 'Street#3',
+            'is_employee' => 0
+        ],
+        [
+            'first_name' => 'Sajid',
+            'last_name' => 'Khan',
+            'email' => 'user02@gmail.com',
+            'password' => 'Abc123@',
+            'gender' => 'male',
+            'date_of_birth' => '1990-01-01',
+            'phone_number' => '+92 300123456789',
+            'location' => 'Lahore',
+            'address' => 'Street#3',
+            'is_employee' => 0
+        ],
+        [
+            'first_name' => 'Atif',
+            'last_name' => 'Nawaz',
+            'email' => 'user03@gmail.com',
+            'password' => 'Abc123@',
+            'gender' => 'male',
+            'date_of_birth' => '1990-01-01',
+            'phone_number' => '+92 300123456789',
+            'location' => 'Lahore',
+            'address' => 'Street#3',
+            'is_employee' => 0
+        ],
+        [
+            'first_name' => 'Haris',
+            'last_name' => 'Kashif',
+            'email' => 'user04@gmail.com',
             'password' => 'Abc123@',
             'gender' => 'male',
             'date_of_birth' => '1990-01-01',
@@ -106,8 +142,6 @@ class DevelopmentData
         [
             "role" => "admin",
             "user_id" => 1,
-            "branch_id" => 1,
-            "counter_id" => 1,
         ],
         [
             "role" => "manager",
@@ -144,7 +178,6 @@ class DevelopmentData
             "counter_id" => 4,
         ],
     ];
-
 
 
     public static array $BRANCHES = [

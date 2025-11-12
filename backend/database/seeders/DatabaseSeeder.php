@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Branch;
 use App\Models\Counter;
+use App\Models\Employee;
 use App\Models\Role;
 use App\Models\Service;
 use App\Models\User;
@@ -36,6 +37,10 @@ class DatabaseSeeder extends Seeder
             Counter::create($counter);
         }
 
+        foreach (DevelopmentData::$EMPLOYEES as $employee) {
+            Employee::create($employee);
+        }
+
 //********************************** Seeding_Data_for_Pivot_Tables ********************************\\
 
         //BRANCH_SERVICE
@@ -48,8 +53,5 @@ class DatabaseSeeder extends Seeder
             DB::table('counter_service')->insert($data);
         }
 
-        foreach (DevelopmentData::$EMPLOYEES as $data) {
-            DB::table("employees")->insert($data);
-        }
     }
 }

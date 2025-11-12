@@ -24,16 +24,16 @@ class BranchController extends Controller
     {
         try {
             $validated = Validator::make($request->all(), [
-                'code' => 'string|max:25|unique:branches',
-                'name' => 'string|max:100',
-                'email' => 'string|email|unique:branches',
-                'latitude' => 'required|numeric|between:-90,90',
-                'longitude' => 'required|numeric|between:-180,180',
+                'code' => 'required|string|max:25|unique:branches',
+                'name' => 'required|string|max:100',
+                'email' => 'required|string|email|unique:branches',
+                'latitude' => 'required|numeric',
+                'longitude' => 'required|numeric',
                 'address' => 'required|string',
                 'phone_number' => 'required|max:25',
                 // For AM/PM format use h:i
-                'opening_time' => 'required|date_format:H:i',
-                'closing_time' => 'required|date_format:H:i',
+                'opening_time' => $request->all_time_active === false ?'required|date_format:H:i' : 'date_format:H:i',
+                'closing_time' => $request->all_time_active === false ?'required|date_format:H:i' : 'date_format:H:i',
                 'all_time_active' => 'boolean',
             ]);
 
@@ -69,13 +69,11 @@ class BranchController extends Controller
         try {
             $validation = Validator::make($request->all(), [
                 'name' => 'string|max:100',
-                'latitude' => 'required|numeric|between:-90,90',
-                'longitude' => 'required|numeric|between:-180,180',
+                'latitude' => 'required|numeric',
+                'longitude' => 'required|numeric',
                 'address' => 'required|string',
                 'phone_number' => 'required|max:25',
-                // For AM/PM format use h:i
-                'opening_time' => 'required|date_format:H:i',
-                'closing_time' => 'required|date_format:H:i',
+
             ]);
 
             if ($validation->fails()) {
@@ -169,6 +167,51 @@ class BranchController extends Controller
 
     }
 
+    public function updateStatus(Request $request, string $id)
+    {
+        try {
+            $branch = Branch::find($id);
+            if (!$branch) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Branch not found'
+                ], 404);
+            }
+
+            if ($request->status === 'active') {
+                $branch->status = $request->status;
+                $branch->save();
+
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Branch Activated'
+                ],200);
+
+            } else if ($request->status === 'inactive') {
+                $branch->status = $request->status;
+                $branch->save();
+
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Branch Inactivated',
+                    'data' =>$request->status
+                ],200);
+            }
+
+            return response()->json([
+                'message' => 'Bad Request',
+                'status' => false
+            ], 400);
+
+        } catch(\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Failed to change branch status due to server error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
     /**
      * Remove the specified resource from storage.
      */
@@ -230,7 +273,7 @@ class BranchController extends Controller
     public function getBranches()
     {
         try {
-            $branchList = Branch::get();
+            $branchList = Branch::with(['employees.user', 'counters'])->get();
 
             if ($branchList->isEmpty()) {
                 return response()->json([
@@ -244,10 +287,11 @@ class BranchController extends Controller
                 'branches' => $branchList
             ], 200);
 
-        } catch(\Exception) {
+        } catch(\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Server error'
+                'message' => 'Server error',
+                'output' => $e->getMessage()
             ], 500);
         }
     }

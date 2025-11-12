@@ -7,6 +7,7 @@ import '@/app/globals.css'
 
 // Generated Icon CSS Imports
 import '@assets/iconify-icons/generated-icons.css'
+import { Toaster } from 'sonner'
 
 export const metadata = {
   title: 'Demo: Materio - NextJS Dashboard Free',
@@ -20,7 +21,10 @@ const RootLayout = ({ children }) => {
 
   return (
     <html id='__next' dir={direction}>
-      <body className='flex is-full min-bs-full flex-auto flex-col'>{children}</body>
+      <body className='flex is-full min-bs-full flex-auto flex-col'>
+      {children}
+      <Toaster richColors position="top-right" />
+      </body>
     </html>
   )
 }

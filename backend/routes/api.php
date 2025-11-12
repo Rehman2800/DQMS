@@ -35,6 +35,7 @@ Route::prefix('branch')->group(function () {
     Route::post('/create', [BranchController::class, 'create']);
 
     Route::patch('/update/{id}', [BranchController::class, 'update']);
+    Route::patch('/update/status/{id}', [BranchController::class, 'updateStatus']);
     Route::patch('/update/status/{id}/{status}', [BranchController::class, 'updateActiveStatus']);
     Route::patch('/archive/{id}', [BranchController::class, 'archive']);
     Route::patch('/restore/{id}', [BranchController::class, 'restore']);

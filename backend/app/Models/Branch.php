@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,6 +32,13 @@ class Branch extends Model
     {
         return $this->HasMany(Employee::class);
     }
+
+    public function counters(): HasMany
+    {
+        return $this->HasMany(Counter::class);
+    }
+
+
 }
 
 

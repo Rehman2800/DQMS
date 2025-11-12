@@ -6,20 +6,117 @@ import CardContent from '@mui/material/CardContent'
 import { Button, TextField, Checkbox, FormControlLabel } from '@mui/material'
 import { Building2, MapPin } from 'lucide-react'
 import MapDialog from '@/app/(dashboard)/admin/dialog/MapDialog.jsx'
+import axios from 'axios'
+import { toast } from 'sonner'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 export default function CardUser() {
   const [allTimeActive, setAllTimeActive] = useState(false)
-  const [branchPosition, setBranchPosition] = useState([31.5204, 74.3587])
-  const [openDialog, setOpenDialog] = useState(false)
+  const handleAllTimeActive = (e) => {
+    const checked = e.target.checked;
+    setAllTimeActive(checked);
+    setBranchData(prevData => ({
+      ...prevData,
+      all_time_active: checked ? true : false
+    }));
+  };
 
-  const handleAllTimeActive = () => setAllTimeActive(!allTimeActive)
+const router = useRouter();
+
+  const [openDialog, setOpenDialog] = useState(false)
   const handleOpenDialog = () => setOpenDialog(!openDialog)
+
+  const [branchPosition, setBranchPosition] = useState([33.5204, 74.3587])
+
+  const [branchData, setBranchData] = useState({
+    code: '',
+    name: '',
+    email: '',
+    phone_number: '',
+    all_time_active: false,
+    opening_time: '',
+    closing_time: '',
+    latitude: null,
+    longitude: null,
+    address: ''
+  })
+
+  const [backendError, setBackendError] = useState({
+    code: '',
+    name: '',
+    email: '',
+    phone_number: '',
+    opening_time: '',
+    closing_time: '',
+    address: '',
+    location: '',
+  });
+
+
+  const handleOnChange = (e) => {
+    setBranchData({
+      ...branchData,
+      [e.target.name]: e.target.value
+    });
+
+    setBackendError({
+      ...backendError,
+      [e.target.name]: null
+    })
+  }
+
+  const handleOnSubmit = async (e) => {
+    e.preventDefault();
+
+    if (branchData.all_time_active) {
+      delete branchData.opening_time;
+      delete branchData.closing_time;
+    }
+
+    if (branchData.all_time_active === false && !branchData.opening_time && !branchData.closing_time) {
+      // alert('Please fill branch timing fields')
+    }
+
+    console.log(branchData)
+
+    try {
+
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/create`, branchData);
+
+      if (res.data.status === true) {
+        toast.success("Branch created successfully");
+        router.push('/admin/dashboard/branch')
+      }
+
+      if (res.data.error) {
+        const field = res.data.error;
+        await setBackendError({
+          code: field.code[0] ?? null,
+          name: field.name[0] ?? null,
+          email: field.email[0] ?? null,
+          phone_number: field.phone_number[0] ?? null,
+          opening_time: field.opening_time[0] ?? null,
+          closing_time: field.closing_time[0] ?? null,
+          address: field.address[0] ?? null,
+          location: field.latitude[0] ?? null,
+        });
+
+        console.log(backendError)
+      }
+
+    } catch (error) {
+      toast.error("Error creating branch")
+      console.error(error);
+    }
+  }
 
   return (
     <div className="flex justify-center mt-8">
       <Card className="w-[900px] shadow-2xl rounded-2xl border border-blue-200">
         {/* === Header Section === */}
-        <div className="h-48 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center px-8 rounded-t-2xl shadow-md">
+        <div
+          className="h-48 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center px-8 rounded-t-2xl shadow-md">
           <span className="p-3 mr-3 bg-white rounded-xl shadow-lg">
             <Building2 size={35} className="text-blue-700" />
           </span>
@@ -28,40 +125,48 @@ export default function CardUser() {
 
         {/* === Form Section === */}
         <CardContent className="relative p-8 bg-gradient-to-br from-blue-50 via-white to-sky-50">
-          <form action="#">
+          <form onSubmit={handleOnSubmit}>
             {/* Branch Code + Name */}
             <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
-              <TextField fullWidth type="text" label="Branch Code" placeholder="e.g. B-101" />
-              <TextField fullWidth type="text" label="Branch Name" placeholder="e.g. Defence Branch" />
+              <TextField fullWidth type="text" name="code" onChange={handleOnChange} label="Branch Code"
+                         placeholder="e.g. B-101" error={Boolean(backendError.code)} helperText={backendError.code || ''} />
+              <TextField fullWidth type="text" name="name" onChange={handleOnChange} label="Branch Name"
+                         placeholder="e.g. Defence Branch" error={backendError.name} helperText={backendError.name || ''} />
             </div>
 
             {/* Email + Phone */}
             <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
-              <TextField fullWidth type="email" label="Email" placeholder="e.g. branch@email.com" />
-              <TextField fullWidth type="text" label="Phone Number" placeholder="e.g. +92 300 1234567" />
+              <TextField fullWidth type="email" name="email" onChange={handleOnChange} label="Email"
+                         placeholder="e.g. branch@email.com" error={backendError.email} helperText={backendError.email || ''}/>
+              <TextField fullWidth type="text" name="phone_number" onChange={handleOnChange} label="Phone Number"
+                         placeholder="e.g. +92 300 1234567" error={backendError.phone_number} helperText={backendError.phone_number || ''}/>
             </div>
 
             {/* All Time Active */}
-            <div className="flex flex-col md:flex-row justify-between gap-5 mb-5 bg-blue-50 px-4 py-2 rounded-lg border border-blue-100">
+            <div
+              className="flex flex-col md:flex-row justify-between gap-5 mb-5 bg-blue-50 px-4 py-2 rounded-lg border border-blue-100">
               <FormControlLabel
                 control={
                   <Checkbox
-                    onClick={handleAllTimeActive}
+                    onChange={handleAllTimeActive}
+                    name="all_time_active"
                     sx={{
                       color: '#1e40af',
-                      '&.Mui-checked': { color: '#1e40af' },
+                      '&.Mui-checked': { color: '#1e40af' }
                     }}
                   />
                 }
-                label={<span className="text-blue-800 font-medium">All Time Active</span>}
+                label={<span className="text-blue-800 font-medium">Open 24/7</span>}
               />
             </div>
 
             {/* Opening & Closing Time */}
             {!allTimeActive && (
-              <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
-                <TextField fullWidth type="time" label="Opening Time" InputLabelProps={{ shrink: true }} />
-                <TextField fullWidth type="time" label="Closing Time" InputLabelProps={{ shrink: true }} />
+              <div className="flex flex-col md:flex-row justify-between gap-5 mb-5 ">
+                <TextField fullWidth type="time" name={'opening_time'} onChange={handleOnChange} label="Opening Time"
+                           InputLabelProps={{ shrink: true }} error={backendError.opening_time} helperText={backendError.opening_time || ''}/>
+                <TextField fullWidth type="time" name="closing_time" onChange={handleOnChange} label="Closing Time"
+                           InputLabelProps={{ shrink: true }} error={backendError.closing_time} helperText={backendError.closing_time || ''}/>
               </div>
             )}
 
@@ -71,9 +176,12 @@ export default function CardUser() {
                 fullWidth
                 multiline
                 minRows={2}
+                onChange={handleOnChange}
+                name={'address'}
                 label="Address"
                 placeholder="Enter full branch address..."
                 variant="outlined"
+                error={backendError.address} helperText={backendError.address || ''}
               />
             </div>
 
@@ -99,9 +207,9 @@ export default function CardUser() {
                   '&:hover': {
                     background: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%)',
                     boxShadow: '0 6px 20px rgba(37, 99, 235, 0.5)',
-                    transform: 'translateY(-2px)',
+                    transform: 'translateY(-2px)'
                   },
-                  '&:active': { transform: 'translateY(0)' },
+                  '&:active': { transform: 'translateY(0)' }
                 }}
               >
                 Select Location
@@ -113,8 +221,13 @@ export default function CardUser() {
                   onClose={() => setOpenDialog(false)}
                   defaultPosition={branchPosition}
                   onSelectLocation={(pos) => {
-                    setBranchPosition(pos)
-                    console.log('Selected Location:', pos)
+                    setBranchPosition(pos);
+                    setBranchData({
+                      ...branchData,
+                      latitude: pos[0],
+                      longitude: pos[1]
+                    });
+                    console.log('Selected Location:', pos);
                   }}
                 />
               )}
@@ -134,13 +247,14 @@ export default function CardUser() {
                   fontWeight: 600,
                   '&:hover': {
                     background: 'rgba(37,99,235,0.1)',
-                    borderColor: '#1e40af',
-                  },
+                    borderColor: '#1e40af'
+                  }
                 }}
               >
                 Cancel
               </Button>
               <Button
+                type={'submit'}
                 variant="contained"
                 sx={{
                   background: 'linear-gradient(to right, #2563eb, #1e40af)',
@@ -151,8 +265,8 @@ export default function CardUser() {
                   fontWeight: 600,
                   boxShadow: '0 4px 12px rgba(37, 99, 235, 0.3)',
                   '&:hover': {
-                    background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
-                  },
+                    background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)'
+                  }
                 }}
               >
                 Save Branch

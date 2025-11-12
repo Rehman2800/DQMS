@@ -14,14 +14,14 @@ class Employee extends Model
     public $timestamps = true;
 
 
-    public function users(): HasOne
+    public function user(): BelongsTo
     {
-        return $this->hasOne(User::class);
+        return $this->belongsTo(User::class);
     }
 
     public function branches(): BelongsTo
     {
-        return $this->BelongsTo(Branch::class);
+        return $this->belongsTo(Branch::class);
     }
 
     public function counters(): BelongsTo
