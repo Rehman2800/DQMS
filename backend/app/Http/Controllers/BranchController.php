@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
+use App\Models\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use function Pest\Laravel\get;
@@ -318,4 +319,44 @@ class BranchController extends Controller
             ], 500);
         }
     }
+
+    public function getBranchesWithoutManagers()
+    {
+        try {
+
+            $branches = Branch::get();
+            $managers = Employee::where('role', 'manager')->get();
+
+            $branchesWithoutManager = [];
+
+            foreach ($branches as $branch) {
+                $hasManager = false;
+
+                foreach ($managers as $manager) {
+                    if ($manager->branch_id === $branch->id) {
+                        $hasManager = true;
+                        break;
+                    }
+                }
+
+                if (!$hasManager) {
+                    $branchesWithoutManager[] = ($branch);
+                }
+            }
+
+            return response()->json([
+                'branches' => $branchesWithoutManager
+            ],200);
+
+        }catch(\Exception $e) {
+            return response()->json([
+                'message' => 'Server Error',
+                'status' => false,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
 }
+
+

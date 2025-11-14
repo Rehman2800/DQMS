@@ -13,7 +13,7 @@ class ServiceController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'code' => 'required|string|unique:services|max:15',
-                'name' => 'required|string|max:100',
+                'name' => 'required|string|unique:services|max:100',
                 'description' => 'required|string'
             ]);
 

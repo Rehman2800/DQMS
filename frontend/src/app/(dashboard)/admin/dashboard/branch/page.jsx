@@ -35,7 +35,8 @@ export default function Page() {
   const [branchData, setBranchData] = useState([])
   const getBranches = async () => {
     const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranches`)
-    setBranchData(res.data.branches)
+    setBranchData(res.data.branches);
+    console.log("Data: ",res.data)
   }
 
   const [triggerRefresh, setTriggerRefresh] = useState(false)
@@ -76,7 +77,7 @@ export default function Page() {
   }, [branchData])
 
   const data = branchData
-  const totalPages = branchData.length
+  const totalPages = branchData.length;
 
   const [filteredBranches, setFilter] = useState([])
 

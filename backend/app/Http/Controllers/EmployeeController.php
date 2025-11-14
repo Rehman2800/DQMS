@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use App\Models\Employee;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -21,18 +22,16 @@ class EmployeeController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function createManager(Request $request, string $id, string $branchId)
+    public function createManager(string $id)
     {
         try {
-            $validated_role = $request->validate([
-                'role' => 'required|in:manager'
-            ]);
 
             $user = User::find($id);
             if (!$user) {
                 return response()->json([
                     'status' => false,
-                    'message' => "User not found"
+                    'message' => "User found",
+                    'user' => $user
                 ]);
             }
 
@@ -58,18 +57,18 @@ class EmployeeController extends Controller
             $user->save();
 
             $employee = Employee::create([
-                'role' => $request->role,
+                'role' => 'manager',
                 'user_id' => $id,
-                'branch_id' => $branchId
             ]);
 
             return response()->json([
                 'status' => true,
                 'message' => 'Manager created successfully',
                 'manager' => $employee
-            ]);
+            ], 200);
 
         } catch (\Exception $e) {
+//            \Log::error('Create Manager Error: '.$e->getMessage()); creates log file
             return response()->json([
                 'status' => false,
                 'message' => 'Failed to create manager due to server error',
@@ -217,36 +216,119 @@ class EmployeeController extends Controller
         }
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function getManagers()
     {
+        $managers = Employee::where('role', 'manager')->with(['user', 'branch'])->get();
 
+        if (!$managers) {
+            return response()->json([
+                'message' => 'No manager exist',
+                'status' => false
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'managers' => $managers
+        ], 200);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+
+    public function changeStatus(Request $request, string $id)
     {
-        //
+        try {
+
+            $employee = Employee::find($id);
+            if (!$employee) {
+                return response()->json([
+                    'message' => 'Employee does not exist',
+                    'status' => true
+                ]);
+            }
+
+            if (strtolower($request->status) === 'active') {
+                $employee->status = strtolower($request->status);
+                $employee->save();
+
+                return response()->json([
+                    'message' => 'Employee activated successfully',
+                    'status' => true
+                ]);
+            } else if (strtolower($request->status) === 'inactive') {
+                $employee->status = strtolower($request->status);
+                $employee->save();
+
+                return response()->json([
+                    'message' => 'Employee inactivated successfully',
+                    'status' => true
+                ]);
+            } else {
+                return response()->json([
+                    'message' => 'Invalid status field',
+                    'status' => false
+                ]);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => "Server Error",
+                'error' => $e->getMessage(),
+                'status' => false
+            ]);
+        }
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
+    public function getEmployeeById(string $id) {
+        $employee = Employee::with(['user','branch'])->find($id);
+
+        if (!$employee) {
+            return response()->json([
+               'message' => 'Employee not found',
+               'status' => false
+            ], 404);
+        }
+
+        return response()->json([
+           'status' => true,
+           'employee' => $employee
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+
+    public function assignBranch(string $id, string $branchId)
     {
-        //
+        try {
+            $manager = Employee::find($id);
+            $branch = Branch::find($branchId);
+
+            if (!$manager) {
+                return response()->json([
+                    'message' => 'manager not found',
+                    'status' => false
+                ],404);
+            }
+
+            if (!$branch) {
+                return response()->json([
+                    'message' => 'Branch not found',
+                    'status' => false
+                ],404);
+            }
+
+            $manager->branch_id = $branchId;
+            $manager->save();
+
+            return response()->json([
+               'message' => 'Branch Assigned successfully',
+               'status' => true
+            ]);
+
+        } catch(\Exception $e) {
+            return response()->json([
+                'message' => 'Server Error',
+                'error' => $e->getMessage(),
+                'status' => false
+            ]);
+        }
     }
 
     /**

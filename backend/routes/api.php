@@ -22,13 +22,19 @@ Route::prefix('user')->group(function () {
 
     Route::get('/getusers', [UserController::class, 'getUsers']);
     Route::get('/getuser/{id}', [UserController::class, 'getUserById']);
+
+    Route::get('/search', [UserController::class, 'getUserByQuery']);
 });
 
 Route::prefix('employee')->group(function () {
-    Route::post('/create/manager/{id}/{branchId}', [EmployeeController::class, 'createManager']);
+    Route::post('/create/manager/{id}', [EmployeeController::class, 'createManager']);
     Route::post('/create/agent/{id}/{branchId}/{counterId}', [EmployeeController::class, 'createAgent']);
     Route::patch('/archive/{id}', [EmployeeController::class, 'archive']);
     Route::patch('/restore/{id}', [EmployeeController::class, 'restore']);
+    Route::get('/get/managers', [EmployeeController::class, 'getManagers']);
+    Route::patch('/change/status/{id}', [EmployeeController::class, 'changeStatus']);
+    Route::get('/get/employee/{id}', [EmployeeController::class, 'getEmployeeById']);
+    Route::get('/assign/branch/{id}/{branchId}', [EmployeeController::class, 'assignBranch']);
 });
 
 Route::prefix('branch')->group(function () {
@@ -42,6 +48,7 @@ Route::prefix('branch')->group(function () {
 
     Route::get('/getbranches', [BranchController::class, 'getBranches']);
     Route::get('/getbranch/{id}', [BranchController::class, 'getBranchById']);
+    Route::get('/get/branches/without/managers', [BranchController::class, 'getBranchesWithoutManagers']);
 });
 
 Route::prefix('service')->group(function () {

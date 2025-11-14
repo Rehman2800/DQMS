@@ -341,7 +341,7 @@ class UserController extends Controller
                 'users' => $userList
             ], 200);
 
-        } catch(\Exception) {
+        } catch (\Exception) {
             return response()->json([
                 'status' => false,
                 'message' => 'Server error'
@@ -364,11 +364,62 @@ class UserController extends Controller
                 'users' => $user
             ], 200);
 
-        } catch(\Exception) {
+        } catch (\Exception) {
             return response()->json([
                 'status' => false,
                 'message' => 'Server error'
             ], 500);
         }
     }
+
+    public function getUserByQuery(Request $request)
+    {
+        try {
+            $query = $request->search;
+
+            if (!$query) {
+                return response()->json([
+                    'message' => 'Search term is required',
+                    'status' => false
+                ], 400);
+            }
+
+            $users = User::where(function ($q) use ($query) {
+                $q->where('first_name', 'LIKE', "$query%")
+                    ->orWhere('last_name', 'LIKE', "$query%")
+                    ->orWhere('email', 'LIKE', "$query%");
+            })
+                ->where('is_employee', false)
+                ->get(['id', 'first_name', 'last_name', 'email']);
+
+//            WHERE (first_name LIKE '$query%'
+//            OR last_name LIKE '$query%'
+//            OR email LIKE '$query%')
+//            AND is_employee = false
+
+
+
+
+            if ($users->isEmpty()) {
+                return response()->json([
+                    'message' => 'No users found',
+                    'status' => false
+                ], 404);
+            }
+
+            return response()->json([
+                'message' => 'Users found successfully',
+                'status' => true,
+                'users' => $users
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Server Error',
+                'status' => false,
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
 }

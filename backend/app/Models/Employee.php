@@ -19,7 +19,7 @@ class Employee extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function branches(): BelongsTo
+    public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
     }

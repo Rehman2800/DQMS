@@ -1,0 +1,53 @@
+'use client'
+
+import React, { useState } from 'react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@components/ui/alert-dialog.jsx'
+import axios from 'axios'
+import { useParams } from 'next/navigation'
+
+
+export default function ArchiveBranchDialog({ open, onClose, id }) {
+
+  const handleAction = async () => {
+    try {
+      console.log('ID: ', id)
+      const res = await axios.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/archive/${id}`)
+      console.log(res)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={onClose}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Archive Branch</AlertDialogTitle>
+          <AlertDialogDescription>
+            Are you sure you want to activate this branch?
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={async () => {
+              await handleAction()
+              onClose()
+            }}
+          >
+            Confirm
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
