@@ -177,10 +177,10 @@ class CounterController extends Controller
     }
 
 //GET APIs
-    public function getBranchCounters(int $branch_id)
+    public function getBranchCounters(int $branchId)
     {
         try {
-            $counterList = Counter::where('branch_id', $branch_id)->get();
+            $counterList = Counter::with('services')->where('branch_id', $branchId)->get();
 
             if ($counterList->isEmpty()) {
                 return response()->json([
@@ -194,7 +194,7 @@ class CounterController extends Controller
                 'counter' => $counterList
             ], 200);
 
-        } catch(\Exception) {
+        } catch (\Exception) {
             return response()->json([
                 'status' => false,
                 'message' => 'Server error'
@@ -218,12 +218,28 @@ class CounterController extends Controller
                 'counter' => $counter
             ], 200);
 
-        } catch(\Exception) {
+        } catch (\Exception) {
             return response()->json([
                 'status' => false,
                 'message' => 'Server error'
             ], 500);
         }
+    }
+
+    public function getCounterServices($counterId)
+    {
+        $counter = Counter::with('services')->find($counterId);
+
+        if (!$counter) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Counter not found'
+            ], 404);
+        }
+        return response()->json([
+            'counter' => $counter,
+            'status' => true
+        ], 200);
     }
 
 }

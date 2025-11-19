@@ -24,7 +24,7 @@ return new class extends Migration
             $table->text('address');
             $table->string('profile_pic', 255)->nullable();
             $table->boolean("is_employee")->default(false);
-            $table->enum('status', ['active', 'blocked'])->default('active');
+            $table->enum('status', ['online', 'offline','blocked'])->default('online');
             $table->timestamp('email_verified_at')->nullable();
             $table->softDeletes();
             $table->timestamps();

@@ -15,11 +15,14 @@ return new class extends Migration
     {
         Schema::create('branch_service', function (Blueprint $table) {
             $table->id();
-            $table->enum('status', ['active', 'inactive', 'archived'])->default('active');
-            $table->unsignedInteger('avg_wait_time');
+            $table->enum('status', ['active', 'inactive'])->default('active');
+            $table->unsignedInteger('avg_wait_time')->nullable();
 
             $table->foreignIdFor(Branch::class)->constrained();
             $table->foreignIdFor(Service::class)->constrained();
+            $table->unique(['branch_id', 'service_id']);
+
+            $table->softDeletes();
             $table->timestamps();
         });
     }

@@ -28,13 +28,16 @@ Route::prefix('user')->group(function () {
 
 Route::prefix('employee')->group(function () {
     Route::post('/create/manager/{id}', [EmployeeController::class, 'createManager']);
-    Route::post('/create/agent/{id}/{branchId}/{counterId}', [EmployeeController::class, 'createAgent']);
+    Route::post('/create/agent/{id}/{branchId}', [EmployeeController::class, 'createAgent']);
     Route::patch('/archive/{id}', [EmployeeController::class, 'archive']);
     Route::patch('/restore/{id}', [EmployeeController::class, 'restore']);
     Route::get('/get/managers', [EmployeeController::class, 'getManagers']);
+    Route::get('/get/agents/{branchId}', [EmployeeController::class, 'getAgents']);
     Route::patch('/change/status/{id}', [EmployeeController::class, 'changeStatus']);
     Route::get('/get/employee/{id}', [EmployeeController::class, 'getEmployeeById']);
     Route::get('/assign/branch/{id}/{branchId}', [EmployeeController::class, 'assignBranch']);
+    Route::get('/assign/counter/{id}/{branchId}/{counterId}', [EmployeeController::class, 'assignCounter']);
+    Route::get('/archived/agents/{branchId}', [EmployeeController::class, 'getArchivedAgents']);
 });
 
 Route::prefix('branch')->group(function () {
@@ -49,6 +52,11 @@ Route::prefix('branch')->group(function () {
     Route::get('/getbranches', [BranchController::class, 'getBranches']);
     Route::get('/getbranch/{id}', [BranchController::class, 'getBranchById']);
     Route::get('/get/branches/without/managers', [BranchController::class, 'getBranchesWithoutManagers']);
+
+    Route::post('/add/service/{branchId}/{serviceId}', [BranchController::class, 'addService']);
+    Route::patch('/change/service/status/{branchId}/{serviceId}', [BranchController::class, 'changeServiceStatus']);
+    Route::patch('/archive/service/{branchId}/{serviceId}', [BranchController::class, 'archiveService']);
+    Route::patch('/restore/service/{branchId}/{serviceId}', [BranchController::class, 'restoreService']);
 });
 
 Route::prefix('service')->group(function () {
@@ -60,6 +68,9 @@ Route::prefix('service')->group(function () {
 
     Route::get('/getservices', [ServiceController::class, 'getServices']);
     Route::get('/getservice/{id}', [ServiceController::class, 'getServiceById']);
+    Route::get('/get/branch/service/{id}', [ServiceController::class, 'getBranchServices']);
+    Route::get('/get/branch/noservice/{id}', [ServiceController::class, 'servicesNotInBranch']);
+    Route::get('/get/branch/archived/services/{id}', [ServiceController::class, 'getBranchArchivedServices']);
 });
 
 Route::prefix('counter')->group(function () {
@@ -69,11 +80,12 @@ Route::prefix('counter')->group(function () {
     Route::patch('archive/{id}', [CounterController::class, 'archive']);
     Route::patch('restore/{id}', [CounterController::class, 'restore']);
 
-    Route::get('/getcounters/{branch_id}', [CounterController::class, 'getBranchCounters']);
+    Route::get('/getcounters/{branchId}', [CounterController::class, 'getBranchCounters']);
     Route::get('/getcounter/{id}', [CounterController::class, 'getCounterById']);
+    Route::get('/get/counter/services/{id}', [CounterController::class, 'getCounterServices']);
 });
 
-Route::prefix('token')->group(function() {
+Route::prefix('token')->group(function () {
     Route::post('/create/{branch_id}/{counter_id}/{service_id}/{user_id}', [TokenController::class, 'create']);
     Route::patch('/update/status/{id}/{status}', [TokenController::class, 'updateStatus']);
     Route::patch('/redirect/{id}', [TokenController::class, 'redirect']);

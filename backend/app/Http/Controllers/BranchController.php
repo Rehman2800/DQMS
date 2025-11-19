@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Employee;
+use App\Models\Service;
+use http\Env\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use function Pest\Laravel\get;
@@ -33,8 +35,8 @@ class BranchController extends Controller
                 'address' => 'required|string',
                 'phone_number' => 'required|max:25',
                 // For AM/PM format use h:i
-                'opening_time' => $request->all_time_active === false ?'required|date_format:H:i' : 'date_format:H:i',
-                'closing_time' => $request->all_time_active === false ?'required|date_format:H:i' : 'date_format:H:i',
+                'opening_time' => $request->all_time_active === false ? 'required|date_format:H:i' : 'date_format:H:i',
+                'closing_time' => $request->all_time_active === false ? 'required|date_format:H:i' : 'date_format:H:i',
                 'all_time_active' => 'boolean',
             ]);
 
@@ -186,7 +188,7 @@ class BranchController extends Controller
                 return response()->json([
                     'status' => true,
                     'message' => 'Branch Activated'
-                ],200);
+                ], 200);
 
             } else if ($request->status === 'inactive') {
                 $branch->status = $request->status;
@@ -195,8 +197,8 @@ class BranchController extends Controller
                 return response()->json([
                     'status' => true,
                     'message' => 'Branch Inactivated',
-                    'data' =>$request->status
-                ],200);
+                    'data' => $request->status
+                ], 200);
             }
 
             return response()->json([
@@ -204,7 +206,7 @@ class BranchController extends Controller
                 'status' => false
             ], 400);
 
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => 'Failed to change branch status due to server error',
@@ -288,7 +290,7 @@ class BranchController extends Controller
                 'branches' => $branchList
             ], 200);
 
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => 'Server error',
@@ -309,10 +311,10 @@ class BranchController extends Controller
             }
             return response()->json([
                 'status' => true,
-                'branches' => $branch
+                'branch' => $branch
             ], 200);
 
-        } catch(\Exception) {
+        } catch (\Exception) {
             return response()->json([
                 'status' => false,
                 'message' => 'Server error'
@@ -346,9 +348,9 @@ class BranchController extends Controller
 
             return response()->json([
                 'branches' => $branchesWithoutManager
-            ],200);
+            ], 200);
 
-        }catch(\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Server Error',
                 'status' => false,
@@ -356,6 +358,179 @@ class BranchController extends Controller
             ]);
         }
     }
+
+    public function addService(string $branchId, string $serviceId)
+    {
+        try {
+            $branch = Branch::find($branchId);
+            if (!$branch) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Branch not found'
+                ], 404);
+            }
+
+            $service = Service::find($serviceId);
+            if (!$service) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Service not found'
+                ], 404);
+            }
+
+            $serviceExists = $branch->services()->where('service_id', $serviceId)->exists();
+            if ($serviceExists) {
+                return response()->json([
+                    'message' => 'Service already exists',
+                    'status' => false
+                ]);
+            }
+
+            $data = $branch->services()->attach($serviceId);
+            return response()->json([
+                'message' => 'Service added successfully',
+                'service' => $data,
+                'status' => true
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => "Server Error",
+                'status' => $e->getMessage()
+            ]);
+        }
+    }
+
+    public function changeServiceStatus(string $branchId, string $serviceId, Request $request)
+    {
+        try {
+            $validate = $request->validate([
+                'status' => 'required|in:active,inactive'
+            ]);
+
+            $branch = Branch::find($branchId);
+            if (!$branch) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Branch not found'
+                ], 404);
+            }
+
+            $service = Service::find($serviceId);
+            if (!$service) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Service not found'
+                ], 404);
+            }
+
+            $service = $branch->services()->where('service_id', $serviceId)->first();
+            $service->pivot->status = $request->status;
+            $service->pivot->save();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Successfully updated status',
+                'service' => $service,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Server Error',
+                'error' => $e->getMessage(),
+                'status' => false
+            ], 500);
+        }
+    }
+
+    public function archiveService(string $branchId, string $serviceId)
+    {
+        try {
+            $branch = Branch::find($branchId);
+            if (!$branch) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Branch not found'
+                ], 404);
+            }
+
+            $service = Service::find($serviceId);
+            if (!$service) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Service not found'
+                ], 404);
+            }
+
+            $branch_service = $branch->services()->where('service_id',$serviceId)->first();
+            if (!$branch_service) {
+                return response()->json([
+                    'message' => 'The service does not exist in branch',
+                    'status' => false
+                ],404);
+            }
+
+            $branch_service->pivot->delete();
+            $branch_service->save();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Service Archived successfully',
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Server Error',
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
+    public function restoreService(string $branchId, string $serviceId)
+    {
+        try {
+            $branch = Branch::find($branchId);
+            if (!$branch) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Branch not found'
+                ], 404);
+            }
+
+            $service = Service::find($serviceId);
+            if (!$service) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Service not found'
+                ], 404);
+            }
+
+            $branch_service = $branch->services()->where('service_id',$serviceId)->first();
+            if (!$branch_service) {
+                return response()->json([
+                    'message' => 'The service does not exist in branch',
+                    'status' => false
+                ],404);
+            }
+
+            $branch_service->pivot->restore();
+            $branch_service->save();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Service Restored successfully',
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Server Error',
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
 
 }
 

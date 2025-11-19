@@ -6,7 +6,7 @@ import Table from '@/views/dashboard/Table'
 import { Button } from '@mui/material'
 import { Cog, Activity, Clock } from 'lucide-react'
 import RemoveService from '@/app/(dashboard)/branch-admin/dialog/RemoveService'
-import MarkInactive from '@/app/(dashboard)/branch-admin/dialog/MarkInactive'
+import MarkServiceInactive from '@/app/(dashboard)/branch-admin/service/dialog/MarkServiceInactive.jsx'
 
 const ManageServicePage = () => {
   // Sample data
@@ -105,7 +105,7 @@ const ManageServicePage = () => {
         />
 
         {openDialog && dialogLabel === 'Mark Inactive' && (
-          <MarkInactive open={openDialog} onClose={closeDialog} />
+          <MarkServiceInactive open={openDialog} onClose={closeDialog} />
         )}
 
         {openDialog && dialogLabel === 'Remove Service' && (

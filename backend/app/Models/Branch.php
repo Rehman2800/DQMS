@@ -16,13 +16,15 @@ class Branch extends Model
     protected $guarded = [];
     public $timestamps = true;
 
-    public function services(): BelongsToMany
+    public function services() : BelongsToMany
     {
         return $this->belongsToMany(Service::class)
             ->using(BranchService::class)
-            ->withPivot('status', 'avg_wait_time')
+            ->withPivot('status', 'avg_wait_time', 'deleted_at')
             ->withTimestamps();
     }
+
+
 
     public function tokens(): HasMany
     {

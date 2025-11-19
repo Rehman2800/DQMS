@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -48,7 +49,7 @@ class ServiceController extends Controller
                 'service' => $service
             ], 200);
 
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => 'Failed to create service due to server error',
@@ -104,7 +105,7 @@ class ServiceController extends Controller
                 'service' => $service
             ], 200);
 
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => 'Failed to update service due to server error',
@@ -131,7 +132,7 @@ class ServiceController extends Controller
                 'service' => $service
             ], 200);
 
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => 'Failed to archive service due to server error',
@@ -159,7 +160,7 @@ class ServiceController extends Controller
                 'service' => $service
             ], 200);
 
-        } catch(\Exception $e) {
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
                 'message' => 'Failed to restore service due to server error',
@@ -186,7 +187,7 @@ class ServiceController extends Controller
                 'services' => $serviceList
             ], 200);
 
-        } catch(\Exception) {
+        } catch (\Exception) {
             return response()->json([
                 'status' => false,
                 'message' => 'Server error'
@@ -210,10 +211,96 @@ class ServiceController extends Controller
                 'service' => $service
             ], 200);
 
-        } catch(\Exception) {
+        } catch (\Exception) {
             return response()->json([
                 'status' => false,
                 'message' => 'Server error'
+            ], 500);
+        }
+    }
+
+    public function getBranchServices(string $branchId)
+    {
+        try {
+            $branch = Branch::with('services')->find($branchId);
+            if (!$branch) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Branch does not exist',
+                    'branch' => $branch
+                ], 404);
+            }
+
+            $activeServices = $branch->services->filter(function ($service) {
+                return is_null($service->pivot->deleted_at);
+//                return $service->pivot->whereNull('deleted_at')->get();
+            });
+
+            return response()->json([
+                'status' => true,
+                'services' => $activeServices->values(), // reset keys
+            ], 200);
+
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Server error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getBranchArchivedServices(string $branchId)
+    {
+        $branch = Branch::with('services')->find($branchId);
+        if (!$branchId) {
+            return response()->json([
+                'message' => 'Branch not found',
+                'status' => false
+            ], 404);
+        }
+
+        $activeServices = $branch->services->filter(function ($service) {
+            return !is_null($service->pivot->deleted_at);
+//                return $service->pivot->whereNotNull('deleted_at')->get();
+        });
+
+        return response()->json([
+            'status' => true,
+            'services' => $activeServices->values(), // reset keys
+        ], 200);
+    }
+
+    public function servicesNotInBranch(string $branchId)
+    {
+        try {
+            $branch = Branch::find($branchId);
+            if (!$branch) {
+                return response()->json([
+                    'message' => 'Branch does not exist',
+                    'status' => false
+                ], 404);
+            }
+
+            $services = $branch->services->pluck('id');
+            if (!$services) {
+                return response()->json([
+                    'message' => 'Branch offers no service',
+                    'status' => false
+                ], 404);
+            }
+
+            $servicesNotInBranch = Service::whereNotIn('id', $services)->get();
+            return response()->json([
+                'addService' => $servicesNotInBranch
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Server error',
+                'error' => $e->getMessage()
             ], 500);
         }
     }

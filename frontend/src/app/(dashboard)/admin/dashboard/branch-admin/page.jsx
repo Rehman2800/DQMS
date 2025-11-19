@@ -234,12 +234,12 @@ const Page = () => {
                       <td className="p-4 text-center whitespace-nowrap">
               <span
                 className={`px-3 py-1 text-sm font-semibold rounded-full ${
-                  manager.status === 'active'
+                  manager.user.status === 'online'
                     ? 'text-green-700 bg-green-100'
                     : 'text-red-700 bg-red-100'
                 }`}
               >
-                {manager.status === 'active' ? 'Active' : 'Inactive'}
+                {manager.user.status === 'online' ? 'online' : 'offline'}
               </span>
                       </td>
 

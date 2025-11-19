@@ -19,7 +19,6 @@ return new class extends Migration {
             $table->foreignIdFor(User::class)->nullable()->constrained();
             $table->foreignIdFor(Branch::class)->nullable()->constrained();
             $table->foreignIdFor(Counter::class)->nullable()->constrained();
-            $table->enum('status', ['active', 'inactive'])->default('active');
             $table->softDeletes();
             $table->timestamps();
         });

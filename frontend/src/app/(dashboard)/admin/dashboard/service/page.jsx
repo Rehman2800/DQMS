@@ -28,8 +28,8 @@ export default function Page() {
   }
 
   const [services, setServices] = useState([])
-  const [totalServices, setTotalServices] = useState();
-  const [totalArchivedServices, setTotalArchivedServices] = useState();
+  const [totalServices, setTotalServices] = useState()
+  const [totalArchivedServices, setTotalArchivedServices] = useState()
 
   const getServices = async () => {
     try {
@@ -123,8 +123,7 @@ export default function Page() {
         </h2>
 
         <Card
-          className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300"
-        >
+          className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
@@ -245,7 +244,7 @@ export default function Page() {
 
 
         {openArchiveDialog && (
-          <ArchiveService open={openArchiveDialog} onClose={closeArchiveDialog} id={serviceId}/>
+          <ArchiveService open={openArchiveDialog} onClose={closeArchiveDialog} id={serviceId} />
         )}
       </div>
     </div>

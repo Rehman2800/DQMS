@@ -16,6 +16,7 @@ import {
 } from '@mui/material'
 import { Search, UserPlus } from 'lucide-react'
 import axios from 'axios'
+import { toast } from 'sonner'
 
 
 export default function AddServiceAgent({ open, onClose }) {
@@ -39,11 +40,14 @@ export default function AddServiceAgent({ open, onClose }) {
     console.log(decision)
     if (decision) {
       try {
-        const res = await axios.post(
-          `${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/manager/${user.id}`
-        )
+        const res = await axios.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/manager/${user.id}`)
+        if (res.data.status === true) {
+          toast.success(res.data.message)
+        } else {
+          toast.error(res.data.message)
+        }
 
-        console.log(res)
+        console.log(res.data)
       } catch (error) {
         console.error(error)
       }
@@ -103,8 +107,8 @@ export default function AddServiceAgent({ open, onClose }) {
           }
           {users?.length === 0 && (
             <Typography
-              variant='body2'
-              color='text.secondary'
+              variant="body2"
+              color="text.secondary"
               sx={{ textAlign: 'center', mt: 2 }}
             >
               No users found.

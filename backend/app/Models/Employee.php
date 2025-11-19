@@ -24,7 +24,7 @@ class Employee extends Model
         return $this->belongsTo(Branch::class);
     }
 
-    public function counters(): BelongsTo
+    public function counter(): BelongsTo
     {
         return $this->belongsTo(Counter::class);
     }

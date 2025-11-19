@@ -168,7 +168,7 @@ export default function Sidebar() {
                 />
 
                 <NestedMenu
-                  title='Branch Admins'
+                  title='Manager'
                   icon={<ShieldCheck size={16} />}
                   items={[
                     { label: 'Summary', href: '/admin/dashboard/branch-admin', icon: <ListIcon size={14} /> }
@@ -192,10 +192,10 @@ export default function Sidebar() {
           {/* BRANCH ADMIN SECTION */}
           {userRoles.includes('branchAdmin') && (
             <>
-              <SectionLabel text='Branch Admin' />
+              <SectionLabel text='Manager' />
 
               <CollapsibleSection
-                title='Branch Admin'
+                title='Manager'
                 icon={<Monitor size={18} />}
                 open={openSections.branchAdmin}
                 onClick={() => toggleSection('branchAdmin')}
@@ -228,7 +228,7 @@ export default function Sidebar() {
                   title='Agent Management'
                   icon={<UserSquare size={16} />}
                   items={[
-                    { label: 'Summary', href: '/branch-admin/dashboard/service-agent', icon: <ListIcon size={14} /> }
+                    { label: 'Summary', href: '/branch-admin/service-agent', icon: <ListIcon size={14} /> }
                   ]}
                 />
 
@@ -236,7 +236,7 @@ export default function Sidebar() {
                   title='Service Management'
                   icon={<Layers size={16} />}
                   items={[
-                    { label: 'Summary', href: '/branch-admin/dashboard/service', icon: <ListIcon size={14} /> }
+                    { label: 'Summary', href: '/branch-admin/service', icon: <ListIcon size={14} /> }
                   ]}
                 />
               </CollapsibleSection>

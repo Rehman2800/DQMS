@@ -388,9 +388,7 @@ class UserController extends Controller
                 $q->where('first_name', 'LIKE', "$query%")
                     ->orWhere('last_name', 'LIKE', "$query%")
                     ->orWhere('email', 'LIKE', "$query%");
-            })
-                ->where('is_employee', false)
-                ->get(['id', 'first_name', 'last_name', 'email']);
+            })->where('is_employee', false)->get(['id', 'first_name', 'last_name', 'email']);
 
 //            WHERE (first_name LIKE '$query%'
 //            OR last_name LIKE '$query%'

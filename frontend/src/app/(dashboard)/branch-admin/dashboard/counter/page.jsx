@@ -1,49 +1,39 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from '@mui/material'
-import { Building2, Activity, ShieldX, Archive, Search } from 'lucide-react'
+import { Building2, Activity, ShieldX, Archive, Search, EllipsisVertical } from 'lucide-react'
 import Link from 'next/link'
 
 import CustomCard from '@/views/card-basic/CustomCard'
 import Table from '@/views/dashboard/Table'
 import ArchiveCounter from '@/app/(dashboard)/branch-admin/dialog/ArchiveCounter'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@components/ui/dropdown-menu.jsx'
+import Card from '@mui/material/Card'
+import axios from 'axios'
 
 export default function Page() {
-  const data = [
-    {
-      counter_no: 1,
-      service_agents: 3,
-      services: 4,
-      total_tokens: 53,
-      total_wait_time: 500,
-      avg_wait_time: 10,
-      status: 'active'
-    },
-    {
-      counter_no: 2,
-      service_agents: 2,
-      services: 5,
-      total_tokens: 34,
-      total_wait_time: 300,
-      avg_wait_time: 9,
-      status: 'active'
-    },
-    {
-      counter_no: 3,
-      service_agents: 1,
-      services: 3,
-      total_tokens: 12,
-      total_wait_time: 150,
-      avg_wait_time: 12,
-      status: 'inactive'
-    }
-  ]
+  const branchId = 1
 
-  const actions = [
-    { label: 'Manage Counter', action: 'navigate', link: '/branch-admin/pages/manage-counter' },
-    { label: 'Archive Counter', action: 'dialog' }
-  ]
+  const [counters, setCounters] = useState([])
+  const getCounters = async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounters/${branchId}`)
+      console.log(res)
+      setCounters(res.data.counter)
+    } catch (error) {
+      console.error(error.response.data.message)
+    }
+  }
+
+  useEffect(() => {
+    getCounters()
+  }, [])
 
   const [openDialog, setOpenDialog] = useState(false)
   const [dialogLabel, setDialogLabel] = useState('')
@@ -59,40 +49,41 @@ export default function Page() {
   }
 
   return (
-    <div className='min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 p-8'>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 p-8">
       {/* === Header Section === */}
-      <div className='text-center mb-12'>
-        <h1 className='text-4xl font-bold text-gray-800 mb-2 tracking-tight'>
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-bold text-gray-800 mb-2 tracking-tight">
           Manage Counters
         </h1>
-        <p className='text-gray-500'>
+        <p className="text-gray-500">
           Monitor all counters, their status, and quick actions
         </p>
       </div>
 
       {/* === Summary Cards === */}
-      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10'>
-        <CustomCard color='blue' heading='Total Counters' icon={Building2} number='15' />
-        <CustomCard color='green' heading='Active Counters' icon={Activity} number='10' />
-        <CustomCard color='red' heading='Inactive Counters' icon={ShieldX} number='3' />
-        <CustomCard color='gray' heading='Archived Counters' icon={Archive} number='2' />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <CustomCard color="blue" heading="Total Counters" icon={Building2} number="15" />
+        <CustomCard color="green" heading="Active Counters" icon={Activity} number="10" />
+        <CustomCard color="red" heading="Inactive Counters" icon={ShieldX} number="3" />
+        <CustomCard color="gray" heading="Archived Counters" icon={Archive} number="2" />
       </div>
 
       {/* === Search + Add Button Section === */}
-      <div className='flex flex-col sm:flex-row justify-between items-center gap-4 bg-white rounded-2xl shadow-md p-5 border border-gray-100 mb-10'>
-        <div className='relative w-full sm:w-1/2'>
-          <Search className='absolute left-3 top-2.5 text-gray-400' size={20} />
+      <div
+        className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white rounded-2xl shadow-md p-5 border border-gray-100 mb-10">
+        <div className="relative w-full sm:w-1/2">
+          <Search className="absolute left-3 top-2.5 text-gray-400" size={20} />
           <input
-            type='text'
-            placeholder='Search counters...'
-            className='w-full h-11 rounded-xl border border-gray-300 bg-gray-50 pl-10 pr-4 text-gray-700 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all duration-200'
+            type="text"
+            placeholder="Search counters..."
+            className="w-full h-11 rounded-xl border border-gray-300 bg-gray-50 pl-10 pr-4 text-gray-700 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all duration-200"
           />
         </div>
 
-        <Link href='/branch-admin/form/add-counter' passHref>
+        <Link href="/branch-admin/form/add-counter" passHref>
           <Button
-            variant='contained'
-            color='primary'
+            variant="contained"
+            color="primary"
             sx={{
               borderRadius: '10px',
               textTransform: 'none',
@@ -112,27 +103,148 @@ export default function Page() {
       </div>
 
       {/* === Table Section === */}
-      <div className='bg-white rounded-2xl shadow-lg p-6 border border-gray-100'>
-        <h2 className='text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2'>
-          <Building2 size={22} className='text-blue-600' /> List of Counters
+      <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+        <h2 className="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
+          <Building2 size={22} className="text-blue-600" /> List of Counters
         </h2>
 
-        <Table
-          column_name={[
-            '#',
-            'Counter No',
-            'Service Agents',
-            'Services',
-            'Total Tokens',
-            'Total Wait Time',
-            'Avg Wait Time',
-            'Status',
-            'Actions'
-          ]}
-          table_data={data}
-          actions={actions}
-          handleDialog={handleDialog}
-        />
+        <Card
+          className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
+              <tr>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> counter
+                  number
+                </th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> service
+                  agents
+                </th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> services
+                </th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> total
+                  tokens
+                </th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> total wait
+                  time
+                </th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> avg wait
+                  time
+                </th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
+                </th>
+              </tr>
+              </thead>
+
+              <tbody>
+              {
+                counters?.map((counter, index) => {
+                  return (
+                    <tr key={counter?.id || index}
+                        className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
+                      <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
+                      <td
+                        className="p-4 text-center text-gray-700 whitespace-nowrap">{counter?.number}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">12</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{counter?.services?.length}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{50}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'3 Hours'}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'10 Minutes'}</td>
+
+                      <td>
+              <span
+                className={`px-3 py-1 text-sm font-semibold rounded-full ${
+                  counter?.status === 'active'
+                    ? 'text-green-700 bg-green-100'
+                    : 'text-red-700 bg-red-100'
+                }`}
+              >
+                {counter.status === 'active' ? 'active' : 'inactive'}
+              </span>
+
+                      </td>
+
+
+                      <td className="p-4 text-center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                          >
+
+                              <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                <Link href={`/branch-admin/pages/manage-counter/${counter.id}`}>Manage Counter</Link>
+                              </DropdownMenuItem>
+
+                            <DropdownMenuItem
+                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                              onClick={
+                                () => {
+                                  setOpenDialog(true)
+                                  setAgentId(agent?.id)
+                                }}
+                            >
+                              Archive Counter
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    </tr>
+                  )
+                })}
+
+              </tbody>
+            </table>
+          </div>
+
+          {/*{data.length > recordsPerPage && (*/}
+          {/*  <div className="flex justify-center items-center py-4 bg-gray-50/70 border-t border-gray-100">*/}
+          {/*    <Pagination>*/}
+          {/*      <PaginationContent>*/}
+          {/*        <PaginationItem>*/}
+          {/*          <PaginationPrevious*/}
+          {/*            href="#"*/}
+          {/*            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}*/}
+          {/*            className="hover:bg-blue-100 transition-all"*/}
+          {/*          />*/}
+          {/*        </PaginationItem>*/}
+
+          {/*        {[...Array(totalPages)].map((_, i) => (*/}
+          {/*          <PaginationItem key={i}>*/}
+          {/*            <PaginationLink*/}
+          {/*              href="#"*/}
+          {/*              isActive={currentPage === i + 1}*/}
+          {/*              onClick={() => setCurrentPage(i + 1)}*/}
+          {/*              className={`rounded-md ${currentPage === i + 1*/}
+          {/*                ? 'bg-blue-600 text-white'*/}
+          {/*                : 'hover:bg-blue-100 hover:text-blue-700'*/}
+          {/*              } transition-all`}*/}
+          {/*            >*/}
+          {/*              {i + 1}*/}
+          {/*            </PaginationLink>*/}
+          {/*          </PaginationItem>*/}
+          {/*        ))}*/}
+
+          {/*        <PaginationItem>*/}
+          {/*          <PaginationNext*/}
+          {/*            href="#"*/}
+          {/*            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}*/}
+          {/*            className="hover:bg-blue-100 transition-all"*/}
+          {/*          />*/}
+          {/*        </PaginationItem>*/}
+          {/*      </PaginationContent>*/}
+          {/*    </Pagination>*/}
+          {/*  </div>*/}
+          {/*)}*/}
+        </Card>
 
         {openDialog && dialogLabel === 'Archive Counter' && (
           <ArchiveCounter open={openDialog} onClose={closeDialog} />

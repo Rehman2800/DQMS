@@ -18,7 +18,7 @@ class Service extends Model
     {
         return $this->belongsToMany(Branch::class)
             ->using(BranchService::class)
-            ->withPivot('status', 'avg_wait_time')
+            ->withPivot('status', 'avg_wait_time', 'deleted_at')
             ->withTimestamps();
     }
 
