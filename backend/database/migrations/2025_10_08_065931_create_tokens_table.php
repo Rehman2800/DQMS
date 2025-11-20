@@ -23,7 +23,9 @@ return new class extends Migration
             $table->smallInteger('time_taken')->nullable();
             $table->boolean('redirected')->default(false);
             $table->text('redirect_reason')->nullable();
-            $table->date('ndate')->index();
+            $table->timestamp('ndate')->useCurrent()->index();
+
+            // It will set today date as default
             $table->foreignIdFor(User::class)->constrained();
             $table->foreignIdFor(Service::class)->constrained();
             $table->foreignIdFor(Counter::class)->constrained();

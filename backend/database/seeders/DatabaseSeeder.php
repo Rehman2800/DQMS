@@ -7,6 +7,7 @@ use App\Models\Counter;
 use App\Models\Employee;
 use App\Models\Role;
 use App\Models\Service;
+use App\Models\Token;
 use App\Models\User;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -41,6 +42,9 @@ class DatabaseSeeder extends Seeder
             Employee::create($employee);
         }
 
+        foreach (DevelopmentData::$TOKENS as $token) {
+            Token::create($token);
+        }
 //********************************** Seeding_Data_for_Pivot_Tables ********************************\\
 
         //BRANCH_SERVICE

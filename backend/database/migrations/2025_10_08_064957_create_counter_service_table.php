@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('counter_service', function (Blueprint $table) {
             $table->id();
-            $table->smallInteger('est_wait_time');
+            $table->smallInteger('est_wait_time')->default(5);
             $table->enum('service_status', ['active','inactive']);
             $table->foreignIdFor(Counter::class)->constrained()->cascadeOnDelete();
             $table->foreignIdFor(Service::class)->constrained()->cascadeOnDelete();

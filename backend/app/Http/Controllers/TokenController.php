@@ -127,9 +127,44 @@ class TokenController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Token $token)
+    public function getNextToken(string $counterId)
     {
-        //
+        $token = Token::with(['user', 'branch', 'counter', 'service'])
+            ->where('counter_id', $counterId)
+            ->where('status', 'waiting')
+            ->orderBy('number', 'asc')
+            ->first();
+
+        if (!$token) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No token exists'
+            ], 404);
+        }
+
+        $token->status = 'inprogress';
+        $token->save();
+
+        return response()->json([
+            'status' => true,
+            'token' => $token
+        ]);
+    }
+
+    public function getQueue(string $counterId)
+    {
+        $tokens = Token::where('counter_id', $counterId)->where('status', 'waiting')->get();
+        if (!$tokens) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No token exists'
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'tokens' => $tokens
+        ], 200);
     }
 
     /**

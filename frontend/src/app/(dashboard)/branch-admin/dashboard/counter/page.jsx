@@ -48,6 +48,12 @@ export default function Page() {
     setDialogLabel('')
   }
 
+  const [reload, setReload] = useState(false);
+
+  useEffect(() => {
+
+  }, [])
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 p-8">
       {/* === Header Section === */}
@@ -76,30 +82,32 @@ export default function Page() {
           <input
             type="text"
             placeholder="Search counters..."
-            className="w-full h-11 rounded-xl border border-gray-300 bg-gray-50 pl-10 pr-4 text-gray-700 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all duration-200"
+            className="w-72 h-11 rounded-xl border border-gray-300 bg-gray-50 pl-10 pr-4 text-gray-700 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all duration-200"
           />
         </div>
+        <div>
 
-        <Link href="/branch-admin/form/add-counter" passHref>
-          <Button
-            variant="contained"
-            color="primary"
-            sx={{
-              borderRadius: '10px',
-              textTransform: 'none',
-              px: 3,
-              py: 1,
-              background: 'linear-gradient(to right, #2563eb, #1e40af)',
-              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
-              '&:hover': {
-                background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
-                boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
-              }
-            }}
-          >
-            + Add Counter
-          </Button>
-        </Link>
+          <Link href="/branch-admin/form/add-counter" passHref>
+            <Button
+              variant="contained"
+              color="primary"
+              sx={{
+                borderRadius: '10px',
+                textTransform: 'none',
+                px: 3,
+                py: 1,
+                background: 'linear-gradient(to right, #2563eb, #1e40af)',
+                boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
+                '&:hover': {
+                  background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
+                  boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
+                }
+              }}
+            >
+              + Add Counter
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* === Table Section === */}
@@ -150,8 +158,8 @@ export default function Page() {
                       <td className="p-4 text-center text-gray-700 whitespace-nowrap">12</td>
                       <td className="p-4 text-center text-gray-700 whitespace-nowrap">{counter?.services?.length}</td>
                       <td className="p-4 text-center text-gray-700 whitespace-nowrap">{50}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'3 Hours'}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'10 Minutes'}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'3 hr'}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'10 min'}</td>
 
                       <td>
               <span
@@ -179,10 +187,10 @@ export default function Page() {
                             className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
                           >
 
-                              <DropdownMenuItem
-                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                <Link href={`/branch-admin/pages/manage-counter/${counter.id}`}>Manage Counter</Link>
-                              </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                              <Link href={`/branch-admin/pages/manage-counter/${counter.id}`}>Manage Counter</Link>
+                            </DropdownMenuItem>
 
                             <DropdownMenuItem
                               className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"

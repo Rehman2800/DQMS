@@ -16,10 +16,13 @@ import {
 import Card from '@mui/material/Card'
 import axios from 'axios'
 import { useParams } from 'next/navigation'
+import Link from 'next/link.js'
+import AddService from '@/app/(dashboard)/branch-admin/dashboard/counter/dialog/AddService.jsx'
+
 
 const ManageCounterPage = () => {
-  const params = useParams();
-  const counterId = params.id;
+  const params = useParams()
+  const counterId = params.id
 
   const [services, setServices] = useState([])
   const getServices = async () => {
@@ -49,6 +52,17 @@ const ManageCounterPage = () => {
     setDialogLabel('')
   }
 
+  const [addServiceDialog, setAddServiceDialog] = useState(false)
+  const closeAddServiceDialog = () => {
+    setAddServiceDialog(false)
+  }
+
+  const [reload,setReload] = useState(false)
+  useEffect(() => {
+    setReload(false);
+    getServices();
+  }, [reload])
+
   return (
     <div className="p-8">
       {/* Page Header */}
@@ -62,6 +76,31 @@ const ManageCounterPage = () => {
         </div>
 
         <div className="flex gap-3">
+
+          <Button
+            onClick={()=> {
+              setAddServiceDialog(true)
+            }}
+            className={'mr-3'}
+            variant="contained"
+            color="primary"
+            sx={{
+              borderRadius: '10px',
+              textTransform: 'none',
+              px: 3,
+              py: 1,
+              background: 'linear-gradient(to right, #2563eb, #1e40af)',
+              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
+              '&:hover': {
+                background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
+                boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
+              }
+            }}
+          >
+            + Add Service
+          </Button>
+
+
           <Button
             variant="contained"
             color="error"
@@ -104,86 +143,88 @@ const ManageCounterPage = () => {
         <Card
           className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300">
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
+            <table className="w-full border-collapse table-fixed">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
               <tr>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Code</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Name</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Avg Wait
-                  Time
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Status</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
-                </th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-12">#</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-32">Code</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-44">Name</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-40">Avg Wait Time</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-32">Status</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-24">Actions</th>
               </tr>
               </thead>
 
               <tbody>
-              {
-                services?.map((service, index) => {
-                  return (
-                    <tr key={service?.id || index}
-                        className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
-                      <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{service.code}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{service.name}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{service.pivot.est_wait_time}</td>
-<td>
-              <span
-                className={`px-3 py-1 text-sm font-semibold rounded-full ${
-                  service?.pivot?.service_status === 'active'
-                    ? 'text-green-700 bg-green-100'
-                    : 'text-red-700 bg-red-100'
-                }`}
-              >
-                {service?.pivot?.service_status === 'active' ? 'active' : 'inactive'}
-              </span>
+              {services?.map((service, index) => (
+                <tr
+                  key={service?.id || index}
+                  className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100"
+                >
+                  <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
 
-</td>
+                  <td className="p-4 text-center text-gray-700">{service.code}</td>
 
+                  <td className="p-4 text-center text-gray-700 whitespace-nowrap">
+                    {service.name}
+                  </td>
 
-                      <td className="p-4 text-center">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
-                          >
-                            {service ?
-                              <DropdownMenuItem
-                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                Mark Inactive
-                              </DropdownMenuItem>
-                              :
-                              <DropdownMenuItem
-                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                               Mark Active
-                              </DropdownMenuItem>
-                            }
+                  <td className="p-4 text-center text-gray-700">
+                    {service.pivot.est_wait_time}
+                  </td>
 
-                            <DropdownMenuItem
-                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                              onClick={
-                                () => {
-                                  setOpenDialog(true)
-                                  setAgentId(agent?.id)
-                                }}
-                            >
-                              Archive Service
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
-                    </tr>
-                  )
-                })}
+                  <td className="p-4 text-center">
+          <span
+            className={`px-3 py-1 text-sm font-semibold rounded-full ${
+              service?.pivot?.service_status === 'active'
+                ? 'text-green-700 bg-green-100'
+                : 'text-red-700 bg-red-100'
+            }`}
+          >
+            {service?.pivot?.service_status}
+          </span>
+                  </td>
 
+                  <td className="p-4 text-center">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                          <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                        </button>
+                      </DropdownMenuTrigger>
+
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                      >
+                        {/* Active / Inactive Toggle */}
+                        <DropdownMenuItem
+                          className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                          onClick={() => {
+                            setOpenDialog(true)
+                            setDialogLabel('Mark Inactive')
+                          }}
+                        >
+                          {service?.pivot?.service_status === 'active'
+                            ? 'Mark Inactive'
+                            : 'Mark Active'}
+                        </DropdownMenuItem>
+
+                        {/* Archive */}
+                        <DropdownMenuItem
+                          className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                          onClick={() => {
+                            setOpenDialog(true)
+                            setDialogLabel('Remove Service')
+                          }}
+                        >
+                          Archive Service
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </td>
+                </tr>
+              ))}
               </tbody>
             </table>
           </div>
@@ -237,6 +278,16 @@ const ManageCounterPage = () => {
         {openDialog && dialogLabel === 'Remove Service' && (
           <RemoveService open={openDialog} onClose={closeDialog} />
         )}
+
+        {addServiceDialog && (
+          <AddService open={addServiceDialog} onClose={closeAddServiceDialog} onSuccess = {()=>{
+            setReload(true)
+            setAddServiceDialog(false)
+          }} />
+        )
+
+        }
+
       </div>
     </div>
   )

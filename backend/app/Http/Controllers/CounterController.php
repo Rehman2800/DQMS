@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use App\Models\Counter;
+use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -242,4 +244,97 @@ class CounterController extends Controller
         ], 200);
     }
 
+    public function getServicesNotInCounter($branchId, $counterId)
+    {
+        try {
+            $branch = Branch::with('services')->find($branchId);
+            if (!$branch) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Branch does not exist',
+                ], 404);
+            }
+
+            $activeServices = $branch->services->filter(function ($service) {
+                return is_null($service->pivot->deleted_at);
+            });
+
+            if (!$activeServices) {
+                return response()->json([
+                    'services' => $activeServices,
+                    'message' => 'No active service in branch',
+                ], 404);
+            }
+
+            $counter = Counter::with('services')->find($counterId);
+            if (!$counter) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Counter not found'
+                ], 404);
+            }
+
+            $services = $counter->services->pluck('id');
+
+            $missingServices = $activeServices->filter(function ($service) use ($services) {
+                return !$services->contains($service->id);
+            });
+
+            return response()->json([
+                'services' => $missingServices->values(), //re-index array
+                'status' => true
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Server error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+    public function addService(string $counterId, string $serviceId)
+    {
+        try {
+            $counter = Counter::with('services')->find($counterId);
+            if (!$counter) {
+                return response()->json([
+                    'message' => 'Counter not found',
+                    'status' => false,
+                ], 404);
+            }
+
+            $service = Service::with('branches')->find($serviceId);
+            if (!$service) {
+                return response()->json([
+                    'message' => 'Service not found',
+                    'status' => false,
+                ], 404);
+            }
+
+            $serviceExists = $counter->services()->where('service_id', $serviceId)->exists();
+            if ($serviceExists) {
+                return response()->json([
+                    'message' => "Service already exists",
+                    'status' => false
+                ], 409);
+            }
+
+            $data = $counter->services()->attach($serviceId);
+            return response()->json([
+                'status' => true,
+                'message' => 'Service added successfully',
+                'data' => $data
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Server Error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
 }

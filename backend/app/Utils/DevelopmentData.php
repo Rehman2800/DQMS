@@ -255,6 +255,44 @@ class DevelopmentData
         ],
     ];
 
+    public static array $TOKENS = [
+        [
+            'number' => 1,
+            'status' => 'inprogress',
+            'user_id' => 8,
+            'service_id' => 1,
+            'counter_id' => 1,
+            'branch_id' => 1,
+
+        ],
+        [
+            'number' => 2,
+            'status' => 'waiting',
+            'user_id' => 9,
+            'service_id' => 2,
+            'counter_id' => 1,
+            'branch_id' => 1,
+
+        ],
+        [
+            'number' => 3,
+            'status' => 'waiting',
+            'user_id' => 10,
+            'service_id' => 1,
+            'counter_id' => 1,
+            'branch_id' => 1,
+        ],
+
+        [
+            'number' => 4,
+            'status' => 'waiting',
+            'user_id' => 11,
+            'service_id' => 1,
+            'counter_id' => 1,
+            'branch_id' => 1,
+        ]
+    ];
+
     public static array $BRANCH_SERVICE = [
         [
             "branch_id" => 1,
@@ -338,5 +376,4 @@ class DevelopmentData
             'est_wait_time' => '10'
         ],
     ];
-
 }

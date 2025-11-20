@@ -1,14 +1,108 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Clock, User2, Building2, Layers, MonitorDot } from 'lucide-react'
 import { Button, Card, CardContent, Divider, Typography } from '@mui/material'
 import Link from 'next/link'
+import axios from 'axios'
+// import { useTimer } from 'react-timer-hook'
+import { useStopwatch } from 'react-timer-hook'
+
 
 const WorkPanel = () => {
+
+  //********************************************* TIMER ************************************************
+  const {
+    seconds,
+    minutes,
+    isRunning,
+    start,
+    pause,
+    reset
+  } = useStopwatch({ autoStart: false })
+
+
+  const [isOnHold, setIsOnHold] = useState(false)
+  const [stateStatus, setStateStatus] = useState('idle');
+
+
+  const handleStartOrNext = async () => {
+    await getNextToken()
+    reset()
+    start()
+    setStatus('running')  // timer is running
+  }
+
+  const handleHold = () => {
+    pause()
+    setStatus('hold')     // timer is paused
+  }
+
+  const handleResume = () => {
+    start()
+    setStatus('running')  // resume timer
+  }
+
+  const handleComplete = () => {
+    reset()
+    pause()
+    setStatus('idle')     // timer reset, ready for next token
+  }
+
+
+  //******************************************************************************************************
+
+  const counterId = 1
+  const [token, setToken] = useState()
+  const getNextToken = async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/next/${counterId}`)
+      setToken(res.data.token)
+      console.log(res)
+
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  const [queue, setQueue] = useState()
+  const getQueue = async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counterId}`)
+      setQueue(res.data.tokens)
+      console.log('Queue', res)
+
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  useEffect(() => {
+    getQueue()
+  }, [])
+
+  useEffect(() => {
+    if (queue?.length > 0) {
+      console.log('Single queue: ', queue[0]?.number)
+    } else {
+      console.log('Nothing')
+    }
+
+  }, [queue])
+
+  useEffect(() => {
+    getQueue()
+  }, [token])
+
+
   const stats = [
-    { title: 'Token Available', value: 12, icon: Building2, color: 'from-fuchsia-500 to-purple-600' },
-    { title: 'Queue Length', value: 8, icon: MonitorDot, color: 'from-cyan-500 to-blue-600' },
+    {
+      title: 'Next Token',
+      value: queue?.tokens ? queue?.tokens[0]?.number || null : null,
+      icon: Building2,
+      color: 'from-fuchsia-500 to-purple-600'
+    },
+    { title: 'Queue Length', value: queue?.length || 0, icon: MonitorDot, color: 'from-cyan-500 to-blue-600' },
     { title: 'Estimated Time', value: '1h 40min', icon: Layers, color: 'from-emerald-500 to-teal-600' }
   ]
 
@@ -20,17 +114,19 @@ const WorkPanel = () => {
     serviceTime: '2:40s'
   }
 
+
   return (
     <>
       {/* MAIN CARD */}
-      <Card className="p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-indigo-50 to-indigo-100 border border-indigo-200">
+      <Card
+        className="p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-indigo-50 to-indigo-100 border border-indigo-200">
         <CardContent>
 
           {/* HEADER */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
             <Typography variant="h5" className="font-bold text-gray-800 tracking-tight">
               Current Token{' '}
-              <span className="text-indigo-600 drop-shadow-md">#{customer.currentToken}</span>
+              <span className="text-indigo-600 drop-shadow-md">#{token?.number}</span>
             </Typography>
 
             <div className="flex items-center gap-2 text-gray-700">
@@ -38,8 +134,9 @@ const WorkPanel = () => {
               <span className="text-base font-medium">
                 Service Time:{' '}
                 <span className="text-indigo-700 font-semibold drop-shadow-sm">
-                  {customer.serviceTime}
-                </span>
+  {`${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`}
+</span>
+
               </span>
             </div>
           </div>
@@ -54,7 +151,8 @@ const WorkPanel = () => {
               <div className="p-3 rounded-full bg-indigo-200/70 shadow-inner">
                 <User2 className="w-8 h-8 text-indigo-700" />
               </div>
-              <p className="text-xl font-semibold text-gray-800">{customer.name}</p>
+              <p
+                className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || ''} ${token?.user?.last_name || ''}`}</p>
               <p className="text-sm text-gray-600">Customer Name</p>
             </div>
 
@@ -65,7 +163,7 @@ const WorkPanel = () => {
               <div className="p-3 rounded-full bg-fuchsia-200/70 shadow-inner">
                 <Building2 className="w-8 h-8 text-fuchsia-700" />
               </div>
-              <p className="text-xl font-semibold text-gray-800">{customer.service}</p>
+              <p className="text-xl font-semibold text-gray-800">{token?.service?.name || ''}</p>
               <p className="text-sm text-gray-600">Service Type</p>
             </div>
 
@@ -90,16 +188,59 @@ const WorkPanel = () => {
           </Typography>
 
           <div className="flex flex-wrap gap-3">
-            <Button variant="contained" className="!capitalize !bg-indigo-600 hover:!bg-indigo-700 shadow-lg">
-              Call Next
+
+            {/* START / CALL NEXT */}
+            <Button
+              onClick={async () => {
+                await handleStartOrNext()
+              }}
+
+              variant="contained"
+              disabled={queue?.length === 0 || !(stateStatus === 'idle')}
+              className="!capitalize !bg-indigo-600 hover:!bg-indigo-700 shadow-lg"
+            >
+              {token ? 'Call Next' : 'Start'}
             </Button>
-            <Button variant="contained" className="!capitalize !bg-green-600 hover:!bg-green-700 shadow-lg">
-              Complete Service
+
+            {/* COMPLETE */}
+            <Button
+              onClick={() => {
+                handleComplete()
+              }}
+              variant="contained"
+              className="!capitalize !bg-green-600 hover:!bg-green-700 shadow-lg"
+              disabled={!(stateStatus === 'running')}
+            >
+              Mark Complete
             </Button>
-            <Button variant="contained" className="!capitalize !bg-amber-500 hover:!bg-amber-600 shadow-lg">
-              Put on Hold
-            </Button>
-            <Button variant="outlined" className="!capitalize !border-emerald-500 !text-emerald-700 hover:!bg-emerald-50">
+
+            {/* HOLD / RESUME */}
+            {!isOnHold ? (
+              <Button
+                onClick={() => {
+                  handleHold()
+                }}
+                variant="contained"
+                className="!capitalize !bg-amber-500 hover:!bg-amber-600 shadow-lg"
+                disabled={!(stateStatus === 'running') || !(stateStatus === 'hold') }
+              >
+                Put on Hold
+              </Button>
+            ) : (
+              <Button
+                onClick={handleResume}
+                variant="contained"
+                className="!capitalize !bg-blue-500 hover:!bg-blue-600 shadow-lg"
+              >
+                Resume
+              </Button>
+            )}
+
+            {/* ARRIVED */}
+            <Button
+              variant="outlined"
+              className="!capitalize !border-emerald-500 !text-emerald-700 hover:!bg-emerald-50"
+            >
               Customer Arrived
             </Button>
 
@@ -109,6 +250,7 @@ const WorkPanel = () => {
               </Button>
             </Link>
           </div>
+
 
           <div className="font-bold text-red-600 mt-5 tracking-wide">
             Grace Time: 0:59s
