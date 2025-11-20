@@ -1,34 +1,45 @@
 # DQMS - Digital Queue Management System
 
-A modern web application built with **Next.js 14** (frontend) and **Laravel 10** (backend) for managing and booking digital service tokens efficiently.  
-The system provides user authentication, city-based token booking and other smart queue management features.
+A modern web application built with **Next.js 14** (frontend) and **Laravel 12** (backend) to efficiently manage and book digital service tokens. The system features user authentication, city-based token booking, and advanced queue management capabilities.
 
-
+---
 
 ## Dependencies
 
-###Frontend Dependencies
+### Frontend
 
-Next.js - v14.2.3
-React v18.3.1
-Tailwind CSS - v3.4.4
-Material UI - v15
-node - v24.9.0
-npm - v11.6.0
+- Next.js v14.2.3  
+- React v18.3.1  
+- Tailwind CSS v3.4.4  
+- Material UI v15  
+- Node.js v24.9.0  
+- pnpm 10.22.0
 
+### Backend
 
-###Backend Dependencies
+- Laravel v12
+- MySQL v8.0.43  
+- Composer
 
-Laravel - v12.32.5
-Mysql - v8.0.43
+---
 
+## Getting Started
 
+Clone the repository using SSH or HTTPS. Replace `<branch-name>` with your working branch:
 
-##Frontend Setup
-git clone https://gitlab.com/wajishah786/dqms/-/blob/7abeca44575332ae96a9d3b592301ac4e214a6ef/README.md
+```bash
+git clone -b <branch-name> git@gitlab.com:wajishah786/dqms.git
+cd dqms
 
-npm install
+## Frontend Setup
+npm install -g pnpm
+pnpm install
+cp .env.example .env
+pnpm run dev
 
-
-##Backend Setup
+## Backend Setup
+composer install
+cp .env.example .env
+php artisan key:generate
 php artisan migrate
+php artisan serve --host=0.0.0.0

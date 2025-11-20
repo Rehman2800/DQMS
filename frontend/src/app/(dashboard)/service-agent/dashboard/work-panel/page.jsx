@@ -5,75 +5,77 @@ import { Clock, User2, Building2, Layers, MonitorDot } from 'lucide-react'
 import { Button, Card, CardContent, Divider, Typography } from '@mui/material'
 import Link from 'next/link'
 import axios from 'axios'
-// import { useTimer } from 'react-timer-hook'
-import { useStopwatch } from 'react-timer-hook'
-
+import useTimer from 'easytimer-react-hook';
 
 const WorkPanel = () => {
-
   //********************************************* TIMER ************************************************
-  const {
-    seconds,
-    minutes,
-    isRunning,
-    start,
-    pause,
-    reset
-  } = useStopwatch({ autoStart: false })
+  const [timer, isTargetReached] = useTimer({
+    startValues: { seconds: 0, minutes: 0 }, // Start at 0
+    updateInterval: 1000, // update every second
+    autostart: false // important: do not start automatically
+  });
 
 
-  const [isOnHold, setIsOnHold] = useState(false)
-  const [stateStatus, setStateStatus] = useState('idle');
+  const [stateStatus, setStateStatus] = useState('idle') // idle | running | hold
+  const [token, setToken] = useState(null)
+  const [queue, setQueue] = useState([])
+  const [startButtonFlag, setStartButtonFlag] = useState(true);
+  const [completeButtonFlag, setCompleteButtonFlag] = useState(false);
+  const counterId = 1
 
+  //********************************************* ACTIONS ************************************************
+
+
+  const { minutes, seconds } = timer.getTimeValues();
 
   const handleStartOrNext = async () => {
     await getNextToken()
-    reset()
-    start()
-    setStatus('running')  // timer is running
+    timer.stop();
+    timer.start({ startValues: { seconds: 0, minutes: 0 } });
+    setStartButtonFlag(false);
+    setStateStatus('running')
   }
 
   const handleHold = () => {
-    pause()
-    setStatus('hold')     // timer is paused
+    timer.pause();
+    setStateStatus('hold')
   }
 
   const handleResume = () => {
-    start()
-    setStatus('running')  // resume timer
+    timer.start();
+    setStateStatus('running')
   }
 
   const handleComplete = () => {
-    reset()
-    pause()
-    setStatus('idle')     // timer reset, ready for next token
+    timer.pause();
+    setCompleteButtonFlag(false);
+    setStateStatus('idle')
   }
 
 
-  //******************************************************************************************************
 
-  const counterId = 1
-  const [token, setToken] = useState()
+  //********************************************* API CALLS ************************************************
   const getNextToken = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/next/${counterId}`)
+      const res = await axios.get(
+        `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/next/${counterId}`
+      )
       setToken(res.data.token)
-      console.log(res)
-
+      console.log('Next Token:', res.data)
     } catch (error) {
-      console.log(error)
+      console.error(error)
     }
   }
 
-  const [queue, setQueue] = useState()
   const getQueue = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counterId}`)
-      setQueue(res.data.tokens)
-      console.log('Queue', res)
-
+      const res = await axios.get(
+        `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counterId}`
+      )
+      setQueue(res.data.tokens || [])
+      console.log('Queue:', res.data)
     } catch (error) {
-      console.log(error)
+      console.error(error)
     }
   }
 
@@ -82,28 +84,28 @@ const WorkPanel = () => {
   }, [])
 
   useEffect(() => {
-    if (queue?.length > 0) {
-      console.log('Single queue: ', queue[0]?.number)
-    } else {
-      console.log('Nothing')
-    }
-
-  }, [queue])
-
-  useEffect(() => {
     getQueue()
   }, [token])
-
 
   const stats = [
     {
       title: 'Next Token',
-      value: queue?.tokens ? queue?.tokens[0]?.number || null : null,
+      value: queue?.[0]?.number || null,
       icon: Building2,
       color: 'from-fuchsia-500 to-purple-600'
     },
-    { title: 'Queue Length', value: queue?.length || 0, icon: MonitorDot, color: 'from-cyan-500 to-blue-600' },
-    { title: 'Estimated Time', value: '1h 40min', icon: Layers, color: 'from-emerald-500 to-teal-600' }
+    {
+      title: 'Queue Length',
+      value: queue?.length || 0,
+      icon: MonitorDot,
+      color: 'from-cyan-500 to-blue-600'
+    },
+    {
+      title: 'Estimated Time',
+      value: '1h 40min',
+      icon: Layers,
+      color: 'from-emerald-500 to-teal-600'
+    }
   ]
 
   const customer = {
@@ -114,19 +116,16 @@ const WorkPanel = () => {
     serviceTime: '2:40s'
   }
 
-
   return (
     <>
       {/* MAIN CARD */}
-      <Card
-        className="p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-indigo-50 to-indigo-100 border border-indigo-200">
+      <Card className="p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-indigo-50 to-indigo-100 border border-indigo-200">
         <CardContent>
-
           {/* HEADER */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
             <Typography variant="h5" className="font-bold text-gray-800 tracking-tight">
               Current Token{' '}
-              <span className="text-indigo-600 drop-shadow-md">#{token?.number}</span>
+              <span className="text-indigo-600 drop-shadow-md">#{token?.number || '-'}</span>
             </Typography>
 
             <div className="flex items-center gap-2 text-gray-700">
@@ -134,16 +133,14 @@ const WorkPanel = () => {
               <span className="text-base font-medium">
                 Service Time:{' '}
                 <span className="text-indigo-700 font-semibold drop-shadow-sm">
-  {`${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`}
-</span>
-
+                  {`${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`}
+                </span>
               </span>
             </div>
           </div>
 
           {/* INFO CARDS */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-
             {/* Customer Name */}
             <div className="flex flex-col items-center gap-2 p-5 bg-gradient-to-br from-white/90 to-indigo-100/60
                 backdrop-blur-xl rounded-xl border border-indigo-200 shadow-xl hover:shadow-2xl hover:-translate-y-1
@@ -151,8 +148,8 @@ const WorkPanel = () => {
               <div className="p-3 rounded-full bg-indigo-200/70 shadow-inner">
                 <User2 className="w-8 h-8 text-indigo-700" />
               </div>
-              <p
-                className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || ''} ${token?.user?.last_name || ''}`}</p>
+              <p className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || ''} ${token?.user?.last_name || ''
+                }`}</p>
               <p className="text-sm text-gray-600">Customer Name</p>
             </div>
 
@@ -163,7 +160,7 @@ const WorkPanel = () => {
               <div className="p-3 rounded-full bg-fuchsia-200/70 shadow-inner">
                 <Building2 className="w-8 h-8 text-fuchsia-700" />
               </div>
-              <p className="text-xl font-semibold text-gray-800">{token?.service?.name || ''}</p>
+              <p className="text-xl font-semibold text-gray-800">{token?.service?.name || '-'}</p>
               <p className="text-sm text-gray-600">Service Type</p>
             </div>
 
@@ -177,7 +174,6 @@ const WorkPanel = () => {
               <p className="text-xl font-semibold text-gray-800">{customer.avgTime}</p>
               <p className="text-sm text-gray-600">Avg. Service Time</p>
             </div>
-
           </div>
 
           <Divider className="my-6" />
@@ -188,69 +184,71 @@ const WorkPanel = () => {
           </Typography>
 
           <div className="flex flex-wrap gap-3">
-
-            {/* START / CALL NEXT */}
-            <Button
-              onClick={async () => {
-                await handleStartOrNext()
-              }}
-
-              variant="contained"
-              disabled={queue?.length === 0 || !(stateStatus === 'idle')}
-              className="!capitalize !bg-indigo-600 hover:!bg-indigo-700 shadow-lg"
-            >
-              {token ? 'Call Next' : 'Start'}
-            </Button>
-
-            {/* COMPLETE */}
-            <Button
-              onClick={() => {
-                handleComplete()
-              }}
-              variant="contained"
-              className="!capitalize !bg-green-600 hover:!bg-green-700 shadow-lg"
-              disabled={!(stateStatus === 'running')}
-            >
-              Mark Complete
-            </Button>
-
-            {/* HOLD / RESUME */}
-            {!isOnHold ? (
+            {/* START BUTTON */}
+            {stateStatus === 'idle' && (
               <Button
-                onClick={() => {
-                  handleHold()
-                }}
+                onClick={handleStartOrNext}
                 variant="contained"
-                className="!capitalize !bg-amber-500 hover:!bg-amber-600 shadow-lg"
-                disabled={!(stateStatus === 'running') || !(stateStatus === 'hold') }
+                disabled={queue?.length === 0}
+                className="!capitalize !bg-indigo-600 hover:!bg-indigo-700 shadow-lg"
               >
-                Put on Hold
-              </Button>
-            ) : (
-              <Button
-                onClick={handleResume}
-                variant="contained"
-                className="!capitalize !bg-blue-500 hover:!bg-blue-600 shadow-lg"
-              >
-                Resume
+                Start
               </Button>
             )}
 
-            {/* ARRIVED */}
-            <Button
-              variant="outlined"
-              className="!capitalize !border-emerald-500 !text-emerald-700 hover:!bg-emerald-50"
-            >
-              Customer Arrived
-            </Button>
+            {/* MARK COMPLETE BUTTON */}
+            {stateStatus === 'running' || stateStatus === 'hold' ? (
+              <>
+                <Button
+                  onClick={handleComplete}
+                  variant="contained"
+                  className="!capitalize !bg-green-600 hover:!bg-green-700 shadow-lg"
+                >
+                  Mark Complete
+                </Button>
 
-            <Link href="/service-agent/form/redirect">
-              <Button variant="outlined" className="!capitalize !border-red-500 !text-red-600 hover:!bg-red-50">
-                Redirect
+                {/* HOLD / RESUME */}
+                {stateStatus === 'running' ? (
+                  <Button
+                    onClick={handleHold}
+                    variant="contained"
+                    className="!capitalize !bg-amber-500 hover:!bg-amber-600 shadow-lg"
+                  >
+                    Put on Hold
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={handleResume}
+                    variant="contained"
+                    className="!capitalize !bg-blue-500 hover:!bg-blue-600 shadow-lg"
+                  >
+                    Resume
+                  </Button>
+                )}
+
+                {/* REDIRECT */}
+                <Link href="/service-agent/form/redirect">
+                  <Button
+                    variant="outlined"
+                    className="!capitalize !border-red-500 !text-red-600 hover:!bg-red-50"
+                  >
+                    Redirect
+                  </Button>
+                </Link>
+              </>
+            ) : null}
+
+            {/* CUSTOMER ARRIVED BUTTON */}
+            {stateStatus === 'idle' && completeButtonFlag && (
+              <Button
+                variant="outlined"
+                className="!capitalize !border-emerald-500 !text-emerald-700 hover:!bg-emerald-50"
+              >
+                Customer Arrived
               </Button>
-            </Link>
-          </div>
+            )}
 
+          </div>
 
           <div className="font-bold text-red-600 mt-5 tracking-wide">
             Grace Time: 0:59s
@@ -262,7 +260,6 @@ const WorkPanel = () => {
       <h1 className="mt-20 text-2xl font-semibold text-gray-800">Current Stats</h1>
 
       <div className="grid grid-flow-row sm:grid-flow-col auto-cols-fr gap-6 mt-10 mb-12">
-
         {stats.map((item, index) => {
           const Icon = item.icon
           return (
@@ -279,7 +276,6 @@ const WorkPanel = () => {
             </div>
           )
         })}
-
       </div>
     </>
   )
