@@ -171,7 +171,7 @@ export default function Sidebar() {
                   title='Manager'
                   icon={<ShieldCheck size={16} />}
                   items={[
-                    { label: 'Summary', href: '/admin/dashboard/branch-admin', icon: <ListIcon size={14} /> }
+                    { label: 'Summary', href: '/admin/dashboard/manager', icon: <ListIcon size={14} /> }
                   ]}
                 />
 
@@ -204,15 +204,15 @@ export default function Sidebar() {
                   icon={<LayoutDashboard size={16} />}
                   text='Dashboard'
                   href='/branch-admin'
-                  active={pathname === '/branch-admin'}
+                  active={pathname === '/manager'}
                 />
 
                 <NestedMenu
                   title='Counter Management'
                   icon={<ListChecks size={16} />}
                   items={[
-                    { label: 'Summary', href: '/branch-admin/dashboard/counter', icon: <ListIcon size={14} /> },
-                    { label: 'Add Counter', href: '/branch-admin/form/add-counter', icon: <Plus size={14} /> }
+                    { label: 'Summary', href: '/manager/counter', icon: <ListIcon size={14} /> },
+                    { label: 'Add Counter', href: '/manager/form/add-counter', icon: <Plus size={14} /> }
                   ]}
                 />
 
@@ -220,7 +220,7 @@ export default function Sidebar() {
                   title='Redirected Clients'
                   icon={<Route size={16} />}
                   items={[
-                    { label: 'Summary', href: '/branch-admin/dashboard/redirect-customer', icon: <ListIcon size={14} /> }
+                    { label: 'Summary', href: '/manager/redirect-customer', icon: <ListIcon size={14} /> }
                   ]}
                 />
 
@@ -228,7 +228,7 @@ export default function Sidebar() {
                   title='Agent Management'
                   icon={<UserSquare size={16} />}
                   items={[
-                    { label: 'Summary', href: '/branch-admin/service-agent', icon: <ListIcon size={14} /> }
+                    { label: 'Summary', href: '/manager/service-agent', icon: <ListIcon size={14} /> }
                   ]}
                 />
 
@@ -236,7 +236,7 @@ export default function Sidebar() {
                   title='Service Management'
                   icon={<Layers size={16} />}
                   items={[
-                    { label: 'Summary', href: '/branch-admin/service', icon: <ListIcon size={14} /> }
+                    { label: 'Summary', href: '/manager/service', icon: <ListIcon size={14} /> }
                   ]}
                 />
               </CollapsibleSection>

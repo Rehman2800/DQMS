@@ -30,7 +30,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(User::class);
     }
 
-    public function usertokens(): HasMany
+    public function tokens(): HasMany
     {
         return $this->hasMany(Token::class);
     }

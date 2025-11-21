@@ -4,8 +4,8 @@ import React, { useEffect, useState } from 'react'
 import CustomCard from '@views/card-basic/CustomCard.jsx'
 import Table from '@views/dashboard/Table.jsx'
 import { Cog, Activity, ShieldX, EllipsisVertical } from 'lucide-react'
-import MarkServiceInactive from '@/app/(dashboard)/branch-admin/service/dialog/MarkServiceInactive.jsx'
-import RemoveService from '@/app/(dashboard)/branch-admin/dialog/RemoveService.jsx'
+import MarkServiceInactive from '@/app/(dashboard)/manager/service/dialog/MarkServiceInactive.jsx'
+import RemoveService from '@/app/(dashboard)/manager/dialog/RemoveService.jsx'
 import { Button } from '@mui/material'
 import {
   DropdownMenu,
@@ -17,7 +17,7 @@ import Card from '@mui/material/Card'
 import axios from 'axios'
 import { useParams } from 'next/navigation'
 import Link from 'next/link.js'
-import AddService from '@/app/(dashboard)/branch-admin/dashboard/counter/dialog/AddService.jsx'
+import AddService from '@/app/(dashboard)/manager/counter/dialog/AddService.jsx'
 
 
 const ManageCounterPage = () => {

@@ -5,53 +5,106 @@ import { Clock, User2, Building2, Layers, MonitorDot } from 'lucide-react'
 import { Button, Card, CardContent, Divider, Typography } from '@mui/material'
 import Link from 'next/link'
 import axios from 'axios'
-import useTimer from 'easytimer-react-hook';
+import useTimer from 'easytimer-react-hook'
+import { toast } from 'sonner'
 
 const WorkPanel = () => {
-  //********************************************* TIMER ************************************************
-  const [timer, isTargetReached] = useTimer({
-    startValues: { seconds: 0, minutes: 0 }, // Start at 0
-    updateInterval: 1000, // update every second
-    autostart: false // important: do not start automatically
-  });
-
 
   const [stateStatus, setStateStatus] = useState('idle') // idle | running | hold
   const [token, setToken] = useState(null)
   const [queue, setQueue] = useState([])
-  const [startButtonFlag, setStartButtonFlag] = useState(true);
-  const [completeButtonFlag, setCompleteButtonFlag] = useState(false);
   const counterId = 1
 
-  //********************************************* ACTIONS ************************************************
+  //********************************************* Service Time *****************************************
+  const [timer, isTargetReached] = useTimer({
+    startValues: { seconds: 0, minutes: 0 }, // Start at 0
+    updateInterval: 1000, // update every second
+    autostart: false // important: do not start automatically
+  })
+
+  const { minutes, seconds } = timer.getTimeValues()
+
+//***************************************** Grace Time ***********************************************
+  const [graceTimer] = useTimer({
+    startValues: { seconds: 5, minutes: 0 },
+    countdown: true,        // <-- required for counting down
+    updateInterval: 1000,
+    autostart: false
+  })
+  const { seconds: graceSeconds, minutes: graceMinutes } = graceTimer.getTimeValues()
 
 
-  const { minutes, seconds } = timer.getTimeValues();
+//******************************************* Actions *************************************************
+  const [tokenStatus, setTokenStatus] = useState('')
 
   const handleStartOrNext = async () => {
     await getNextToken()
-    timer.stop();
-    timer.start({ startValues: { seconds: 0, minutes: 0 } });
-    setStartButtonFlag(false);
+
+    timer.stop()
+    timer.start({ startValues: { seconds: 0, minutes: 0 } })
+
     setStateStatus('running')
   }
 
+
   const handleHold = () => {
-    timer.pause();
+    timer.pause()
     setStateStatus('hold')
   }
 
   const handleResume = () => {
-    timer.start();
+    timer.start()
     setStateStatus('running')
   }
 
-  const handleComplete = () => {
-    timer.pause();
-    setCompleteButtonFlag(false);
-    setStateStatus('idle')
+  const handleComplete = async (tokenId, newStatus) => {
+    try {
+      const res = await axios.patch(
+        `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`,
+        { tokenStatus: newStatus }
+      )
+    } catch (error) {
+      console.error(error)
+    }
+
+    await getNextToken()
+    timer.reset()
+    timer.pause()
+
+    graceTimer.stop()
+    graceTimer.start({ startValues: { seconds: 5, minutes: 0 } })
+
+    setStateStatus('waiting')
   }
 
+
+  const handleCustomerArrived = () => {
+    graceTimer.stop()
+    setStateStatus('running')
+    timer.start()
+  }
+
+
+  const handleNoShow = async (tokenId, newStatus) => {
+    try {
+      await axios.patch(
+        `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`,
+        { tokenStatus: newStatus }
+      )
+
+      await getNextToken()
+    } catch (error) {
+      console.error(error)
+    }
+    graceTimer.start({ startValues: { seconds: 5, minutes: 0 } })
+    toast.success('Customer didn\'t arrive')
+  }
+
+  useEffect(() => {
+    if (stateStatus === 'waiting' && graceSeconds === 0 && queue.length > 0) {
+      handleNoShow(token?.id, 'noshow')
+    }
+  }, [graceSeconds, stateStatus])
 
 
   //********************************************* API CALLS ************************************************
@@ -60,9 +113,12 @@ const WorkPanel = () => {
       const res = await axios.get(
         `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/next/${counterId}`
       )
-      setToken(res.data.token)
+      if (res.data.status === true) {
+        setToken(res.data.token)
+      }
       console.log('Next Token:', res.data)
     } catch (error) {
+      setToken(null)
       console.error(error)
     }
   }
@@ -90,9 +146,17 @@ const WorkPanel = () => {
   const stats = [
     {
       title: 'Next Token',
-      value: queue?.[0]?.number || null,
+      value: queue?.[0]?.number || '-',
       icon: Building2,
       color: 'from-fuchsia-500 to-purple-600'
+    },
+    {
+      title: "Next Client",
+      value: queue?.[0]?.user
+        ? `${queue[0].user.first_name} ${queue[0].user.last_name}`
+        : "-",
+      icon: User2,
+      color: 'from-indigo-500 to-indigo-700'
     },
     {
       title: 'Queue Length',
@@ -106,7 +170,8 @@ const WorkPanel = () => {
       icon: Layers,
       color: 'from-emerald-500 to-teal-600'
     }
-  ]
+  ];
+
 
   const customer = {
     name: 'Ali',
@@ -116,10 +181,12 @@ const WorkPanel = () => {
     serviceTime: '2:40s'
   }
 
+
   return (
     <>
       {/* MAIN CARD */}
-      <Card className="p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-indigo-50 to-indigo-100 border border-indigo-200">
+      <Card
+        className="p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-indigo-50 to-indigo-100 border border-indigo-200">
         <CardContent>
           {/* HEADER */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
@@ -148,8 +215,9 @@ const WorkPanel = () => {
               <div className="p-3 rounded-full bg-indigo-200/70 shadow-inner">
                 <User2 className="w-8 h-8 text-indigo-700" />
               </div>
-              <p className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || ''} ${token?.user?.last_name || ''
-                }`}</p>
+              <p
+                className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || ''} ${token?.user?.last_name || ''
+              }`}</p>
               <p className="text-sm text-gray-600">Customer Name</p>
             </div>
 
@@ -200,7 +268,7 @@ const WorkPanel = () => {
             {stateStatus === 'running' || stateStatus === 'hold' ? (
               <>
                 <Button
-                  onClick={handleComplete}
+                  onClick={() => handleComplete(token.id, 'completed')}
                   variant="contained"
                   className="!capitalize !bg-green-600 hover:!bg-green-700 shadow-lg"
                 >
@@ -227,7 +295,7 @@ const WorkPanel = () => {
                 )}
 
                 {/* REDIRECT */}
-                <Link href="/service-agent/form/redirect">
+                <Link href={`/service-agent/form/redirect/${token?.id}`}>
                   <Button
                     variant="outlined"
                     className="!capitalize !border-red-500 !text-red-600 hover:!bg-red-50"
@@ -239,20 +307,25 @@ const WorkPanel = () => {
             ) : null}
 
             {/* CUSTOMER ARRIVED BUTTON */}
-            {stateStatus === 'idle' && completeButtonFlag && (
+            {stateStatus === 'waiting' && (
               <Button
+                disabled={!token}
+                onClick={handleCustomerArrived}
                 variant="outlined"
                 className="!capitalize !border-emerald-500 !text-emerald-700 hover:!bg-emerald-50"
               >
                 Customer Arrived
               </Button>
+
+            )}
+            {stateStatus === 'waiting' && token && (
+              <div className="font-bold text-red-600 mt-3 tracking-wide">
+                Grace Time: {`${graceMinutes.toString().padStart(2, '0')}:${graceSeconds.toString().padStart(2, '0')}`}
+              </div>
             )}
 
           </div>
 
-          <div className="font-bold text-red-600 mt-5 tracking-wide">
-            Grace Time: 0:59s
-          </div>
         </CardContent>
       </Card>
 

@@ -14,9 +14,9 @@ import Link from 'next/link.js'
 import Card from '@mui/material/Card'
 import axios from 'axios'
 
-import ArchiveAgent from '@/app/(dashboard)/branch-admin/service-agent/dialog/ArchiveAgent.jsx'
-import AddServiceAgent from '@/app/(dashboard)/branch-admin/service-agent/dialog/AddServiceAgent.jsx'
-import RestoreAgent from '@/app/(dashboard)/branch-admin/service-agent/dialog/RestoreAgent.jsx'
+import ArchiveAgent from '@/app/(dashboard)/manager/service-agent/dialog/ArchiveAgent.jsx'
+import AddServiceAgent from '@/app/(dashboard)/manager/service-agent/dialog/AddServiceAgent.jsx'
+import RestoreAgent from '@/app/(dashboard)/manager/service-agent/dialog/RestoreAgent.jsx'
 
 
 export default function Page() {
@@ -227,13 +227,13 @@ const branchId = 1;
                               <DropdownMenuItem
                                 className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
                                 <Link
-                                  href={`/branch-admin/form/change-counter/${agent.id}/${agent?.branch_id}/${agent.counter_id}`}> Change
+                                  href={`/manager/form/change-counter/${agent.id}/${agent?.branch_id}/${agent.counter_id}`}> Change
                                   Counter</Link>
                               </DropdownMenuItem>
                               :
                               <DropdownMenuItem
                                 className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                <Link href={`/branch-admin/form/assign-counter/${agent.id}/${agent?.branch_id}`}> Assign
+                                <Link href={`/manager/form/assign-counter/${agent.id}/${agent?.branch_id}`}> Assign
                                   Counter</Link>
                               </DropdownMenuItem>
                             }

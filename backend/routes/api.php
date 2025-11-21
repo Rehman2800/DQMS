@@ -89,9 +89,11 @@ Route::prefix('counter')->group(function () {
 
 Route::prefix('token')->group(function () {
     Route::post('/create/{branch_id}/{counter_id}/{service_id}/{user_id}', [TokenController::class, 'create']);
-    Route::patch('/update/status/{id}/{status}', [TokenController::class, 'updateStatus']);
+    Route::patch('/update/status/{id}', [TokenController::class, 'updateStatus']);
     Route::patch('/redirect/{id}', [TokenController::class, 'redirect']);
 
     Route::get('/get/next/{counterId}', [TokenController::class, 'getNextToken']);
     Route::get('/get/queue/{counterId}', [TokenController::class, 'getQueue']);
+    Route::get('/get/{id}', [TokenController::class, 'getToken']);
+    Route::get('/get/redirected/{id}', [TokenController::class, 'getRedirectedTokens']);
 });

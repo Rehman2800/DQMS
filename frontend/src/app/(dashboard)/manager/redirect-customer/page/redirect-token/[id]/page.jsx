@@ -1,5 +1,5 @@
 import React from 'react'
-import RedirectCard from '@/app/(dashboard)/branch-admin/pages/RedirectCard/page'
+import RedirectCard from '@/app/(dashboard)/manager/pages/RedirectCard/page.jsx'
 
 function page() {
     return (

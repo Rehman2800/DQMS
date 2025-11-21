@@ -5,10 +5,10 @@ import CustomCard from '@views/card-basic/CustomCard.jsx'
 import Table from '@views/dashboard/Table.jsx'
 import { Button, Card } from '@mui/material'
 import { Cog, Activity, Archive, ShieldX, Search as SearchIcon, EllipsisVertical } from 'lucide-react'
-import ArchiveService from '@/app/(dashboard)/branch-admin/service/dialog/ArchiveService.jsx'
-import ActiveService from '@/app/(dashboard)/branch-admin/service/dialog/MarkServiceActive.jsx'
-import InactiveService from '@/app/(dashboard)/branch-admin/service/dialog/MarkServiceInactive.jsx'
-import AddService from '@/app/(dashboard)/branch-admin/service/dialog/AddService.jsx'
+import ArchiveService from '@/app/(dashboard)/manager/service/dialog/ArchiveService.jsx'
+import ActiveService from '@/app/(dashboard)/manager/service/dialog/MarkServiceActive.jsx'
+import InactiveService from '@/app/(dashboard)/manager/service/dialog/MarkServiceInactive.jsx'
+import AddService from '@/app/(dashboard)/manager/service/dialog/AddService.jsx'
 import Link from 'next/link'
 import axios from 'axios'
 import {
@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger
 } from '@components/ui/dropdown-menu.jsx'
 import { toast } from 'sonner'
-import RestoreService from '@/app/(dashboard)/branch-admin/service/dialog/RestoreService.jsx'
+import RestoreService from '@/app/(dashboard)/manager/service/dialog/RestoreService.jsx'
 
 
 export default function Page() {

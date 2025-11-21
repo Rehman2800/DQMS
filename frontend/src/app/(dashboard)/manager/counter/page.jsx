@@ -5,9 +5,9 @@ import { Button } from '@mui/material'
 import { Building2, Activity, ShieldX, Archive, Search, EllipsisVertical } from 'lucide-react'
 import Link from 'next/link'
 
-import CustomCard from '@/views/card-basic/CustomCard'
-import Table from '@/views/dashboard/Table'
-import ArchiveCounter from '@/app/(dashboard)/branch-admin/dialog/ArchiveCounter'
+import CustomCard from '@views/card-basic/CustomCard.jsx'
+import Table from '@views/dashboard/Table.jsx'
+import ArchiveCounter from '@/app/(dashboard)/manager/dialog/ArchiveCounter.jsx'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -87,7 +87,7 @@ export default function Page() {
         </div>
         <div>
 
-          <Link href="/branch-admin/form/add-counter" passHref>
+          <Link href="/src/app/(dashboard)/manager/form/add-counter" passHref>
             <Button
               variant="contained"
               color="primary"
@@ -189,7 +189,7 @@ export default function Page() {
 
                             <DropdownMenuItem
                               className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                              <Link href={`/branch-admin/pages/manage-counter/${counter.id}`}>Manage Counter</Link>
+                              <Link href={`/manager/pages/manage-counter/${counter.id}`}>Manage Counter</Link>
                             </DropdownMenuItem>
 
                             <DropdownMenuItem

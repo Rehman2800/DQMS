@@ -5,8 +5,8 @@ import CustomCard from '@/views/card-basic/CustomCard'
 import Table from '@/views/dashboard/Table'
 import { Button } from '@mui/material'
 import { Cog, Activity, Clock } from 'lucide-react'
-import RemoveService from '@/app/(dashboard)/branch-admin/dialog/RemoveService'
-import MarkServiceInactive from '@/app/(dashboard)/branch-admin/service/dialog/MarkServiceInactive.jsx'
+import RemoveService from '@/app/(dashboard)/manager/dialog/RemoveService'
+import MarkServiceInactive from '@/app/(dashboard)/manager/service/dialog/MarkServiceInactive.jsx'
 
 const ManageServicePage = () => {
   // Sample data
