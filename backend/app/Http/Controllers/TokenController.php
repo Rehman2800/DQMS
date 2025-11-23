@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Token;
+use App\Models\Counter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -247,10 +248,61 @@ class TokenController extends Controller
         }
     }
 
+
     public function getCountersOfferingServiceOfToken(string $branchId, string $tokenId)
     {
-        $counters = Counter::where
+        try {
+
+            $token = Token::with('service')->find($tokenId);
+            if (!$token) {
+                return response()->json([
+            'message' => 'Token does not exist',
+            'status' => false
+        ], 404);
+            }
+
+        $counters = Counter::where('branch_id', $branchId)
+    ->where('status', 'active')
+    ->whereHas('services', function ($q) use ($token) {
+        $q->where('service_id', $token->service_id);
+    })
+    ->get();
+
+    if (!$counters) {
+    return response()->json([
+            'message' => 'No counter exists',
+            'status' => false
+        ], 404);
+}
+
+
+  $remainingCounters = $counters->reject(function ($counter) use ($token) {
+    return $counter->id == $token->counter_id;
+});
+
+if ($remainingCounters->isEmpty()) {
+    return response()->json([
+        'message' => 'No counter exists',
+        'status'   => false
+    ], 404);
+}
+
+
+        return response()->json([
+            'counters' => $remainingCounters->values(),
+            'status' => true
+        ], 200);
+
+        } catch(\Exception $e) {
+            return response()->json([
+                'message' => 'Server Error',
+                'error' => $e->getMessage(),
+                'status' => false
+            ]);
+        }
+        
     }
+
 
     /**
      * Remove the specified resource from storage.

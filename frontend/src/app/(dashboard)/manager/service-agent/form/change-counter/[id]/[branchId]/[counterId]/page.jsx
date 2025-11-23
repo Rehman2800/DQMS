@@ -95,7 +95,7 @@ const AssignCounterCard = () => {
       console.log(res)
       if (res.data.status === true) {
         toast.success(res.data.message)
-        navigate.push('/branch-admin/service-agent')
+        navigate.push('/manager/service-agent')
       }
       console.log('BranchId: ', branchId)
       console.log('Working')

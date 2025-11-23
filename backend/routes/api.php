@@ -85,6 +85,8 @@ Route::prefix('counter')->group(function () {
     Route::get('/get/counter/services/{id}', [CounterController::class, 'getCounterServices']);
     Route::get('/get/missing/services/{branchId}/{counterId}', [CounterController::class, 'getServicesNotInCounter']);
     Route::patch('/add/service/{counterId}/{serviceId}', [CounterController::class, 'addService']);
+
+    
 });
 
 Route::prefix('token')->group(function () {
@@ -96,4 +98,5 @@ Route::prefix('token')->group(function () {
     Route::get('/get/queue/{counterId}', [TokenController::class, 'getQueue']);
     Route::get('/get/{id}', [TokenController::class, 'getToken']);
     Route::get('/get/redirected/{id}', [TokenController::class, 'getRedirectedTokens']);
+    Route::get('/get/redirected/token/counters/{branchId}/{tokenId}', [TokenController::class, 'getCountersOfferingServiceOfToken']);
 });

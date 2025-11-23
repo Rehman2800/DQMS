@@ -258,7 +258,7 @@ class DevelopmentData
     public static array $TOKENS = [
         [
             'number' => 1,
-            'status' => 'inprogress',
+            'status' => 'waiting',
             'user_id' => 8,
             'service_id' => 1,
             'counter_id' => 1,

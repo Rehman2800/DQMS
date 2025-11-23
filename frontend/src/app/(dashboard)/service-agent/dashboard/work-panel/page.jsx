@@ -24,7 +24,7 @@ const WorkPanel = () => {
 
   const { minutes, seconds } = timer.getTimeValues()
 
-//***************************************** Grace Time ***********************************************
+  //***************************************** Grace Time ***********************************************
   const [graceTimer] = useTimer({
     startValues: { seconds: 5, minutes: 0 },
     countdown: true,        // <-- required for counting down
@@ -34,17 +34,25 @@ const WorkPanel = () => {
   const { seconds: graceSeconds, minutes: graceMinutes } = graceTimer.getTimeValues()
 
 
-//******************************************* Actions *************************************************
-  const [tokenStatus, setTokenStatus] = useState('')
+  //******************************************* Actions *************************************************
 
   const handleStartOrNext = async () => {
-    await getNextToken()
+    await getNextToken();
 
-    timer.stop()
-    timer.start({ startValues: { seconds: 0, minutes: 0 } })
+    if (!queue || queue.length === 0) {
+      setStateStatus('idle');   // don’t go into waiting mode with no token
+      return;
+    }
 
-    setStateStatus('running')
-  }
+    graceTimer.stop();
+    graceTimer.start({ startValues: { seconds: 5, minutes: 0 } });
+
+    timer.reset();
+    timer.pause();
+
+    setStateStatus('waiting');
+  };
+
 
 
   const handleHold = () => {
@@ -85,6 +93,7 @@ const WorkPanel = () => {
   }
 
 
+
   const handleNoShow = async (tokenId, newStatus) => {
     try {
       await axios.patch(
@@ -97,14 +106,20 @@ const WorkPanel = () => {
       console.error(error)
     }
     graceTimer.start({ startValues: { seconds: 5, minutes: 0 } })
-    toast.success('Customer didn\'t arrive')
+
+    if (stateStatus === 'waiting') {
+      toast.success('Customer didn\'t arrive')
+    }
+
   }
 
   useEffect(() => {
-    if (stateStatus === 'waiting' && graceSeconds === 0 && queue.length > 0) {
-      handleNoShow(token?.id, 'noshow')
+    if (!token) return;
+    if (stateStatus === 'waiting' && graceSeconds === 0) {
+      handleNoShow(token.id, 'noshow');
     }
-  }, [graceSeconds, stateStatus])
+  }, [graceSeconds, stateStatus, token]);
+
 
 
   //********************************************* API CALLS ************************************************
@@ -217,7 +232,7 @@ const WorkPanel = () => {
               </div>
               <p
                 className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || ''} ${token?.user?.last_name || ''
-              }`}</p>
+                  }`}</p>
               <p className="text-sm text-gray-600">Customer Name</p>
             </div>
 

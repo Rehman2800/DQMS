@@ -16,7 +16,7 @@ import { AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
 import axios from 'axios'
 import { toast } from 'sonner'
 
-export default function CancelToken({ open, onClose, tokenId }) {
+export default function CancelToken({ open, onClose, tokenId, onSuccess }) {
 
   const [token, setToken] = useState()
   const getToken = async () => {
@@ -38,6 +38,7 @@ export default function CancelToken({ open, onClose, tokenId }) {
       const res = await axios.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`, { tokenStatus: 'cancelled' })
       if (res.data.status === true) {
         toast.success("Token cancelled")
+        onSuccess();
       }
     } catch (error) {
       console.error(error)

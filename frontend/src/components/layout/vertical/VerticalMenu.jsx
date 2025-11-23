@@ -53,7 +53,7 @@ export default function Sidebar() {
   const [drawerOpen, setDrawerOpen] = useState(true)
   const [openSections, setOpenSections] = useState({
     admin: false,
-    branchAdmin: false,
+    manager: false,
     serviceAgent: false
   })
 
@@ -63,7 +63,7 @@ export default function Sidebar() {
   const toggleSection = section =>
     setOpenSections(prev => ({ ...prev, [section]: !prev[section] }))
 
-  const userRoles = ['admin', 'branchAdmin', 'serviceAgent']
+  const userRoles = ['admin', 'manager', 'serviceAgent']
 
   return (
     <Box sx={{ display: 'flex' }}>
@@ -190,20 +190,20 @@ export default function Sidebar() {
           )}
 
           {/* BRANCH ADMIN SECTION */}
-          {userRoles.includes('branchAdmin') && (
+          {userRoles.includes('manager') && (
             <>
               <SectionLabel text='Manager' />
 
               <CollapsibleSection
                 title='Manager'
                 icon={<Monitor size={18} />}
-                open={openSections.branchAdmin}
-                onClick={() => toggleSection('branchAdmin')}
+                open={openSections.manager}
+                onClick={() => toggleSection('manager')}
               >
                 <SubItem
                   icon={<LayoutDashboard size={16} />}
                   text='Dashboard'
-                  href='/branch-admin'
+                  href='/manager'
                   active={pathname === '/manager'}
                 />
 

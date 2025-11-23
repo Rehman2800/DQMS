@@ -15,6 +15,7 @@ import {
 } from '@components/ui/dropdown-menu.jsx'
 import Link from 'next/link.js'
 import Card from '@mui/material/Card'
+import { useEffectOnce } from 'react-use'
 
 
 const Page = () => {
@@ -37,6 +38,15 @@ const Page = () => {
   useEffect(() => {
     getRedirectedClients()
   }, [])
+
+
+  const [triggerRefresh, setTriggerRefresh] = useState(false);
+
+  useEffect(() => {
+    getRedirectedClients()
+    setTriggerRefresh(false)
+
+  }, [triggerRefresh]);
 
 
   const actions = [
@@ -87,77 +97,90 @@ const Page = () => {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
-              <tr>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Client
-                  Name
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Token
-                  Number
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Service
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Counter
-                  Number
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Reason</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
-                </th>
-              </tr>
+                <tr>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Client
+                    Name
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Token
+                    Number
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Service
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Counter
+                    Number
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Reason</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
+                  </th>
+                </tr>
               </thead>
 
               <tbody>
-              {
-                clients?.map((client, index) => {
-                  return (
-                    <tr key={client?.id || index}
+                {clients.length === 0 && (
+                  <tr>
+                    <td colSpan="7" className="py-16">
+                      <div className="flex flex-col items-center justify-center text-gray-400">
+                        <div className="bg-gray-100 p-6 rounded-full shadow-sm mb-4">
+                          <ShieldX size={40} className="text-gray-500" />
+                        </div>
+                        <p className="text-lg font-semibold">No Redirected Tokens</p>
+                        <p className="text-sm text-gray-500 mt-1">There are no redirected tokens at the moment.</p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                {
+                  clients?.map((client, index) => {
+                    return (
+                      <tr key={client?.id || index}
                         className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
-                      <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{`${client?.user?.first_name} ${client?.user?.last_name}`}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.number}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.service?.name}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.counter?.number}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.redirect_reason}</td>
+                        <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
+                        <td
+                          className="p-4 text-center text-gray-700 whitespace-nowrap">{`${client?.user?.first_name} ${client?.user?.last_name}`}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.number}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.service?.name}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.counter?.number}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.redirect_reason}</td>
 
-                      <td className="p-4 text-center">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
-                          >
-
-                            <DropdownMenuItem
-                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                              <Link href={`/manager/redirect-customer/page/redirect-token/${client?.id}`}>Redirect Token</Link>
-                            </DropdownMenuItem>
-
-                            <DropdownMenuItem
-                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                              onClick={
-                                () => {
-                                  setTokenId(client?.id)
-                                  setOpenCancelDialog(true)
-                                }}
+                        <td className="p-4 text-center">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                                <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
                             >
-                              Cancel Token
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
-                    </tr>
-                  )
-                })}
+
+                              <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                <Link href={`/manager/redirect-customer/page/redirect-token/${client?.id}`}>Redirect Token</Link>
+                              </DropdownMenuItem>
+
+                              <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                                onClick={
+                                  () => {
+                                    setTokenId(client?.id)
+                                    setOpenCancelDialog(true)
+                                  }}
+                              >
+                                Cancel Token
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    )
+                  })}
 
 
                 {/* Dialog */}
-                {openCancelDialog &&  (
-                  <CancelToken open={openCancelDialog} onClose={closeCancelDialog} tokenId={tokenId} onSuccess />
+                {openCancelDialog && (
+                  <CancelToken open={openCancelDialog} onClose={closeCancelDialog} tokenId={tokenId} onSuccess={() => setTriggerRefresh(true)} />
                 )}
 
 

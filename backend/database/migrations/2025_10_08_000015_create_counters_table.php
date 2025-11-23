@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('counters', function (Blueprint $table) {
             $table->id();
             $table->smallInteger('number');
-            $table->enum('status',['active','inactive','archived'])->default('inactive');
+            $table->enum('status',['active','inactive'])->default('inactive');
             $table->string('location', 100);
             $table->foreignIdFor(Branch::class)->constrained()->cascadeOnDelete();
             $table->unique(['number', 'branch_id']);

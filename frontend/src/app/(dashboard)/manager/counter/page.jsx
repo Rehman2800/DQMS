@@ -87,7 +87,7 @@ export default function Page() {
         </div>
         <div>
 
-          <Link href="/src/app/(dashboard)/manager/form/add-counter" passHref>
+          <Link href="/manager/counter/form/add-counter" passHref>
             <Button
               variant="contained"
               color="primary"
@@ -121,93 +121,92 @@ export default function Page() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
-              <tr>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> counter
-                  number
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> service
-                  agents
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> services
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> total
-                  tokens
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> total wait
-                  time
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> avg wait
-                  time
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
-                </th>
-              </tr>
+                <tr>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> counter
+                    number
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> service
+                    agents
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> services
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> total
+                    tokens
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> total wait
+                    time
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> avg wait
+                    time
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
+                  </th>
+                </tr>
               </thead>
 
               <tbody>
-              {
-                counters?.map((counter, index) => {
-                  return (
-                    <tr key={counter?.id || index}
+                {
+                  counters?.map((counter, index) => {
+                    return (
+                      <tr key={counter?.id || index}
                         className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
-                      <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{counter?.number}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">12</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{counter?.services?.length}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{50}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'3 hr'}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'10 min'}</td>
+                        <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
+                        <td
+                          className="p-4 text-center text-gray-700 whitespace-nowrap">{counter?.number}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">12</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{counter?.services?.length}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{50}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'3 hr'}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'10 min'}</td>
 
-                      <td>
-              <span
-                className={`px-3 py-1 text-sm font-semibold rounded-full ${
-                  counter?.status === 'active'
-                    ? 'text-green-700 bg-green-100'
-                    : 'text-red-700 bg-red-100'
-                }`}
-              >
-                {counter.status === 'active' ? 'active' : 'inactive'}
-              </span>
-
-                      </td>
-
-
-                      <td className="p-4 text-center">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                        <td>
+                          <span
+                            className={`px-3 py-1 text-sm font-semibold rounded-full ${counter?.status === 'active'
+                              ? 'text-green-700 bg-green-100'
+                              : 'text-red-700 bg-red-100'
+                              }`}
                           >
+                            {counter.status === 'active' ? 'active' : 'inactive'}
+                          </span>
 
-                            <DropdownMenuItem
-                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                              <Link href={`/manager/pages/manage-counter/${counter.id}`}>Manage Counter</Link>
-                            </DropdownMenuItem>
+                        </td>
 
-                            <DropdownMenuItem
-                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                              onClick={
-                                () => {
-                                  setOpenDialog(true)
-                                  setAgentId(agent?.id)
-                                }}
+
+                        <td className="p-4 text-center">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                                <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
                             >
-                              Archive Counter
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
-                    </tr>
-                  )
-                })}
+
+                              <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                <Link href={`/manager/pages/manage-counter/${counter.id}`}>Manage Counter</Link>
+                              </DropdownMenuItem>
+
+                              <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                                onClick={
+                                  () => {
+                                    setOpenDialog(true)
+                                    setAgentId(agent?.id)
+                                  }}
+                              >
+                                Archive Counter
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    )
+                  })}
 
               </tbody>
             </table>
