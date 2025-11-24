@@ -11,11 +11,13 @@ import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import BookToken from '@/app/(user)/dialog/BookToken.jsx'
 import { motion } from 'framer-motion'
-
+import axios from 'axios'
 const steps = ['Select City', 'Select Branch', 'Select Service', 'Booking']
+
+
 
 export default function HorizontalLinearStepper() {
   const [activeStep, setActiveStep] = useState(0)
@@ -29,7 +31,60 @@ export default function HorizontalLinearStepper() {
   const handleDialog = () => setOpenDialog(true)
   const closeDialog = () => setOpenDialog(false)
 
+  const [rawCities, setRawCities] = useState([]);
+  const getCities = async ()=>{
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/cities`);
+      setRawCities(res.data.results);
+      console.log(res);
+    } catch(error) {
+      console.error(error);
+    }
+  }
+
+  useEffect(() => {
+    getCities()
+  }, [])
+
+  const [cities, setCities] = useState();
+  useEffect(() => {
+    const cleanedCities = rawCities.map((cityObj) => {
+      let name = cityObj.city || '';
+
+      // Remove 'the words like district, tehsil, division, city' at the end
+      while (/(District|Division|City|Tehsil)$/i.test(name)) {
+        name = name.replace(/\b(District|Division|City|Tehsil)\b$/i, '').trim();
+      }
+
+      return { ...cityObj, city: name };
+    });
+
+    setCities(cleanedCities);
+  }, [rawCities]);
+
+  useEffect(() => {
+    console.log("Cities Name: ", cities);
+  }, [cities])
+
+
+
   const renderStepContent = (step) => {
+
+    if (step === 0 && (!cities || cities.length === 0)) {
+      return (
+        <Box className="flex flex-col items-center justify-center h-32">
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 bg-blue-500 rounded-full animate-bounce delay-75"></div>
+            <div className="w-4 h-4 bg-blue-500 rounded-full animate-bounce delay-150"></div>
+            <div className="w-4 h-4 bg-blue-500 rounded-full animate-bounce delay-300"></div>
+          </div>
+          <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary' }}>
+            Loading cities...
+          </Typography>
+        </Box>
+      )
+    }
+
     const items = {
       0: [
         'Lahore',

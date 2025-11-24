@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Service;
 use http\Env\Response;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use function Pest\Laravel\get;
 
@@ -531,6 +532,73 @@ class BranchController extends Controller
         }
     }
 
+
+    public function getCityFromCoordinates()
+    {
+        $branches = Branch::get();
+        $results = [];
+
+        foreach ($branches as $branch) {
+            try {
+
+                $url = "https://nominatim.openstreetmap.org/reverse?lat={$branch->latitude}&lon={$branch->longitude}&format=json&accept-language=en";
+
+                $response = Http::withHeaders([
+                    'User-Agent' => 'DQMS'
+                ])->get($url);
+
+                // If API request fails → skip this branch
+                if ($response->failed()) {
+                    $results[] = [
+                        'branch_id' => $branch->id,
+                        'city' => null,
+                        'error' => 'API Request Failed'
+                    ];
+                    continue;
+                }
+
+                $data = $response->json();
+
+                // If address key missing → skip safely
+                if (!isset($data['address'])) {
+                    $results[] = [
+                        'branch_id' => $branch->id,
+                        'city' => null,
+                        'error' => 'Address not found in API response'
+                    ];
+                    continue;
+                }
+
+                $address = $data['address'];
+
+                $city = $data['address']['city']
+                    ?? $data['address']['town']
+                    ?? $data['address']['village']
+                    ?? $data['address']['municipality']
+                    ?? $data['address']['district']
+                    ?? $data['address']['state']
+                    ?? 'Unknown City';
+
+
+                $results[] = [
+                    'branch_id' => $branch->id,
+                    'city' => $city,
+                ];
+
+            } catch (\Exception $e) {
+                $results[] = [
+                    'branch_id' => $branch->id,
+                    'city' => null,
+                    'error' => $e->getMessage()
+                ];
+            }
+        }
+
+        return response()->json([
+            'status' => true,
+            'results' => $results
+        ]);
+    }
 
 }
 

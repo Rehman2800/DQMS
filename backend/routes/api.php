@@ -52,6 +52,7 @@ Route::prefix('branch')->group(function () {
     Route::get('/getbranches', [BranchController::class, 'getBranches']);
     Route::get('/getbranch/{id}', [BranchController::class, 'getBranchById']);
     Route::get('/get/branches/without/managers', [BranchController::class, 'getBranchesWithoutManagers']);
+    Route::get('/get/cities', [BranchController::class, 'getCityFromCoordinates']);
 
     Route::post('/add/service/{branchId}/{serviceId}', [BranchController::class, 'addService']);
     Route::patch('/change/service/status/{branchId}/{serviceId}', [BranchController::class, 'changeServiceStatus']);
@@ -86,7 +87,7 @@ Route::prefix('counter')->group(function () {
     Route::get('/get/missing/services/{branchId}/{counterId}', [CounterController::class, 'getServicesNotInCounter']);
     Route::patch('/add/service/{counterId}/{serviceId}', [CounterController::class, 'addService']);
 
-    
+
 });
 
 Route::prefix('token')->group(function () {
@@ -97,6 +98,9 @@ Route::prefix('token')->group(function () {
     Route::get('/get/next/{counterId}', [TokenController::class, 'getNextToken']);
     Route::get('/get/queue/{counterId}', [TokenController::class, 'getQueue']);
     Route::get('/get/{id}', [TokenController::class, 'getToken']);
+    Route::get('/current/token/{counterId}', [TokenController::class, 'getCurrentToken']);
+    Route::get('/assign/token/{counterId}/{tokenId}', [TokenController::class, 'assignToken']);
+
     Route::get('/get/redirected/{id}', [TokenController::class, 'getRedirectedTokens']);
     Route::get('/get/redirected/token/counters/{branchId}/{tokenId}', [TokenController::class, 'getCountersOfferingServiceOfToken']);
 });

@@ -13,7 +13,7 @@ const WorkPanel = () => {
   const [stateStatus, setStateStatus] = useState('idle') // idle | running | hold
   const [token, setToken] = useState(null)
   const [queue, setQueue] = useState([])
-  const counterId = 1
+  const counterId = 2;
 
   //********************************************* Service Time *****************************************
   const [timer, isTargetReached] = useTimer({

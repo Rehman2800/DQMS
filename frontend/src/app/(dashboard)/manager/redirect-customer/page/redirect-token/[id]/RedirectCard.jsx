@@ -1,97 +1,120 @@
-import { Button, containerClasses } from "@mui/material"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { ListOrdered, Hash, Clock } from "lucide-react"
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { Button, containerClasses } from '@mui/material'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { ListOrdered, Hash, Clock } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import axios from 'axios'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 
+export default function RedirectCard({ counter, tokenId }) {
+  const navigate = useRouter();
 
-export default function RedirectCard({ counter }) {
+  const [queue, setQueue] = useState([])
+  const [currentToken, setCurrentToken] = useState()
 
-    const [queue, setQueue] = useState([]);
-    const getQueue = async () => {
-        try {
-            const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counter?.id}`)
-            setQueue(res.data.tokens)
-            console.log(res);
-        } catch (error) {
-            console.error(error);
-        }
+  const getQueue = async () => {
+    try {
+      const res = await axios(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counter?.id}`)
+      console.log(res)
+      setQueue(res.data.tokens)
+      setCurrentToken(res.data.currently_serving);
+    } catch (error) {
+      console.error(error)
     }
+  }
 
-    useEffect(() => {
-        getQueue();
-    }, [counter])
+  const assignToken = async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/assign/token/${counter?.id}/${tokenId}`)
 
-    return (
-        <Card className="w-full max-w-sm bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200">
+      if (res.data.status === true) {
+        toast.success(res.data.message);
+        navigate.push('/manager/redirect-customer');
+      }
+    } catch (error) {
+      console.error('Assign Token', error)
+      toast.error("Failed to redirect");
+    }
+  }
 
-            {/* Header */}
-            <CardHeader className="px-6 pt-6 pb-3">
-                <div className="flex justify-between items-start">
-                    <div>
-                        <CardTitle className="text-lg font-semibold text-gray-900">
-                            Counter {counter?.number}
-                        </CardTitle>
-                        <p className="text-sm text-gray-500 mt-1">
-                            Serving service type
-                        </p>
-                    </div>
-                </div>
-            </CardHeader>
+  useEffect(() => {
+    getQueue()
+  }, [counter?.id])
 
-            {/* Body */}
-            <CardContent className="px-6 space-y-4">
 
-                {/* Queue Length */}
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <ListOrdered size={18} className="text-gray-500" />
-                        <span className="text-sm text-gray-600"> Queue Length</span>
-                    </div>
-                    <span className="text-sm font-medium text-gray-800">{queue?.length || 0}</span>
-                </div>
+  return (
+    <Card
+      className="w-full max-w-sm bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-all duration-200">
 
-                {/* Current Token */}
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <Hash size={18} className="text-gray-500" />
-                        <span className="text-sm text-gray-600">Current Token</span>
-                    </div>
-                    <span className="text-sm font-medium text-gray-800">{'-'}</span>
-                </div>
+      {/* Header */}
+      <CardHeader className="px-6 pt-6 pb-3">
+        <div className="flex justify-between items-start">
+          <div>
+            <CardTitle className="text-lg font-semibold text-gray-900">
+              Counter {counter?.number}
+            </CardTitle>
+            <p className="text-sm text-gray-500 mt-1">
+              Serving service type
+            </p>
+          </div>
+        </div>
+      </CardHeader>
 
-                {/* Total Wait Time */}
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <Clock size={18} className="text-gray-500" />
-                        <span className="text-sm text-gray-600">Total Wait Time</span>
-                    </div>
-                    <span className="text-sm font-medium text-gray-800">{'-'}</span>
-                </div>
+      {/* Body */}
+      <CardContent className="px-6 space-y-4">
 
-            </CardContent>
+        {/* Queue Length */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ListOrdered size={18} className="text-gray-500" />
+            <span className="text-sm text-gray-600"> Queue Length</span>
+          </div>
+          <span className="text-sm font-medium text-gray-800">{queue?.length}</span>
+        </div>
 
-            {/* Footer */}
-            <CardFooter className="px-6 pb-6">
-                <Button
-                    variant="contained"
-                    fullWidth
-                    sx={{
-                        backgroundColor: '#4f46e5',
-                        textTransform: 'none',
-                        fontSize: '0.9rem',
-                        fontWeight: 600,
-                        borderRadius: '0.75rem',
-                        padding: '10px 0',
-                        '&:hover': {
-                            backgroundColor: '#4338ca',
-                        }
-                    }}
-                >
-                    Assign Token
-                </Button>
-            </CardFooter>
-        </Card>
-    );
+        {/* Current Token */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Hash size={18} className="text-gray-500" />
+            <span className="text-sm text-gray-600">Current Token</span>
+          </div>
+          <span className="text-sm font-medium text-gray-800">{currentToken?.number}</span>
+        </div>
+
+        {/* Total Wait Time */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Clock size={18} className="text-gray-500" />
+            <span className="text-sm text-gray-600">Total Wait Time</span>
+          </div>
+          <span className="text-sm font-medium text-gray-800">{'-'}</span>
+        </div>
+
+      </CardContent>
+
+      {/* Footer */}
+      <CardFooter className="px-6 pb-6">
+        <Button
+          variant="contained"
+          fullWidth
+          sx={{
+            backgroundColor: '#4f46e5',
+            textTransform: 'none',
+            fontSize: '0.9rem',
+            fontWeight: 600,
+            borderRadius: '0.75rem',
+            padding: '10px 0',
+            '&:hover': {
+              backgroundColor: '#4338ca'
+            }
+          }}
+          onClick={assignToken}
+          // disabled={!token?.id}
+        >
+          Assign Token
+        </Button>
+      </CardFooter>
+    </Card>
+  )
 }

@@ -40,7 +40,7 @@ function page() {
             ) : (
                 <h1 className='mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4'>
                     {counters.map((counter, index) => (
-                        <RedirectCard key={counter.id || index} counter={counter} />
+                        <RedirectCard key={counter?.id || index} counter={counter} tokenId={tokenId} />
                     ))}
                 </h1>
             )}
