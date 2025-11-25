@@ -72,6 +72,7 @@ Route::prefix('service')->group(function () {
     Route::get('/getservices', [ServiceController::class, 'getServices']);
     Route::get('/getservice/{id}', [ServiceController::class, 'getServiceById']);
     Route::get('/get/archived/services', [ServiceController::class, 'getArchivedServices']);
+    Route::get('/get/cities/{serviceId}', [ServiceController::class, 'getCitiesHavingService']);
 
     Route::get('/get/branch/service/{id}', [ServiceController::class, 'getBranchServices']);
     Route::get('/get/branch/noservice/{id}', [ServiceController::class, 'servicesNotInBranch']);

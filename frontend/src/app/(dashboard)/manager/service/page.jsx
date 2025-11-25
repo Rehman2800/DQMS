@@ -23,7 +23,7 @@ import RestoreService from '@/app/(dashboard)/manager/service/dialog/RestoreServ
 
 export default function Page() {
   const [reload, setReload] = useState(false)
-  const branchId = 1
+  const branchId = 2
   const [serviceId, setServiceId] = useState()
 
   const [services, setServices] = useState([])
@@ -179,98 +179,97 @@ export default function Page() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
             <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
-            <tr>
-              <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">#</th>
-              <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Code</th>
-              <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Name</th>
-              <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Assigned
-                Counters
-              </th>
-              <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Status</th>
-              <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Actions</th>
-            </tr>
+              <tr>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">#</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Code</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Name</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Assigned
+                  Counters
+                </th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Status</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Actions</th>
+              </tr>
             </thead>
             <tbody>
-            {filteredServices?.length === 0 ? (
-              <tr>
-                <td
-                  colSpan="6"
-                  className="py-10 text-center text-gray-500 text-lg font-medium"
-                >
-                  <div className="flex flex-col items-center justify-center gap-2">
-                    <ShieldX className="h-10 w-10 text-gray-400" />
-                    <p>No services available</p>
-                  </div>
-                </td>
-              </tr>
-            ) : (
-              !filteredServices ? (<div>No service exists</div>) :
-                filteredServices?.map((service, index) => (
-                  <tr
-                    key={index}
-                    className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100"
+              {filteredServices?.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="py-10 text-center text-gray-500 text-lg font-medium"
                   >
-                    <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
-                    <td className="p-4 text-center text-gray-700">{service?.code}</td>
-                    <td className="p-4 text-center text-gray-700">{service?.name}</td>
-                    <td className="p-4 text-center text-gray-700">{2}</td>
-                    <td className="p-4 text-center whitespace-nowrap">
-              <span
-                className={`px-3 py-1 text-sm font-semibold rounded-full ${
-                  service?.pivot?.status === 'active'
-                    ? 'text-green-700 bg-green-100'
-                    : 'text-red-700 bg-red-100'
-                }`}
-              >
-                {service?.pivot?.status === 'active' ? 'active' : 'inactive'}
-              </span>
-                    </td>
-
-                    <td className="p-4 text-center">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                            <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end"
-                                             className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <ShieldX className="h-10 w-10 text-gray-400" />
+                      <p>No services available</p>
+                    </div>
+                  </td>
+                </tr>
+              ) : (
+                !filteredServices ? (<div>No service exists</div>) :
+                  filteredServices?.map((service, index) => (
+                    <tr
+                      key={index}
+                      className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100"
+                    >
+                      <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
+                      <td className="p-4 text-center text-gray-700">{service?.code}</td>
+                      <td className="p-4 text-center text-gray-700">{service?.name}</td>
+                      <td className="p-4 text-center text-gray-700">{2}</td>
+                      <td className="p-4 text-center whitespace-nowrap">
+                        <span
+                          className={`px-3 py-1 text-sm font-semibold rounded-full ${service?.pivot?.status === 'active'
+                            ? 'text-green-700 bg-green-100'
+                            : 'text-red-700 bg-red-100'
+                            }`}
                         >
-                          {
-                            service?.pivot?.status === 'active'
-                              ?
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setInactiveOpenDialog(true)
-                                  setServiceId(service.id)
-                                }}
-                                className=" w-full rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                Mark Inactive
-                              </DropdownMenuItem>
-                              :
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setActiveOpenDialog(true)
-                                  setServiceId(service.id)
-                                }}
-                                className=" w-full rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                Mark Active
-                              </DropdownMenuItem>
-                          }
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setArchiveOpenDialog(true)
-                              setServiceId(service.id)
-                            }}
-                            className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                            Archive Service
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </td>
-                  </tr>
-                ))
-            )}
+                          {service?.pivot?.status === 'active' ? 'active' : 'inactive'}
+                        </span>
+                      </td>
+
+                      <td className="p-4 text-center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end"
+                            className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                          >
+                            {
+                              service?.pivot?.status === 'active'
+                                ?
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setInactiveOpenDialog(true)
+                                    setServiceId(service.id)
+                                  }}
+                                  className=" w-full rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                  Mark Inactive
+                                </DropdownMenuItem>
+                                :
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setActiveOpenDialog(true)
+                                    setServiceId(service.id)
+                                  }}
+                                  className=" w-full rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                  Mark Active
+                                </DropdownMenuItem>
+                            }
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setArchiveOpenDialog(true)
+                                setServiceId(service.id)
+                              }}
+                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                              Archive Service
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    </tr>
+                  ))
+              )}
             </tbody>
           </table>
         </div>

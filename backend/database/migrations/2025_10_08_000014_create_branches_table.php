@@ -18,6 +18,7 @@ return new class extends Migration {
             $table->string('email', 50);
             $table->decimal('latitude');
             $table->decimal('longitude');
+            $table->string('city', 50);
             $table->text('address');
             $table->string('phone_number', 25);
             $table->time('opening_time')->nullable();

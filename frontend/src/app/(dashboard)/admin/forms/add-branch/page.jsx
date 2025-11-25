@@ -8,32 +8,20 @@ import { Building2, MapPin } from 'lucide-react'
 import MapDialog from '@/app/(dashboard)/admin/dialog/MapDialog.jsx'
 import axios from 'axios'
 import { toast } from 'sonner'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 export default function CardUser() {
   const [allTimeActive, setAllTimeActive] = useState(false)
-  const handleAllTimeActive = (e) => {
-    const checked = e.target.checked;
-    setAllTimeActive(checked);
-    setBranchData(prevData => ({
-      ...prevData,
-      all_time_active: checked ? true : false
-    }));
-  };
-
-const router = useRouter();
-
   const [openDialog, setOpenDialog] = useState(false)
-  const handleOpenDialog = () => setOpenDialog(!openDialog)
-
   const [branchPosition, setBranchPosition] = useState([33.5204, 74.3587])
+  const router = useRouter()
 
   const [branchData, setBranchData] = useState({
     code: '',
     name: '',
     email: '',
     phone_number: '',
+    city: '',
     all_time_active: false,
     opening_time: '',
     closing_time: '',
@@ -47,67 +35,69 @@ const router = useRouter();
     name: '',
     email: '',
     phone_number: '',
+    city: '',
     opening_time: '',
     closing_time: '',
     address: '',
     location: '',
-  });
+  })
 
+  const handleAllTimeActive = (e) => {
+    const checked = e.target.checked
+    setAllTimeActive(checked)
+    setBranchData(prevData => ({
+      ...prevData,
+      all_time_active: checked
+    }))
+  }
 
   const handleOnChange = (e) => {
     setBranchData({
       ...branchData,
       [e.target.name]: e.target.value
-    });
-
+    })
     setBackendError({
       ...backendError,
       [e.target.name]: null
     })
   }
 
+  const handleOpenDialog = () => setOpenDialog(!openDialog)
+
   const handleOnSubmit = async (e) => {
-    e.preventDefault();
+    e.preventDefault()
 
     if (branchData.all_time_active) {
-      delete branchData.opening_time;
-      delete branchData.closing_time;
+      delete branchData.opening_time
+      delete branchData.closing_time
     }
-
-    if (branchData.all_time_active === false && !branchData.opening_time && !branchData.closing_time) {
-      // alert('Please fill branch timing fields')
-    }
-
-    console.log(branchData)
 
     try {
-
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/create`, branchData);
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/create`, branchData)
 
       if (res.data.status === true) {
-        toast.success("Branch created successfully");
+        toast.success("Branch created successfully")
         router.push('/admin/dashboard/branch')
       }
 
       if (res.data.error) {
-        const field = res.data.error;
-        await setBackendError({
-          code: field.code[0] ?? null,
-          name: field.name[0] ?? null,
-          email: field.email[0] ?? null,
-          phone_number: field.phone_number[0] ?? null,
-          opening_time: field.opening_time[0] ?? null,
-          closing_time: field.closing_time[0] ?? null,
-          address: field.address[0] ?? null,
-          location: field.latitude[0] ?? null,
-        });
-
-        console.log(backendError)
+        const field = res.data.error
+        setBackendError({
+          code: field.code?.[0] ?? null,
+          name: field.name?.[0] ?? null,
+          email: field.email?.[0] ?? null,
+          phone_number: field.phone_number?.[0] ?? null,
+          city: field.city?.[0] ?? null,
+          opening_time: field.opening_time?.[0] ?? null,
+          closing_time: field.closing_time?.[0] ?? null,
+          address: field.address?.[0] ?? null,
+          location: field.latitude?.[0] ?? null,
+        })
       }
 
     } catch (error) {
       toast.error("Error creating branch")
-      console.error(error);
+      console.error(error)
     }
   }
 
@@ -126,20 +116,67 @@ const router = useRouter();
         {/* === Form Section === */}
         <CardContent className="relative p-8 bg-gradient-to-br from-blue-50 via-white to-sky-50">
           <form onSubmit={handleOnSubmit}>
+
             {/* Branch Code + Name */}
             <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
-              <TextField fullWidth type="text" name="code" onChange={handleOnChange} label="Branch Code"
-                         placeholder="e.g. B-101" error={Boolean(backendError.code)} helperText={backendError.code || ''} />
-              <TextField fullWidth type="text" name="name" onChange={handleOnChange} label="Branch Name"
-                         placeholder="e.g. Defence Branch" error={backendError.name} helperText={backendError.name || ''} />
+              <TextField
+                fullWidth
+                type="text"
+                name="code"
+                onChange={handleOnChange}
+                label="Branch Code"
+                placeholder="e.g. B-101"
+                error={Boolean(backendError.code)}
+                helperText={backendError.code || ''}
+              />
+              <TextField
+                fullWidth
+                type="text"
+                name="name"
+                onChange={handleOnChange}
+                label="Branch Name"
+                placeholder="e.g. Defence Branch"
+                error={backendError.name}
+                helperText={backendError.name || ''}
+              />
             </div>
 
             {/* Email + Phone */}
             <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
-              <TextField fullWidth type="email" name="email" onChange={handleOnChange} label="Email"
-                         placeholder="e.g. branch@email.com" error={backendError.email} helperText={backendError.email || ''}/>
-              <TextField fullWidth type="text" name="phone_number" onChange={handleOnChange} label="Phone Number"
-                         placeholder="e.g. +92 300 1234567" error={backendError.phone_number} helperText={backendError.phone_number || ''}/>
+              <TextField
+                fullWidth
+                type="email"
+                name="email"
+                onChange={handleOnChange}
+                label="Email"
+                placeholder="e.g. branch@email.com"
+                error={backendError.email}
+                helperText={backendError.email || ''}
+              />
+              <TextField
+                fullWidth
+                type="text"
+                name="phone_number"
+                onChange={handleOnChange}
+                label="Phone Number"
+                placeholder="e.g. +92 300 1234567"
+                error={backendError.phone_number}
+                helperText={backendError.phone_number || ''}
+              />
+            </div>
+
+            {/* City */}
+            <div className="flex flex-col mb-5">
+              <TextField
+                fullWidth
+                type="text"
+                name="city"
+                onChange={handleOnChange}
+                label="City"
+                placeholder="Enter city name..."
+                error={backendError.city}
+                helperText={backendError.city || ''}
+              />
             </div>
 
             {/* All Time Active */}
@@ -162,11 +199,27 @@ const router = useRouter();
 
             {/* Opening & Closing Time */}
             {!allTimeActive && (
-              <div className="flex flex-col md:flex-row justify-between gap-5 mb-5 ">
-                <TextField fullWidth type="time" name={'opening_time'} onChange={handleOnChange} label="Opening Time"
-                           InputLabelProps={{ shrink: true }} error={backendError.opening_time} helperText={backendError.opening_time || ''}/>
-                <TextField fullWidth type="time" name="closing_time" onChange={handleOnChange} label="Closing Time"
-                           InputLabelProps={{ shrink: true }} error={backendError.closing_time} helperText={backendError.closing_time || ''}/>
+              <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
+                <TextField
+                  fullWidth
+                  type="time"
+                  name={'opening_time'}
+                  onChange={handleOnChange}
+                  label="Opening Time"
+                  InputLabelProps={{ shrink: true }}
+                  error={backendError.opening_time}
+                  helperText={backendError.opening_time || ''}
+                />
+                <TextField
+                  fullWidth
+                  type="time"
+                  name="closing_time"
+                  onChange={handleOnChange}
+                  label="Closing Time"
+                  InputLabelProps={{ shrink: true }}
+                  error={backendError.closing_time}
+                  helperText={backendError.closing_time || ''}
+                />
               </div>
             )}
 
@@ -181,7 +234,8 @@ const router = useRouter();
                 label="Address"
                 placeholder="Enter full branch address..."
                 variant="outlined"
-                error={backendError.address} helperText={backendError.address || ''}
+                error={backendError.address}
+                helperText={backendError.address || ''}
               />
             </div>
 
@@ -221,13 +275,12 @@ const router = useRouter();
                   onClose={() => setOpenDialog(false)}
                   defaultPosition={branchPosition}
                   onSelectLocation={(pos) => {
-                    setBranchPosition(pos);
+                    setBranchPosition(pos)
                     setBranchData({
                       ...branchData,
                       latitude: pos[0],
                       longitude: pos[1]
-                    });
-                    console.log('Selected Location:', pos);
+                    })
                   }}
                 />
               )}

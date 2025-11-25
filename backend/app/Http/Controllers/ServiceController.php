@@ -319,4 +319,27 @@ class ServiceController extends Controller
             ], 500);
         }
     }
+
+
+    public function getCitiesHavingService($serviceId) {
+        $branches = Branch::where('status', 'active')
+    ->whereHas('services', function ($q) use ($serviceId) {
+        $q->where('status', 'active')->where('service_id', $serviceId);
+    })
+    ->get();
+
+
+if (!$branches) {
+                return response()->json([
+                    'message' => 'Branch does not exist',
+                    'status' => false
+                ], 404);
+            }
+
+            return response()->json([
+                'status' => true,
+                'branches' => $branches
+            ]);
+
+    }
 }
