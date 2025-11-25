@@ -12,16 +12,20 @@ import {
   AlertDialogTitle
 } from '@components/ui/alert-dialog.jsx'
 import axios from 'axios'
+import { toast } from 'sonner'
 
 export default function ArchiveBranchDialog({ open, onClose, id }) {
   const handleAction = async () => {
     try {
-      console.log('ID: ', id)
+
       const res = await axios.patch(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/archive/${id}`)
-      console.log('ID: ', id)
+      if (res.data.status === true) {
+        toast.success('Branch archived successfully')
+      }
       console.log(res)
     } catch (error) {
       console.error(error.message)
+      toast.error(error.response.data.message)
     }
 
 

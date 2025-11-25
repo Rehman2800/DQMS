@@ -33,7 +33,7 @@ export default function ArchiveBranchDialog({ open, onClose, id }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Archive Branch</AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to activate this branch?
+            Are you sure you want to archive this manager?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

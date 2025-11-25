@@ -1,0 +1,106 @@
+'use client'
+
+import * as React from 'react'
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import CardActions from '@mui/material/CardActions'
+import CardContent from '@mui/material/CardContent'
+import Button from '@mui/material/Button'
+import Typography from '@mui/material/Typography'
+import Divider from '@mui/material/Divider'
+import { User2, Building2, Layers, Activity } from 'lucide-react'
+import CancelToken from '@/app/(user)/dialog/CancelToken.jsx'
+import { useState } from 'react'
+
+export default function ModernTokenCard() {
+  const token = {
+    number: 50,
+    estWait: '1h 40min',
+    counter: 'Counter 5',
+    location: 'Main Hall',
+    service: 'Currency Exchange',
+    nowServing: 'Token 35'
+  }
+
+  const [openDialog, setOpenDialog] = useState(false)
+  const handleDialog = () => {
+    setOpenDialog(true)
+  }
+  const closeDialog = () => {
+    setOpenDialog(false)
+  }
+
+  return (
+    <Card
+      sx={{
+        minWidth: 300,
+        maxWidth: 360,
+        minHeight: 320,
+        borderRadius: 3,
+        boxShadow: 4,
+        background: 'linear-gradient(145deg, #f0f4ff, #ffffff)',
+        p: 2
+      }}
+    >
+      <CardContent>
+        {/* Token & Wait Time */}
+        <Box className="flex justify-between items-center mb-4">
+          <Typography sx={{ fontSize: 20, fontWeight: 'bold', color: '#1e3a8a' }}>
+            Token #{token.number}
+          </Typography>
+          <Typography sx={{ fontSize: 14, color: '#ef4444', fontWeight: 500 }}>
+            Est Wait: {token.estWait}
+          </Typography>
+        </Box>
+
+        <Divider sx={{ mb: 4 }} />
+
+        {/* Info Section */}
+        <Box className="space-y-3">
+          <Box className="flex items-center gap-2">
+            <User2 size={20} className="text-indigo-500" />
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Counter:</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>{token.counter}</Typography>
+          </Box>
+
+          <Box className="flex items-center gap-2">
+            <Building2 size={20} className="text-indigo-500" />
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Location: {token.location}</Typography>
+          </Box>
+
+          <Box className="flex items-center gap-2">
+            <Layers size={20} className="text-indigo-500" />
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Service: {token.service}</Typography>
+          </Box>
+
+          <Box className="flex items-center gap-2">
+            <Activity size={20} className="text-indigo-500" />
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Now Serving: {token.nowServing}</Typography>
+          </Box>
+        </Box>
+      </CardContent>
+
+      {/* Action Button */}
+      <CardActions sx={{ mt: 2 }}>
+        <Button
+          variant="contained"
+          sx={{
+            backgroundColor: '#6366f1',
+            '&:hover': { backgroundColor: '#4f46e5' },
+            color: '#fff',
+            borderRadius: 2,
+            px: 4,
+            py: 2,
+            fontWeight: 600
+          }}
+          onClick={handleDialog}
+        >
+          Cancel Token
+        </Button>
+      </CardActions>
+      {
+        openDialog && <CancelToken open={openDialog} onClose={closeDialog} />
+      }
+    </Card>
+  )
+}

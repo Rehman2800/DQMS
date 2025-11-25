@@ -6,7 +6,7 @@ import CardContent from '@mui/material/CardContent'
 import { Button, TextField, Checkbox, FormControlLabel } from '@mui/material'
 import { Building2, MapPin, Settings, User, Mail, Phone } from 'lucide-react'
 import MapDialog from '@/app/(dashboard)/admin/dialog/MapDialog.jsx'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import axios from 'axios'
 import { toast } from 'sonner'
 
@@ -32,20 +32,23 @@ export default function CardUser() {
   useEffect(() => {
     const getBranchData = async () => {
       try {
+        console.log("ID: ", id)
         const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${id}`)
-        const b = res.data.branches
+
+        const b = res.data.branch
         setBranch(b)
         setFormData({
-          phone_number: b.phone_number || '',
-          all_time_active: b.all_time_active || false,
-          opening_time: b.opening_time || '',
-          closing_time: b.closing_time || '',
-          address: b.address || '',
-          latitude: b.latitude || '',
-          longitude: b.longitude || ''
+          phone_number: b?.phone_number || '',
+          all_time_active: b?.all_time_active || false,
+          opening_time: b?.opening_time || '',
+          closing_time: b?.closing_time || '',
+          address: b?.address || '',
+          latitude: b?.latitude || '',
+          longitude: b?.longitude || ''
         })
-        setBranchPosition([b.latitude || 31.5204, b.longitude || 74.3587])
+        setBranchPosition([b?.latitude || 31.5204, b?.longitude || 74.3587])
       } catch (error) {
+        console.error(error)
         toast.error('Failed to load branch data')
       }
     }
@@ -123,6 +126,8 @@ export default function CardUser() {
   }, [backendError,formData])
 
   // === Submit updated data ===
+  const navigate = useRouter();
+
   const handleOnSubmit = async (e) => {
     e.preventDefault()
     try {
@@ -131,6 +136,7 @@ export default function CardUser() {
         console.log(res.data)
         toast.success('Branch data updated successfully')
         setIsChanged(false)
+        navigate.push('/admin/dashboard/branch');
       } else {
         const field = res.data.error;
         await setBackendError({
@@ -172,15 +178,15 @@ export default function CardUser() {
           <form onSubmit={handleOnSubmit}>
             {/* Branch Info */}
             <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
-              <InfoCard icon={<Settings size={28} color="white" />} label="Branch Code" value={branch.code} />
-              <InfoCard icon={<User size={28} color="white" />} label="Branch Admin" value={branch.name} />
+              <InfoCard icon={<Settings size={28} color="white" />} label="Branch Code" value={branch?.code} />
+              <InfoCard icon={<User size={28} color="white" />} label="Branch Admin" value={branch?.name} />
             </div>
 
             {/* Email */}
             <InfoCard
               icon={<Mail size={28} color="white" />}
               label="Email"
-              value={branch.email}
+              value={branch?.email}
               className="mb-5"
             />
 
@@ -190,10 +196,10 @@ export default function CardUser() {
                 fullWidth
                 type="text"
                 label="Phone Number"
-                error={backendError.phone_number}
-                helperText={backendError.phone_number || null}
+                error={backendError?.phone_number}
+                helperText={backendError?.phone_number || null}
                 name="phone_number"
-                value={formData.phone_number}
+                value={formData?.phone_number}
                 onChange={handleOnChange}
                 placeholder="e.g. +92 300 1234567"
                 InputProps={{
@@ -204,7 +210,7 @@ export default function CardUser() {
               <FormControlLabel
                 control={
                   <Checkbox
-                    checked={formData.all_time_active}
+                    checked={formData?.all_time_active}
                     name={'all_time_active'}
                     onChange={handleAllTimeActive}
                     sx={{
@@ -219,17 +225,17 @@ export default function CardUser() {
             </div>
 
             {/* Time Fields */}
-            {!formData.all_time_active && (
+            {!formData?.all_time_active && (
               <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
                 <TextField
                   fullWidth
                   type="time"
                   name="opening_time"
                   label="Opening Time"
-                  error={backendError.opening_time}
-                  helperText={backendError.opening_time}
+                  error={backendError?.opening_time}
+                  helperText={backendError?.opening_time}
                   onChange={handleOnChange}
-                  value={formData.opening_time}
+                  value={formData?.opening_time}
                   InputLabelProps={{ shrink: true }}
                 />
                 <TextField
@@ -237,10 +243,10 @@ export default function CardUser() {
                   type="time"
                   name="closing_time"
                   label="Closing Time"
-                  error={backendError.closing_time}
-                  helperText={backendError.closing_time}
+                  error={backendError?.closing_time}
+                  helperText={backendError?.closing_time}
                   onChange={handleOnChange}
-                  value={formData.closing_time}
+                  value={formData?.closing_time}
                   InputLabelProps={{ shrink: true }}
                 />
               </div>
@@ -250,10 +256,10 @@ export default function CardUser() {
             <TextField
               fullWidth
               name="address"
-              value={formData.address}
+              value={formData?.address}
               onChange={handleOnChange}
-              error={backendError.address}
-              helperText={backendError.address || null}
+              error={backendError?.address}
+              helperText={backendError?.address || null}
               multiline
               minRows={2}
               label="Address"

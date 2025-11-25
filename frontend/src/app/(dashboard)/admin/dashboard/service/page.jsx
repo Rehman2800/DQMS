@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react'
 import CustomCard from '@views/card-basic/CustomCard.jsx'
 import Table from '@views/dashboard/Table.jsx'
 import ArchiveService from '@/app/(dashboard)/admin/dialog/ArchiveService.jsx'
+import RestoreService from '@/app/(dashboard)/admin/dialog/RestoreService.jsx'
 
 import { Button } from '@mui/material'
 import { Cog, Activity, Archive, ShieldX, Search, EllipsisVertical } from 'lucide-react'
@@ -62,6 +63,11 @@ export default function Page() {
     }
   }, [services, search])
 
+  const [restoreServiceDialog, setRestoreServiceDialog] = useState()
+  const closeRestoreServiceDialog = () => {
+    setRestoreServiceDialog(false)
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 p-8">
       {/* Header Section */}
@@ -94,8 +100,31 @@ export default function Page() {
           />
         </div>
 
-        <Link href={'/admin/forms/add-service'} passHref>
+        <div className={'flex'}>
+          <Link href={'/admin/forms/add-service'} passHref>
+            <Button
+              variant="contained"
+              color="primary"
+              sx={{
+                borderRadius: '10px',
+                textTransform: 'none',
+                px: 3,
+                py: 1,
+                mx:3,
+                background: 'linear-gradient(to right, #2563eb, #1e40af)',
+                boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
+                '&:hover': {
+                  background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
+                  boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
+                }
+              }}
+            >
+              + Add Service
+            </Button>
+          </Link>
+
           <Button
+            onClick={()=> setRestoreServiceDialog(true)}
             variant="contained"
             color="primary"
             sx={{
@@ -111,9 +140,9 @@ export default function Page() {
               }
             }}
           >
-            + Add Service
+            Restore Service
           </Button>
-        </Link>
+        </div>
       </div>
 
       {/* Table Section */}
@@ -185,17 +214,11 @@ export default function Page() {
                   )
                 })}
 
-              {/*{activeManagerDialog && (*/}
-              {/*  <ActiveManager open={activeManagerDialog} onClose={closeActiveManagerDialog} id={managerId} />*/}
-              {/*)}*/}
+              {restoreServiceDialog && (
+                <RestoreService open={restoreServiceDialog} onClose={closeRestoreServiceDialog} />
+              )
 
-              {/*{inActiveManagerDialog && (*/}
-              {/*  <InActiveManager open={inActiveManagerDialog} onClose={closeInActiveManagerDialog} id={managerId} />*/}
-              {/*)}*/}
-
-              {/*{archiveManagerDialog && (*/}
-              {/*  <ArchiveManager open={archiveManagerDialog} onClose={closeArchiveManagerDialog} id={managerId} />*/}
-              {/*)}*/}
+              }
 
               </tbody>
             </table>

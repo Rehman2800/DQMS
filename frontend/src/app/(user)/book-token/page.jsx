@@ -1,240 +1,271 @@
 'use client'
 
 import * as React from 'react'
+import { useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
 import Stepper from '@mui/material/Stepper'
 import Step from '@mui/material/Step'
 import StepLabel from '@mui/material/StepLabel'
 import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
 import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 import Select from '@mui/material/Select'
 import MenuItem from '@mui/material/MenuItem'
-import { useEffect, useState } from 'react'
-import BookToken from '@/app/(user)/dialog/BookToken.jsx'
 import { motion } from 'framer-motion'
 import axios from 'axios'
-const steps = ['Select City', 'Select Branch', 'Select Service', 'Booking']
+import BookToken from '@/app/(user)/dialog/BookToken.jsx'
+import { useRouter } from 'next/navigation'
 
+// --------- NEW ORDER ---------
+const steps = ['Select City', 'Select Service', 'Select Branch']
 
+export default function ThreeStepStepper() {
+  const navigate = useRouter()
 
-export default function HorizontalLinearStepper() {
   const [activeStep, setActiveStep] = useState(0)
   const [selectedCity, setSelectedCity] = useState('')
   const [selectedBranch, setSelectedBranch] = useState('')
   const [selectedService, setSelectedService] = useState('')
   const [openDialog, setOpenDialog] = useState(false)
 
-  const handleNext = () => setActiveStep((current) => current + 1)
-  const handleBack = () => setActiveStep((current) => current - 1)
+  const [rawCities, setRawCities] = useState([])
+  const [cities, setCities] = useState([])
+  const [branchesLeft, setLeftBranches] = useState([])
+  const [servicesLeft, setLeftServices] = useState([])
+
+  const [loadingCities, setLoadingCities] = useState(true)
+  const [loadingServices, setLoadingServices] = useState(false)
+  const [loadingBranches, setLoadingBranches] = useState(false)
+
+  const handleNext = () => setActiveStep((current) => Math.min(current + 1, steps.length - 1))
+  const handleBack = () => setActiveStep((current) => Math.max(current - 1, 0))
   const handleDialog = () => setOpenDialog(true)
   const closeDialog = () => setOpenDialog(false)
 
-  const [rawCities, setRawCities] = useState([]);
-  const getCities = async ()=>{
-    try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/cities`);
-      setRawCities(res.data.results);
-      console.log(res);
-    } catch(error) {
-      console.error(error);
-    }
-  }
-
+  // ---------------- Fetch Cities ----------------
   useEffect(() => {
+    const getCities = async () => {
+      try {
+        setLoadingCities(true)
+        const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/cities`)
+        setRawCities(res.data.results)
+      } catch (error) {
+        console.error(error)
+      } finally {
+        setLoadingCities(false)
+      }
+    }
     getCities()
   }, [])
 
-  const [cities, setCities] = useState();
+  // Clean city names
   useEffect(() => {
     const cleanedCities = rawCities.map((cityObj) => {
-      let name = cityObj.city || '';
-
-      // Remove 'the words like district, tehsil, division, city' at the end
+      let name = cityObj.city || ''
       while (/(District|Division|City|Tehsil)$/i.test(name)) {
-        name = name.replace(/\b(District|Division|City|Tehsil)\b$/i, '').trim();
+        name = name.replace(/\b(District|Division|City|Tehsil)\b$/i, '').trim()
       }
+      return { ...cityObj, city: name }
+    })
+    setCities(cleanedCities)
+  }, [rawCities])
 
-      return { ...cityObj, city: name };
-    });
-
-    setCities(cleanedCities);
-  }, [rawCities]);
-
+  // ---------------- Step 1 → Load services after city ----------------
   useEffect(() => {
-    console.log("Cities Name: ", cities);
-  }, [cities])
+    if (!selectedCity) {
+      setLeftServices([])
+      setSelectedService('')
+      setLeftBranches([])
+      setSelectedBranch('')
+      return
+    }
 
+    const getServices = async () => {
+      try {
+        setLoadingServices(true)
+        const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/getservices`)
+        console.log('Services: ', res)
+        setLeftServices(res.data.services || [])
+      } catch (error) {
+        console.error(error)
+      } finally {
+        setLoadingServices(false)
+      }
+    }
 
+    getServices()
+  }, [selectedCity])
 
+  // ---------------- Step 2 → Load branches after service ----------------
+  useEffect(() => {
+    if (!selectedService) {
+      setLeftBranches([])
+      setSelectedBranch('')
+      return
+    }
+
+    const getBranches = async () => {
+      try {
+        setLoadingBranches(true)
+        const res = await axios.get(
+          `${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/by-service/${selectedService.id}`
+        )
+        setLeftBranches(res.data.branches || [])
+      } catch (error) {
+        console.error(error)
+      } finally {
+        setLoadingBranches(false)
+      }
+    }
+
+    getBranches()
+  }, [selectedService])
+
+  // ---------------- Step Content ----------------
   const renderStepContent = (step) => {
+    const setters = [setSelectedCity, setSelectedService, setSelectedBranch]
 
-    if (step === 0 && (!cities || cities.length === 0)) {
-      return (
-        <Box className="flex flex-col items-center justify-center h-32">
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-blue-500 rounded-full animate-bounce delay-75"></div>
-            <div className="w-4 h-4 bg-blue-500 rounded-full animate-bounce delay-150"></div>
-            <div className="w-4 h-4 bg-blue-500 rounded-full animate-bounce delay-300"></div>
-          </div>
-          <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary' }}>
-            Loading cities...
-          </Typography>
-        </Box>
-      )
-    }
-
-    const items = {
-      0: [
-        'Lahore',
-        'Karachi',
-        'Peshawar',
-        'Islamabad'
-      ],
-      1: ['Main', 'City Center', 'Airport'],
-      2: ['Consultation', 'Repair', 'Installation']
-    }
-
-    const setters = [
-      setSelectedCity,
-      setSelectedBranch,
-      setSelectedService
-    ]
-
-    if (step < 3) {
-      return (
-        <FormControl fullWidth>
-          <InputLabel>
-            {step === 0 ? 'City' : step === 1 ? 'Branch' : 'Service'}
-          </InputLabel>
-          <Select
-            value={
-              step === 0
-                ? selectedCity
-                : step === 1
-                  ? selectedBranch
-                  : selectedService
-            }
-            onChange={(e) => {
-              setters[step](e.target.value)
-              handleNext()
-            }}
-            label={step === 0 ? 'City' : step === 1 ? 'Branch' : 'Service'}
-          >
-            {items[step].map((item) => (
-              <MenuItem key={item} value={item}>
-                {item}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      )
-    }
+    // Loading states
+    if (step === 0 && loadingCities)
+      return loadingBox('Loading cities...')
+    if (step === 1 && loadingServices)
+      return loadingBox('Loading services...')
+    if (step === 2 && loadingBranches)
+      return loadingBox('Loading branches...')
 
     return (
-      <Box textAlign="center">
-        <Button
-          variant="contained"
-          size="large"
-          color="primary"
-          onClick={handleDialog}
-          sx={{ mt: 2 }}
-        >
-          Book Token
-        </Button>
+      <FormControl fullWidth sx={{ mb: 3 }}>
+        <InputLabel>
+          {step === 0 ? 'City' : step === 1 ? 'Service' : 'Branch'}
+        </InputLabel>
 
-        {openDialog && <BookToken open={openDialog} onClose={closeDialog} />}
-      </Box>
+        <Select
+          value={
+            step === 0 ? selectedCity :
+              step === 1 ? selectedService :
+                selectedBranch
+          }
+          onChange={(e) => {
+            setters[step](e.target.value)
+            if (step < 2) handleNext()
+          }}
+        >
+          {step === 0 &&
+            cities.map((item) => (
+              <MenuItem key={item.id} value={item.city}>
+                {item.city}
+              </MenuItem>
+            ))}
+
+          {step === 1 &&
+            servicesLeft.map((service) => (
+              <MenuItem key={service.id} value={service}>
+                {service.name}
+              </MenuItem>
+            ))}
+
+          {step === 2 &&
+            branchesLeft.map((branch) => (
+              <MenuItem key={branch.id} value={branch}>
+                {branch.name}
+              </MenuItem>
+            ))}
+        </Select>
+      </FormControl>
     )
   }
 
+  const loadingBox = (text) => (
+    <Box className="flex flex-col items-center justify-center h-32">
+      <div className="flex items-center gap-2">
+        <div className="w-4 h-4 bg-purple-500 rounded-full animate-bounce delay-75"></div>
+        <div className="w-4 h-4 bg-purple-500 rounded-full animate-bounce delay-150"></div>
+        <div className="w-4 h-4 bg-purple-500 rounded-full animate-bounce delay-300"></div>
+      </div>
+      <p className="mt-2 text-gray-500">{text}</p>
+    </Box>
+  )
+
   return (
-    <Box
-      sx={{
-        width: '100%',
-        minHeight: '90vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        px: 2,
-        py: 4
-      }}
-    >
-      <Box
-        sx={{
-          width: { xs: '100%', sm: '90%', md: '70%', lg: '60%' },
-          p: { xs: 3, sm: 4, md: 6 },
-          borderRadius: 2,
-          border: 1,
-          borderColor: 'grey.300',
-          boxShadow: 3,
-          bgcolor: 'background.paper'
-        }}
-      >
+    <Box className="flex justify-center items-center min-h-screen px-4 py-6 bg-gray-50">
+      <Box className="w-full max-w-3xl p-6 rounded-2xl shadow-2xl bg-white">
+
         {/* Stepper */}
         <Stepper activeStep={activeStep} alternativeLabel>
-          {steps.map((label) => (
-            <Step key={label}>
+          {steps.map((label, index) => (
+            <Step key={index}>
               <StepLabel>{label}</StepLabel>
             </Step>
           ))}
         </Stepper>
 
-        {/* Animated Step Content */}
-        <Box
-          sx={{
-            width: '100%',
-            display: 'flex',
-            justifyContent: 'center',
-            mt: 5
-          }}
-        >
+        {/* Step Content */}
+        <Box className="mt-6">
           <motion.div
             key={activeStep}
             initial={{ opacity: 0, x: 60 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -60 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
-            style={{
-              width: '100%',
-              maxWidth: '450px' // field width centered & fixed
-            }}
           >
             {renderStepContent(activeStep)}
           </motion.div>
         </Box>
 
         {/* Navigation */}
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            mt: 4
-          }}
-        >
+        <Box className="flex justify-between items-center mt-6">
+
+          {/* LEFT → Cancel */}
           <Button
-            disabled={activeStep === 0}
-            onClick={handleBack}
             variant="outlined"
+            color="primary"
+            onClick={() => {
+              navigate.push('/')
+            }}
           >
-            Back
+            Cancel
           </Button>
 
-          {activeStep < steps.length - 1 && (
-            <Button
-              variant="contained"
-              onClick={handleNext}
-              disabled={
-                (activeStep === 0 && !selectedCity) ||
-                (activeStep === 1 && !selectedBranch) ||
-                (activeStep === 2 && !selectedService)
-              }
-            >
-              Next
-            </Button>
-          )}
+          {/* RIGHT */}
+          <Box className="flex gap-2">
+
+            {/* Hide Back on Step 0 */}
+            {activeStep > 0 && (
+              <Button variant="outlined" onClick={handleBack}>
+                Back
+              </Button>
+            )}
+
+            {/* Next button */}
+            {activeStep < 2 && (
+              <Button
+                variant="contained"
+                onClick={handleNext}
+                disabled={
+                  (activeStep === 0 && !selectedCity) ||
+                  (activeStep === 1 && !selectedService)
+                }
+              >
+                Next
+              </Button>
+            )}
+
+            {/* Confirm on last step */}
+            {activeStep === 2 && (
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleDialog}
+                disabled={!selectedBranch}
+              >
+                Confirm
+              </Button>
+            )}
+          </Box>
         </Box>
+
+        {activeStep === 2 && selectedBranch && (
+          openDialog && <BookToken open={openDialog} onClose={closeDialog} />
+        )}
       </Box>
     </Box>
   )

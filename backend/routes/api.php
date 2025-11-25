@@ -37,6 +37,7 @@ Route::prefix('employee')->group(function () {
     Route::get('/get/employee/{id}', [EmployeeController::class, 'getEmployeeById']);
     Route::get('/assign/branch/{id}/{branchId}', [EmployeeController::class, 'assignBranch']);
     Route::get('/assign/counter/{id}/{branchId}/{counterId}', [EmployeeController::class, 'assignCounter']);
+    Route::get('/get/archived/managers', [EmployeeController::class, 'getArchivedManagers']);
     Route::get('/archived/agents/{branchId}', [EmployeeController::class, 'getArchivedAgents']);
 });
 
@@ -51,6 +52,7 @@ Route::prefix('branch')->group(function () {
 
     Route::get('/getbranches', [BranchController::class, 'getBranches']);
     Route::get('/getbranch/{id}', [BranchController::class, 'getBranchById']);
+    Route::get('/get/archived/branches', [BranchController::class, 'getArchivedBranches']);
     Route::get('/get/branches/without/managers', [BranchController::class, 'getBranchesWithoutManagers']);
     Route::get('/get/cities', [BranchController::class, 'getCityFromCoordinates']);
 
@@ -69,6 +71,8 @@ Route::prefix('service')->group(function () {
 
     Route::get('/getservices', [ServiceController::class, 'getServices']);
     Route::get('/getservice/{id}', [ServiceController::class, 'getServiceById']);
+    Route::get('/get/archived/services', [ServiceController::class, 'getArchivedServices']);
+
     Route::get('/get/branch/service/{id}', [ServiceController::class, 'getBranchServices']);
     Route::get('/get/branch/noservice/{id}', [ServiceController::class, 'servicesNotInBranch']);
     Route::get('/get/branch/archived/services/{id}', [ServiceController::class, 'getBranchArchivedServices']);

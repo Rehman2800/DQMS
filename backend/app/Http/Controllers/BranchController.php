@@ -232,7 +232,7 @@ class BranchController extends Controller
 
             $branch->delete();
             return response()->json([
-                'status' => false,
+                'status' => true,
                 'message' => "Branch Archived Successfully",
                 'branch' => $branch
             ], 200);
@@ -244,7 +244,23 @@ class BranchController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
 
+    public function getArchivedBranches()
+    {
+        $branches = Branch::onlyTrashed()->get();
+
+        if (!$branches) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No archived branch'
+            ],404);
+        }
+
+        return response()->json([
+           'status' => false,
+           'branches' => $branches
+        ],200);
     }
 
     public function restore(string $id)
@@ -550,7 +566,7 @@ class BranchController extends Controller
                 // If API request fails → skip this branch
                 if ($response->failed()) {
                     $results[] = [
-                        'branch_id' => $branch->id,
+                        'branch' => $branch,
                         'city' => null,
                         'error' => 'API Request Failed'
                     ];
@@ -562,7 +578,7 @@ class BranchController extends Controller
                 // If address key missing → skip safely
                 if (!isset($data['address'])) {
                     $results[] = [
-                        'branch_id' => $branch->id,
+                        'branch' => $branch,
                         'city' => null,
                         'error' => 'Address not found in API response'
                     ];
@@ -581,13 +597,13 @@ class BranchController extends Controller
 
 
                 $results[] = [
-                    'branch_id' => $branch->id,
+                    'branch' => $branch,
                     'city' => $city,
                 ];
 
             } catch (\Exception $e) {
                 $results[] = [
-                    'branch_id' => $branch->id,
+                    'branch' => $branch,
                     'city' => null,
                     'error' => $e->getMessage()
                 ];
@@ -602,4 +618,6 @@ class BranchController extends Controller
 
 }
 
-
+//public function getBranchesOfferingService () {
+//
+//}

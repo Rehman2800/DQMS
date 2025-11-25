@@ -194,6 +194,21 @@ class EmployeeController extends Controller
         }
     }
 
+    public function getArchivedManagers() {
+        $managers = Employee::with('user')->where('role', 'manager')->onlyTrashed()->get();
+        if (!$managers) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No manager found'
+            ],404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'managers' => $managers
+        ],200);
+    }
+
     public function restore(string $id)
     {
         try {

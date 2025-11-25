@@ -45,7 +45,7 @@ const CardUser = () => {
     const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/branch/${id}/${branchId}`)
     if (res.data.status) {
       toast.success(res.data.message)
-      navigate.push('/admin/dashboard/branch-admin')
+      navigate.push('/admin/dashboard/manager')
     }
 
     console.log(res)

@@ -10,6 +10,7 @@ import Table from '@views/dashboard/Table.jsx'
 import ArchiveBranch from '@/app/(dashboard)/admin/dialog/ArchiveBranch.jsx'
 import MarkBranchActive from '@/app/(dashboard)/admin/dialog/MarkBranchActive.jsx'
 import MarkBranchInactive from '@/app/(dashboard)/admin/dialog/MarkBranchInactive.jsx'
+import RestoreBranch from '@/app/(dashboard)/admin/dialog/RestoreBranch.jsx'
 import axios from 'axios'
 import Card from '@mui/material/Card'
 import {
@@ -34,9 +35,15 @@ export default function Page() {
   const [search, setSearch] = useState('')
   const [branchData, setBranchData] = useState([])
   const getBranches = async () => {
-    const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranches`)
-    setBranchData(res.data.branches);
-    console.log("Data: ",res.data)
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranches`)
+      setBranchData(res.data.branches)
+      console.log('Data: ', res.data)
+    } catch(error) {
+      console.error(error);
+    }
+
+
   }
 
   const [triggerRefresh, setTriggerRefresh] = useState(false)
@@ -77,7 +84,7 @@ export default function Page() {
   }, [branchData])
 
   const data = branchData
-  const totalPages = branchData.length;
+  const totalPages = branchData.length
 
   const [filteredBranches, setFilter] = useState([])
 
@@ -110,6 +117,12 @@ export default function Page() {
   const [markInactiveDialog, setMarkInactiveDialog] = useState(false)
   const closeMarkInactiveDialog = () => {
     setMarkInactiveDialog(false)
+    setTriggerRefresh(true)
+  }
+
+  const [restoreBranchDialog, setRestoreBranchDialog]= useState();
+  const closeRestoreBranchDialog = () => {
+    setRestoreBranchDialog(false)
     setTriggerRefresh(true)
   }
 
@@ -147,10 +160,33 @@ export default function Page() {
           />
         </div>
 
-        <Link href="/admin/forms/add-branch" passHref>
+        <div className={'flex'}>
+          <Link href="/admin/forms/add-branch" passHref>
+            <Button
+              variant="contained"
+              color="primary"
+              sx={{
+                borderRadius: '10px',
+                textTransform: 'none',
+                px: 3,
+                py: 1,
+                mx:3,
+                background: 'linear-gradient(to right, #2563eb, #1e40af)',
+                boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
+                '&:hover': {
+                  background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
+                  boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
+                }
+              }}
+            >
+              + Add Branch
+            </Button>
+          </Link>
+
           <Button
             variant="contained"
             color="primary"
+            onClick={()=> setRestoreBranchDialog(true)}
             sx={{
               borderRadius: '10px',
               textTransform: 'none',
@@ -162,11 +198,14 @@ export default function Page() {
                 background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
                 boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
               }
+
             }}
           >
-            + Add Branch
+            Restore Branch
           </Button>
-        </Link>
+
+
+        </div>
       </div>
 
       {/* === Table Section === */}
@@ -285,6 +324,11 @@ export default function Page() {
                   )
                 })}
 
+              {
+                restoreBranchDialog && (
+                  <RestoreBranch open={restoreBranchDialog} onClose={closeRestoreBranchDialog} />
+                )
+              }
               {markActiveDialog && (
                 <MarkBranchActive open={markActiveDialog} onClose={closeMarkActiveDialog} id={selectedBranchId} />
               )}

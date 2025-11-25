@@ -141,6 +141,21 @@ class ServiceController extends Controller
         }
     }
 
+    public function getArchivedServices(){
+        $services = Service::onlyTrashed()->get();
+        if (!$services) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Service not found'
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => false,
+            'services' => $services
+        ], 200);
+    }
+
     public function restore(string $id)
     {
         try {
