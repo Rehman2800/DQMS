@@ -14,8 +14,19 @@ import {
 import { XCircle, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import axios from 'axios'
 
-export default function CancelToken({ open, onClose }) {
+export default function CancelToken({ open, onClose, token }) {
+
+  const cancelToken = async ()=>{
+    try {
+      const res = await axios.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${token.id}`, {status : 'cancelled'});
+    console.log(res)
+    } catch(error) {
+      console.error(error);
+    }
+  }
+
   return (
     <AlertDialog open={open} onOpenChange={onClose}>
       <AlertDialogContent
@@ -51,9 +62,9 @@ export default function CancelToken({ open, onClose }) {
 
             <AlertDialogDescription className="text-gray-600 text-sm mt-2 leading-relaxed">
               You are about to cancel
-              <span className="font-semibold text-red-600"> Token #54 </span>
+              <span className="font-semibold text-red-600"> Token # {token?.number} </span>
               for the
-              <span className="font-semibold text-red-600"> Cash Withdrawal </span>
+              <span className="font-semibold text-red-600"> {token?.service?.name} </span>
               service.
               <br />
               This action cannot be undone.
@@ -78,7 +89,10 @@ export default function CancelToken({ open, onClose }) {
 
             <Link href="/my-tokens" className="w-full sm:w-auto">
               <AlertDialogAction
-                onClick={onClose}
+                onClick={()=>{
+                  onClose()
+                  cancelToken()
+                }}
                 className="
                   w-full sm:w-auto
                   rounded-lg bg-red-600 hover:bg-red-700

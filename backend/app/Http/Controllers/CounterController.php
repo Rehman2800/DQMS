@@ -337,4 +337,17 @@ class CounterController extends Controller
             ], 500);
         }
     }
+
+
+    public function getAvailableCountersForBooking($branchId, $serviceId) {
+        $branch = Branch::find($branchId);
+
+        $counters = Counter::where('branch_id', $branchId)->where('status', 'active')->whereHas('services', function ($q) use ($serviceId) {
+            $q->where('status', 'active')->where('service_id', $serviceId);
+        })->get();
+
+        return response()->json([
+            'counters' => $counters
+        ]);
+    }
 }

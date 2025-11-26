@@ -10,17 +10,32 @@ import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 import { User2, Building2, Layers, Activity } from 'lucide-react'
 import CancelToken from '@/app/(user)/dialog/CancelToken.jsx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import axios from 'axios'
 
-export default function ModernTokenCard() {
-  const token = {
-    number: 38,
-    estWait: '1h 40min',
-    counter: 'Counter 5',
-    location: 'Main Hall',
-    service: 'Currency Exchange',
-    nowServing: 'Token 35'
+export default function TokenCard({token}) {
+  // const token = {
+  //   number: 38,
+  //   estWait: '1h 40min',
+  //   counter: 'Counter 5',
+  //   location: 'Main Hall',
+  //   service: 'Currency Exchange',
+  //   nowServing: 'Token 35'
+  // }
+
+  const getCurrentToken = async ()=>{
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/current/token/${token?.counter?.id}`)
+      console.log(res);
+    } catch(error) {
+      console.error(error)
+    }
+
   }
+
+  useEffect(() => {
+    getCurrentToken();
+  }, [])
 
   const [openDialog, setOpenDialog] = useState(false)
   const handleDialog = () => {
@@ -46,10 +61,10 @@ export default function ModernTokenCard() {
         {/* Token & Wait Time */}
         <Box className="flex justify-between items-center mb-4">
           <Typography sx={{ fontSize: 20, fontWeight: 'bold', color: '#1e3a8a' }}>
-            Token #{token.number}
+            Token # {token.number}
           </Typography>
           <Typography sx={{ fontSize: 14, color: '#ef4444', fontWeight: 500 }}>
-            Est Wait: {token.estWait}
+            Est Wait:
           </Typography>
         </Box>
 
@@ -60,17 +75,17 @@ export default function ModernTokenCard() {
           <Box className="flex items-center gap-2">
             <User2 size={20} className="text-indigo-500" />
             <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Counter:</Typography>
-            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>{token.counter}</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>{token.counter.number}</Typography>
           </Box>
 
           <Box className="flex items-center gap-2">
             <Building2 size={20} className="text-indigo-500" />
-            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Location: {token.location}</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Location: {token.counter.location}</Typography>
           </Box>
 
           <Box className="flex items-center gap-2">
             <Layers size={20} className="text-indigo-500" />
-            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Service: {token.service}</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Service: {token.service.name}</Typography>
           </Box>
 
           <Box className="flex items-center gap-2">
@@ -99,7 +114,7 @@ export default function ModernTokenCard() {
         </Button>
       </CardActions>
       {
-        openDialog && <CancelToken open={openDialog} onClose={closeDialog} />
+        openDialog && <CancelToken open={openDialog} onClose={closeDialog} token={token} />
       }
     </Card>
   )

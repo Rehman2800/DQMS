@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Service;
+use App\Models\Token;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -141,7 +142,8 @@ class ServiceController extends Controller
         }
     }
 
-    public function getArchivedServices(){
+    public function getArchivedServices()
+    {
         $services = Service::onlyTrashed()->get();
         if (!$services) {
             return response()->json([
@@ -321,25 +323,48 @@ class ServiceController extends Controller
     }
 
 
-    public function getCitiesHavingService($serviceId) {
-        $branches = Branch::where('status', 'active')
-    ->whereHas('services', function ($q) use ($serviceId) {
-        $q->where('status', 'active')->where('service_id', $serviceId);
-    })
-    ->get();
+    public function getCitiesHavingService($serviceId)
+    {
+        $branches = Branch::whereHas('services', function ($q) use ($serviceId) {
+            $q->where('status', 'active')->where('service_id', $serviceId);
+        })
+            ->get();
 
 
-if (!$branches) {
-                return response()->json([
-                    'message' => 'Branch does not exist',
-                    'status' => false
-                ], 404);
-            }
-
+        if (!$branches) {
             return response()->json([
-                'status' => true,
-                'branches' => $branches
-            ]);
+                'message' => 'Branch does not exist',
+                'status' => false
+            ], 404);
+        }
 
+        return response()->json([
+            'status' => true,
+            'cities' => $branches->pluck('city')->unique()->values()
+        ]);
+
+    }
+
+    public function getServicesNotBooked($userId)
+    {
+        $services = Service::get();
+        $tokens = Token::where('user_id', $userId)
+            ->whereIn('status', ['inprogress', 'waiting'])
+            ->get();
+
+
+// Converts the PHP array into a Laravel Collection, which lets you use methods like pluck(), map(), etc.
+// Converts the collection back into a plain PHP array
+
+        $tokenServiceIds = collect($tokens)->pluck('service_id')->toArray();
+
+        $remainingServices = $services->reject(function ($service) use ($tokenServiceIds) {
+            return in_array($service->id, $tokenServiceIds);
+        });
+
+        return response()->json([
+            'status' => true,
+            'remaining_services' => $remainingServices->values()->toArray()
+        ]);
     }
 }

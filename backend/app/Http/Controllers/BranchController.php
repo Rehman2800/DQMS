@@ -255,13 +255,13 @@ class BranchController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => 'No archived branch'
-            ],404);
+            ], 404);
         }
 
         return response()->json([
-           'status' => false,
-           'branches' => $branches
-        ],200);
+            'status' => false,
+            'branches' => $branches
+        ], 200);
     }
 
     public function restore(string $id)
@@ -480,12 +480,12 @@ class BranchController extends Controller
                 ], 404);
             }
 
-            $branch_service = $branch->services()->where('service_id',$serviceId)->first();
+            $branch_service = $branch->services()->where('service_id', $serviceId)->first();
             if (!$branch_service) {
                 return response()->json([
                     'message' => 'The service does not exist in branch',
                     'status' => false
-                ],404);
+                ], 404);
             }
 
             $branch_service->pivot->delete();
@@ -524,12 +524,12 @@ class BranchController extends Controller
                 ], 404);
             }
 
-            $branch_service = $branch->services()->where('service_id',$serviceId)->first();
+            $branch_service = $branch->services()->where('service_id', $serviceId)->first();
             if (!$branch_service) {
                 return response()->json([
                     'message' => 'The service does not exist in branch',
                     'status' => false
-                ],404);
+                ], 404);
             }
 
             $branch_service->pivot->restore();
@@ -551,91 +551,107 @@ class BranchController extends Controller
 
 
     public function getCityFromCoordinates()
-{
-    $branches = Branch::get();
-    $results = [];
+    {
+        $branches = Branch::get();
+        $results = [];
 
-    $knownCities = ["Lahore", "Karachi", "Islamabad", "Gujranwala", "Sahiwal", "Faisalabad", "Gilgit"];
+        $knownCities = ["Lahore", "Karachi", "Islamabad", "Gujranwala", "Sahiwal", "Faisalabad", "Gilgit"];
 
-    foreach ($branches as $branch) {
-        try {
-            $url = "https://nominatim.openstreetmap.org/reverse?lat={$branch->latitude}&lon={$branch->longitude}&format=json&accept-language=en";
+        foreach ($branches as $branch) {
+            try {
+                $url = "https://nominatim.openstreetmap.org/reverse?lat={$branch->latitude}&lon={$branch->longitude}&format=json&accept-language=en";
 
-            $response = Http::withHeaders([
-                'User-Agent' => 'DQMS'
-            ])->get($url);
+                $response = Http::withHeaders([
+                    'User-Agent' => 'DQMS'
+                ])->get($url);
 
-            if ($response->failed()) {
-                $results[] = [
-                    'branch' => $branch,
-                    'city' => null,
-                    'error' => 'API Request Failed'
-                ];
-                continue;
-            }
+                if ($response->failed()) {
+                    $results[] = [
+                        'branch' => $branch,
+                        'city' => null,
+                        'error' => 'API Request Failed'
+                    ];
+                    continue;
+                }
 
-            $data = $response->json();
-            $city = null;
+                $data = $response->json();
+                $city = null;
 
-            // Try structured address first
-            if (isset($data['address'])) {
-                $address = $data['address'];
-                $candidates = [
-                    $address['city'] ?? null,
-                    $address['town'] ?? null,
-                    $address['village'] ?? null,
-                    $address['municipality'] ?? null,
-                    $address['district'] ?? null,
-                    $address['state'] ?? null,
-                ];
+                // Try structured address first
+                if (isset($data['address'])) {
+                    $address = $data['address'];
+                    $candidates = [
+                        $address['city'] ?? null,
+                        $address['town'] ?? null,
+                        $address['village'] ?? null,
+                        $address['municipality'] ?? null,
+                        $address['district'] ?? null,
+                        $address['state'] ?? null,
+                    ];
 
-                foreach ($candidates as $candidate) {
-                    if (!$candidate) continue;
-                    foreach ($knownCities as $knownCity) {
-                        if (stripos($candidate, $knownCity) !== false) {
-                            $city = $knownCity;
-                            break 2;
+                    foreach ($candidates as $candidate) {
+                        if (!$candidate) continue;
+                        foreach ($knownCities as $knownCity) {
+                            if (stripos($candidate, $knownCity) !== false) {
+                                $city = $knownCity;
+                                break 2;
+                            }
                         }
                     }
                 }
-            }
 
-            // Fallback: try matching known cities in display_name
-            if (!$city && isset($data['display_name'])) {
-                foreach ($knownCities as $knownCity) {
-                    if (stripos($data['display_name'], $knownCity) !== false) {
-                        $city = $knownCity;
-                        break;
+                // Fallback: try matching known cities in display_name
+                if (!$city && isset($data['display_name'])) {
+                    foreach ($knownCities as $knownCity) {
+                        if (stripos($data['display_name'], $knownCity) !== false) {
+                            $city = $knownCity;
+                            break;
+                        }
                     }
                 }
+
+                if (!$city) {
+                    $city = 'Unknown City';
+                }
+
+                $results[] = [
+                    'branch' => $branch,
+                    'city' => $city,
+                ];
+
+            } catch (\Exception $e) {
+                $results[] = [
+                    'branch' => $branch,
+                    'city' => null,
+                    'error' => $e->getMessage()
+                ];
             }
-
-            if (!$city) {
-                $city = 'Unknown City';
-            }
-
-            $results[] = [
-                'branch' => $branch,
-                'city' => $city,
-            ];
-
-        } catch (\Exception $e) {
-            $results[] = [
-                'branch' => $branch,
-                'city' => null,
-                'error' => $e->getMessage()
-            ];
         }
+
+        return response()->json([
+            'status' => true,
+            'results' => $results
+        ]);
     }
 
-    return response()->json([
-        'status' => true,
-        'results' => $results
-    ]);
+    public function getBranchesInCity($city)
+    {
+        $branches = Branch::where('status', 'active')->where('city', $city)->get();
+
+
+        if (!$branches) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No branch offering this service'
+            ], 404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'branches' => $branches
+        ]);
+
+    }
 }
 
 
-}
-//public function getBranchesOfferingService () {
-//
-//}

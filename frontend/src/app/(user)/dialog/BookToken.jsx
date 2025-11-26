@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,8 +14,34 @@ import {
 import { CheckCircle, Ticket, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
+import axios from 'axios'
+import { toast } from 'sonner'
 
-export default function BookToken({ open, onClose }) {
+export default function BookToken({ open, onClose, counterId }) {
+  const userId = 10
+  const [stored, setStored] = useState(null)
+
+  useEffect(() => {
+    const data = sessionStorage.getItem('bookingData')
+    console.log("Data: ", data)
+    if (data) {
+      setStored(JSON.parse(data))
+    }
+  }, [])
+
+
+  const bookToken = async () => {
+    try {
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/create/${stored.branch}/${counterId}/${stored.service}/${userId}`)
+      if (res.data.status === true) {
+        toast.success("Token booked successfully")
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Error booking token, please try again later')
+      console.log(error)
+    }
+  }
+
   return (
     <AlertDialog open={open} onOpenChange={onClose}>
       <AlertDialogContent
@@ -45,9 +71,7 @@ export default function BookToken({ open, onClose }) {
             </AlertDialogTitle>
 
             <AlertDialogDescription className="text-gray-600 text-sm mt-2 leading-relaxed">
-              You are about to book
-              <span className="font-semibold text-purple-600"> Token #54 </span>
-              for the
+              You are about to book token for the
               <span className="font-semibold text-purple-600"> Cash Withdrawal </span>
               service.
               <br />
@@ -67,7 +91,10 @@ export default function BookToken({ open, onClose }) {
 
             <Link href="/my-tokens" className="w-full sm:w-auto">
               <AlertDialogAction
-                onClick={onClose}
+                onClick={async () => {
+                  onClose()
+                  await bookToken()
+                }}
                 className="w-full sm:w-auto rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition p-2 flex items-center justify-center gap-2 shadow-md"
               >
                 Confirm

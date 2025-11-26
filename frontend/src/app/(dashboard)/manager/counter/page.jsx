@@ -18,7 +18,7 @@ import Card from '@mui/material/Card'
 import axios from 'axios'
 
 export default function Page() {
-  const branchId = 1
+  const branchId = 2
 
   const [counters, setCounters] = useState([])
   const getCounters = async () => {

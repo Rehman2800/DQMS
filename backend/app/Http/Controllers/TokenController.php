@@ -21,7 +21,7 @@ class TokenController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request, int $branch_id, int $counter_id, int $service_id, int $user_id)
+    public function create(int $branch_id, int $counter_id, int $service_id, int $user_id)
     {
         try {
 
@@ -30,7 +30,7 @@ class TokenController extends Controller
             if ($existing_token) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Token already exist for this service',
+                    'message' => 'Token already exists for this service',
                 ], 400);
             }
 
@@ -105,14 +105,15 @@ class TokenController extends Controller
             if (!$token) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Token not found'
-                ], 404);
+                    'token' => null,
+                    'message' => 'No token currently'
+                ], 200);
             }
 
             return response()->json([
                 'status' => true,
                 'token' => $token,
-                'token number' => $token->number,
+                'token_number' => $token->number,
             ], 200);
 
         } catch (\Exception $e) {
@@ -196,10 +197,10 @@ class TokenController extends Controller
     {
         if (!$counterId || !$tokenId) {
             return response()->json([
-               'status' => false,
-               'message' => 'Data not provided',
-               'counterID' => $counterId,
-               'tokenId' => $tokenId
+                'status' => false,
+                'message' => 'Data not provided',
+                'counterID' => $counterId,
+                'tokenId' => $tokenId
             ], 404);
         }
 
@@ -271,9 +272,9 @@ class TokenController extends Controller
                 ->get();
             if ($tokens->isEmpty()) {
                 return response()->json([
-                    'status' => false,
-                    'message' => 'No token exists'
-                ], 404);
+                    'status' => true,
+                    'message' => 'Queue is empty'
+                ], 200);
             }
 
             $currentlyServing = Token::where('counter_id', $counterId)->where('status', 'inprogress')->first();
@@ -381,8 +382,28 @@ class TokenController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Token $token)
+    public function getMyTokens($userId)
     {
-        //
+        try {
+            $tokens = Token::with('counter', 'service')->where('user_id', $userId)->whereIn('status', ['waiting', 'inprogress'])->get();
+            if (!$tokens) {
+                return response()->json([
+                    'status' => true,
+                    'message' => 'User has currently no token',
+                ], 200);
+            }
+
+            return response()->json([
+                'tokens' => $tokens,
+                'status' => true
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Server Error',
+                'error' => $e->getMessage(),
+                'status' => false
+            ]);
+        }
     }
 }

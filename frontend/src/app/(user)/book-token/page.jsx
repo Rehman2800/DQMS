@@ -1,24 +1,82 @@
 'use client'
 
-import React, { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
-import { ArrowRight, ArrowLeft, X } from "lucide-react";
+import React, { useEffect, useState } from 'react'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { motion } from 'framer-motion'
+import { ArrowRight, ArrowLeft, X } from 'lucide-react'
+import axios from 'axios'
+import { useRouter } from 'next/navigation'
 
 export default function TokenBookingUI() {
-  const [step, setStep] = useState(1);
-  const [selectedService, setSelectedService] = useState(null);
-  const [selectedCity, setSelectedCity] = useState(null);
-  const [selectedBranch, setSelectedBranch] = useState(null);
+  const userId = 10;
+  const navigate = useRouter()
 
-  const services = ["Passport Renewal", "CNIC New", "CNIC Update", "Visa Services"];
-  const cities = ["Lahore", "Karachi", "Islamabad", "Gujranwala", "Sahiwal", "Faisalabad", "Gilgit"];
-  const branches = ["DHA Branch", "Gulberg Branch", "Saddar Branch"];
+  const [step, setStep] = useState(1)
+  const [selectedService, setSelectedService] = useState(null)
+  const [selectedCity, setSelectedCity] = useState(null)
+  const [selectedBranch, setSelectedBranch] = useState(null)
 
-  const next = () => setStep((s) => s + 1);
-  const back = () => setStep((s) => s - 1);
-  const cancel = () => console.log("Booking canceled");
+
+  const next = () => setStep((prev) => prev + 1)
+  const back = () => setStep((prev) => prev - 1)
+  const cancel = () => console.log('Booking canceled')
+
+  const [services, setServices] = useState([])
+  const getServices = async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/services/not-booked/${userId}`)
+      console.log('Services: ', res.data.remaining_services)
+      setServices(res.data.remaining_services)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  useEffect(() => {
+    getServices()
+  }, [])
+
+
+  const [cities, setCities] = useState([])
+  const getCities = async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/cities/${selectedService}`)
+      console.log('Cities: ', res)
+      setCities(res.data.cities)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+  useEffect(() => {
+    getCities()
+  }, [selectedService])
+
+
+  const [branches, setBranches] = useState()
+  const getBranches = async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/${selectedCity}`)
+      console.log('Branches: ', res)
+      setBranches(res.data.branches)
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  useEffect(() => {
+    getBranches()
+  }, [selectedCity])
+
+  const [data, setData] = useState({})
+  useEffect(() => {
+    setData({
+      service: selectedService,
+      city: selectedCity,
+      branch: selectedBranch
+    })
+  }, [selectedService, selectedCity, selectedBranch])
+
 
   return (
     <div className="w-full flex flex-col items-center justify-center p-8 bg-gradient-to-b from-purple-50 to-white min-h-screen">
@@ -32,9 +90,9 @@ export default function TokenBookingUI() {
             animate={{ opacity: 1 }}
             className="text-3xl font-semibold mb-6 text-center text-purple-700"
           >
-            {step === 1 && "Select Service"}
-            {step === 2 && "Select City"}
-            {step === 3 && "Select Branch"}
+            {step === 1 && 'Select Service'}
+            {step === 2 && 'Select City'}
+            {step === 3 && 'Select Branch'}
           </motion.h2>
 
           {/* Steps */}
@@ -44,16 +102,19 @@ export default function TokenBookingUI() {
               animate={{ opacity: 1 }}
               className="grid grid-cols-1 gap-4 max-h-64 overflow-y-auto pr-1"
             >
-              {services.map((s) => (
+              {services?.map((service) => (
                 <button
-                  key={s}
-                  onClick={() => setSelectedService(s)}
-                  className={`p-4 border rounded-xl text-left shadow-sm hover:shadow-lg transition-all bg-white ${selectedService === s
-                    ? "border-purple-500 bg-purple-50 text-purple-700"
-                    : "border-gray-200"
-                    }`}
+                  key={service?.id}
+                  onClick={() => {
+                    setSelectedService(service?.id)
+                    next()
+                  }}
+                  className={`p-4 text-xl border rounded-xl text-left shadow-sm hover:shadow-lg transition-all bg-white ${selectedService === service?.id
+                    ? 'border-purple-500 bg-purple-50 text-purple-700'
+                    : 'border-gray-200'
+                  }`}
                 >
-                  {s}
+                  {service?.name}
                 </button>
               ))}
             </motion.div>
@@ -65,16 +126,19 @@ export default function TokenBookingUI() {
               animate={{ opacity: 1 }}
               className="grid grid-cols-1 gap-4 max-h-64 overflow-y-auto pr-1"
             >
-              {cities.map((c) => (
+              {cities.map((city) => (
                 <button
-                  key={c}
-                  onClick={() => setSelectedCity(c)}
-                  className={`p-4 border rounded-xl text-left shadow-sm hover:shadow-lg transition-all bg-white ${selectedCity === c
-                    ? "border-purple-500 bg-purple-50 text-purple-700"
-                    : "border-gray-200"
-                    }`}
+                  key={city}
+                  onClick={() => {
+                    setSelectedCity(city)
+                    next()
+                  }}
+                  className={`p-4 text-lg border rounded-xl text-left shadow-sm hover:shadow-lg transition-all bg-white ${selectedCity === city
+                    ? 'border-purple-500 bg-purple-50 text-purple-700'
+                    : 'border-gray-200'
+                  }`}
                 >
-                  {c}
+                  {city}
                 </button>
               ))}
             </motion.div>
@@ -86,18 +150,18 @@ export default function TokenBookingUI() {
               animate={{ opacity: 1 }}
               className="grid grid-cols-1 gap-4 max-h-64 overflow-y-auto pr-1"
             >
-              {branches.map((b) => (
+              {branches.map((branch) => (
                 <button
-                  key={b}
-                  onClick={() => setSelectedBranch(b)}
-                  className={`p-4 border rounded-xl text-left shadow-sm hover:shadow-lg transition-all bg-white ${selectedBranch === b
-                    ? "border-purple-500 bg-purple-50 text-purple-700"
-                    : "border-gray-200"
-                    }`}
+                  key={branch?.id}
+                  onClick={() => setSelectedBranch(branch?.id)}
+                  className={`p-4 border rounded-xl text-left shadow-sm hover:shadow-lg transition-all bg-white ${selectedBranch === branch?.id
+                    ? 'border-purple-500 bg-purple-50 text-purple-700'
+                    : 'border-gray-200'
+                  }`}
                 >
-                  <div className="font-medium">{b}</div>
+                  <div className="text-lg">{branch?.name}</div>
                   <div className="text-sm text-gray-500">
-                    <div>Address <span>Street#3 B#2</span></div>
+                    <div>Address: <span>{branch?.address}</span></div>
                   </div>
                 </button>
               ))}
@@ -109,13 +173,14 @@ export default function TokenBookingUI() {
 
             {/* Cancel button left */}
             <Button
-              variant="ghost"
-              onClick={cancel}
-              className="flex items-center gap-2 rounded-xl bg-white/80 hover:bg-white text-red-600 hover:text-red-800 border border-transparent shadow-sm"
+              onClick={() => navigate.push('/')}
+              className="flex items-center gap-2 rounded-xl bg-white hover:bg-purple-100
+             text-purple-600 hover:text-purple-800 border border-purple-300 shadow-sm cursor-pointer
+             transition-all duration-500 ease-in-out"
             >
-              <X className="w-4 h-4" />
               <span className="text-sm">Cancel</span>
             </Button>
+
 
             {/* Right buttons: Back + Next/Confirm */}
             <div className="flex gap-3">
@@ -145,7 +210,11 @@ export default function TokenBookingUI() {
               {step === 3 && (
                 <Button
                   disabled={!selectedBranch}
-                  onClick={() => console.log('Confirmed:', { selectedService, selectedCity, selectedBranch })}
+                  onClick={() => {
+                    sessionStorage.setItem('bookingData', JSON.stringify(data));
+                    navigate.push(`/available-tokens`);
+                  }}
+
                   className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-lg disabled:opacity-40 flex items-center gap-2"
                 >
                   Confirm <ArrowRight className="w-4 h-4" />
@@ -158,5 +227,5 @@ export default function TokenBookingUI() {
         </CardContent>
       </Card>
     </div>
-  );
+  )
 }
