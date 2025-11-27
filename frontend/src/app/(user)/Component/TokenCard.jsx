@@ -8,33 +8,27 @@ import CardContent from '@mui/material/CardContent'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
-import { User2, Building2, Layers, Activity } from 'lucide-react'
+import { Monitor, User2, Building2, MapPin, Layers, Activity } from 'lucide-react'
 import CancelToken from '@/app/(user)/dialog/CancelToken.jsx'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 
-export default function TokenCard({token}) {
-  // const token = {
-  //   number: 38,
-  //   estWait: '1h 40min',
-  //   counter: 'Counter 5',
-  //   location: 'Main Hall',
-  //   service: 'Currency Exchange',
-  //   nowServing: 'Token 35'
-  // }
+export default function TokenCard({token, refresh}) {
 
-  const getCurrentToken = async ()=>{
+  const [servingToken, setServingToken] = useState();
+  const getServingToken = async ()=>{
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/current/token/${token?.counter?.id}`)
-      console.log(res);
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/current/token/${token?.counter?.id}`)
+      console.log(res)
+      setServingToken(res.data.token)
     } catch(error) {
       console.error(error)
     }
-
   }
 
+
   useEffect(() => {
-    getCurrentToken();
+    getServingToken();
   }, [])
 
   const [openDialog, setOpenDialog] = useState(false)
@@ -73,13 +67,18 @@ export default function TokenCard({token}) {
         {/* Info Section */}
         <Box className="space-y-3">
           <Box className="flex items-center gap-2">
-            <User2 size={20} className="text-indigo-500" />
+            <Building2 size={20} className="text-indigo-500" />
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Branch:</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>{token.branch.name}</Typography>
+          </Box>
+          <Box className="flex items-center gap-2">
+            <Monitor size={20} className="text-indigo-500" />
             <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Counter:</Typography>
             <Typography sx={{ fontWeight: 600, fontSize: 16 }}>{token.counter.number}</Typography>
           </Box>
 
           <Box className="flex items-center gap-2">
-            <Building2 size={20} className="text-indigo-500" />
+            <MapPin size={20} className="text-indigo-500" />
             <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Location: {token.counter.location}</Typography>
           </Box>
 
@@ -90,7 +89,7 @@ export default function TokenCard({token}) {
 
           <Box className="flex items-center gap-2">
             <Activity size={20} className="text-indigo-500" />
-            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Now Serving: {token.nowServing}</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: 16 }}>Now Serving: {servingToken?.number || '-'}</Typography>
           </Box>
         </Box>
       </CardContent>
@@ -100,6 +99,7 @@ export default function TokenCard({token}) {
         <Button
           variant="contained"
           sx={{
+            width: '100%',
             backgroundColor: '#6366f1',
             '&:hover': { backgroundColor: '#4f46e5' },
             color: '#fff',
@@ -114,7 +114,7 @@ export default function TokenCard({token}) {
         </Button>
       </CardActions>
       {
-        openDialog && <CancelToken open={openDialog} onClose={closeDialog} token={token} />
+        openDialog && <CancelToken open={openDialog} onClose={closeDialog} token={token} refresh={refresh} />
       }
     </Card>
   )

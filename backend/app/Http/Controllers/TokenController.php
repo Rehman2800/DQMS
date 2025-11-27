@@ -134,7 +134,7 @@ class TokenController extends Controller
             if (!$token) {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Token does not exist'
+                    'message' => 'Token does not exist',
                 ], 404);
             }
 
@@ -385,7 +385,7 @@ class TokenController extends Controller
     public function getMyTokens($userId)
     {
         try {
-            $tokens = Token::with('counter', 'service')->where('user_id', $userId)->whereIn('status', ['waiting', 'inprogress'])->get();
+            $tokens = Token::with('branch', 'counter', 'service')->where('user_id', $userId)->whereIn('status', ['waiting', 'inprogress'])->get();
             if (!$tokens) {
                 return response()->json([
                     'status' => true,

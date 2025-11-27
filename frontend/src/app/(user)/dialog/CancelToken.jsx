@@ -15,15 +15,19 @@ import { XCircle, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import axios from 'axios'
+import { toast } from 'sonner'
 
-export default function CancelToken({ open, onClose, token }) {
+export default function CancelToken({ open, onClose, token, refresh }) {
 
-  const cancelToken = async ()=>{
+  const cancelToken = async () => {
     try {
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${token.id}`, {status : 'cancelled'});
-    console.log(res)
-    } catch(error) {
-      console.error(error);
+      const res = await axios.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${token.id}`, { tokenStatus: 'cancelled' })
+      if (res.data.status === true) {
+        toast.success('Token cancelled successfully')
+        refresh(true)
+      }
+    } catch (error) {
+      console.error(error)
     }
   }
 
@@ -89,7 +93,7 @@ export default function CancelToken({ open, onClose, token }) {
 
             <Link href="/my-tokens" className="w-full sm:w-auto">
               <AlertDialogAction
-                onClick={()=>{
+                onClick={() => {
                   onClose()
                   cancelToken()
                 }}

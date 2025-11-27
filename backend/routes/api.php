@@ -10,7 +10,12 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
 
+
+
+
 Route::prefix('user')->group(function () {
+    Route::get('/sanctum/csrf-cookie', [UserController::class, 'csrf']);
+
     Route::post('/create', [UserController::class, 'create']);
     Route::post('/login', [UserController::class, 'login']);
     Route::post('/logout', [UserController::class, 'logout'])->middleware("auth:sanctum");

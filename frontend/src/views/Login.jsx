@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // Next Imports
 import Link from 'next/link'
@@ -17,7 +17,6 @@ import InputAdornment from '@mui/material/InputAdornment'
 import Checkbox from '@mui/material/Checkbox'
 import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import Divider from '@mui/material/Divider'
 
 // Component Imports
 import Logo from '@components/layout/shared/Logo'
@@ -28,6 +27,10 @@ import themeConfig from '@configs/themeConfig'
 
 // Hook Imports
 import { useImageVariant } from '@core/hooks/useImageVariant'
+import axios from 'axios'
+import { useDispatch } from 'react-redux'
+import { setUser } from '@/lib/userSlice.js'
+import { toast } from 'sonner'
 
 const Login = ({ mode }) => {
   // States
@@ -42,15 +45,63 @@ const Login = ({ mode }) => {
   const authBackground = useImageVariant(mode, lightImg, darkImg)
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
-  const handleSubmit = e => {
-    e.preventDefault()
-    router.push('/')
+
+  const dispatch = useDispatch();
+  const [loggedUser, setLoggedUser] = useState()
+
+  const getCsrf = async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/sanctum/csrf-cookie`, { withCredentials: true })
+    } catch (error) {
+      console.error(error)
+    }
   }
 
+  const [userData, setUserData] = useState();
+  const handleOnChange = (e) => {
+    setUserData({
+      ...userData,
+      [e.target.name]: e.target.value
+    })
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    try {
+      await getCsrf()
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/login`, userData, { withCredentials: true })
+      console.log(res)
+      if (res.data.status === true) {
+        toast.success('Login Successful');
+      }
+      dispatch(setUser(res.data.user))
+      setLoggedUser(res.data.user)
+    } catch (error) {
+      console.error(error)
+      toast.error("Error logging in. Please try again later")
+    }
+  }
+
+  useEffect(() => {
+    if (loggedUser?.is_employee == false) {
+      console.log("Working")
+      router.push('/')
+    } else {
+      if (loggedUser?.employees?.role === 'admin') {
+        console.log("Working")
+        router.push('/admin')
+      } else if (loggedUser?.employees?.role === 'manager') {
+        router.push('/manager')
+      } else if (loggedUser?.employees?.role === 'service_agent') {
+        router.push('/service-agent')
+      }
+    }
+  }, [loggedUser])
+
   return (
-    <div className='flex flex-col justify-center items-center min-bs-[100dvh] relative p-6'>
-      <Card className='flex flex-col sm:is-[450px]'>
-        <CardContent className='p-6 sm:!p-12'>
+    <div className="flex flex-col justify-center items-center min-bs-[100dvh] relative p-6">
+      <Card className="flex flex-col sm:is-[450px]">
+        <CardContent className="p-6 sm:!p-12">
 
           <div className="flex justify-center items-center gap-3">
             <div className="flex items-center gap-2 hover:opacity-90 transition-opacity">
@@ -59,20 +110,22 @@ const Login = ({ mode }) => {
             </div>
           </div>
 
-          <div className='mt-20 flex flex-col gap-5'>
-            <form noValidate autoComplete='off' onSubmit={handleSubmit} className='flex flex-col gap-5'>
-              <TextField autoFocus fullWidth label='Email' />
+          <div className="mt-20 flex flex-col gap-5">
+            <form noValidate autoComplete="off" onSubmit={handleSubmit} className="flex flex-col gap-5">
+              <TextField autoFocus fullWidth name={'email'} onChange={handleOnChange} label="Email" />
               <TextField
+                name={'password'}
+                onChange={handleOnChange}
                 fullWidth
-                label='Password'
-                id='outlined-adornment-password'
+                label="Password"
+                id="outlined-adornment-password"
                 type={isPasswordShown ? 'text' : 'password'}
                 InputProps={{
                   endAdornment: (
-                    <InputAdornment position='end'>
+                    <InputAdornment position="end">
                       <IconButton
-                        size='small'
-                        edge='end'
+                        size="small"
+                        edge="end"
                         onClick={handleClickShowPassword}
                         onMouseDown={e => e.preventDefault()}
                       >
@@ -82,18 +135,18 @@ const Login = ({ mode }) => {
                   )
                 }}
               />
-              <div className='flex justify-between items-center gap-x-3 gap-y-1 flex-wrap'>
-                <FormControlLabel control={<Checkbox />} label='Remember me' />
-                <Typography className='text-end' color='primary' component={Link} href='/forgot-password'>
+              <div className="flex justify-between items-center gap-x-3 gap-y-1 flex-wrap">
+                <FormControlLabel control={<Checkbox />} label="Remember me" />
+                <Typography className="text-end" color="primary" component={Link} href="/forgot-password">
                   Forgot password?
                 </Typography>
               </div>
-              <Button fullWidth variant='contained' type='submit'>
+              <Button fullWidth variant="contained" type="submit">
                 Log In
               </Button>
-              <div className='flex justify-center items-center flex-wrap gap-2'>
+              <div className="flex justify-center items-center flex-wrap gap-2">
                 <Typography>New on our platform?</Typography>
-                <Typography component={Link} href='/register' color='primary'>
+                <Typography component={Link} href="/register" color="primary">
                   Create an account
                 </Typography>
               </div>

@@ -25,6 +25,11 @@ class UserController extends Controller
      * Register a new user
      */
 
+    // Step 1: CSRF cookie
+    public function csrf()
+    {
+        return response()->json(['message' => 'CSRF cookie set']);
+    }
 
     public function create(Request $request)
     {
@@ -101,14 +106,13 @@ class UserController extends Controller
             }
 
             if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
-                $authUser = Auth::user();
+                $authUser = Auth::user()->load('employees');
+                $authUser->createToken('Login Token')->plainTextToken;
                 return response()->json([
                     'status' => true,
                     'message' => 'Logged in successfully',
                     'user' => $authUser,
-                    'token' => $authUser->createToken('Login Token')->plainTextToken,
                 ], 201);
-
             }
 
             return response()->json([
