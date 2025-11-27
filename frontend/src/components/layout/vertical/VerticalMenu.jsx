@@ -35,7 +35,7 @@ import {
   List as ListIcon,
   PanelBottom
 } from 'lucide-react'
-import { useSelector } from 'react-redux'
+
 
 /* ===== Design Tokens ===== */
 const COLORS = {
@@ -66,8 +66,10 @@ export default function Sidebar() {
 
   const userRoles = ['admin', 'manager', 'serviceAgent']
 
-  const user = useSelector(state => state.user.data)
-console.log("User Data: ",user);
+  const userJson = localStorage.getItem('user');
+  const user = userJson && userJson !== 'undefined' ? JSON.parse(userJson) : null;
+
+  console.log("User Data: ", user);
 
   return (
     <Box sx={{ display: 'flex' }}>
@@ -194,7 +196,7 @@ console.log("User Data: ",user);
           )}
 
           {/* BRANCH ADMIN SECTION */}
-          {userRoles.includes('manager') && (
+          {user?.employees?.role === 'manager' && (
             <>
               <SectionLabel text='Manager' />
 
@@ -250,7 +252,7 @@ console.log("User Data: ",user);
           )}
 
           {/* SERVICE AGENT SECTION */}
-          {userRoles.includes('serviceAgent') && (
+          {user?.employees?.role === 'service_agent' && (
             <>
               <SectionLabel text='Service Agent' />
 

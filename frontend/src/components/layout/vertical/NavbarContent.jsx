@@ -17,8 +17,16 @@ import UserDropdown from '@components/layout/shared/UserDropdown'
 
 // Icon Imports (Lucide)
 import { Bell } from 'lucide-react'
+import { Button } from '@mui/material'
+import { useRouter } from 'next/navigation'
 
 const NavbarContent = () => {
+  const navigate = useRouter();
+
+  const userJson = localStorage.getItem('user');
+  const user = userJson && userJson !== 'undefined' ? JSON.parse(userJson) : null;
+
+
   return (
     <nav
       className={classnames(
@@ -55,7 +63,10 @@ const NavbarContent = () => {
         </Tooltip>
 
         {/* User Menu */}
-        <UserDropdown />
+        {
+          user ? <UserDropdown /> : <Button onClick={() => navigate.push('/login')}>Login</Button>
+        }
+
       </div>
     </nav>
   )

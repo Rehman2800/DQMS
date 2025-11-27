@@ -19,6 +19,8 @@ import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
+import axios from 'axios'
+import { toast } from 'sonner'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -31,6 +33,7 @@ const BadgeContentSpan = styled('span')({
 })
 
 const UserDropdown = () => {
+
   // States
   const [open, setOpen] = useState(false)
 
@@ -44,10 +47,19 @@ const UserDropdown = () => {
     !open ? setOpen(true) : setOpen(false)
   }
 
-  const handleDropdownClose = (event, url) => {
-    if (url) {
-      router.push(url)
+  const handleLogout = async () => {
+    try {
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/logout`);
+      if (res.data.status === true) {
+        toast.success("Logged out successfully");
+        router.push('/login')
+      }
+    } catch (error) {
+      console.error(error);
     }
+  }
+
+  const handleDropdownClose = (event, url) => {
 
     if (anchorRef.current && anchorRef.current.contains(event?.target)) {
       return
@@ -117,7 +129,10 @@ const UserDropdown = () => {
                       color='error'
                       size='small'
                       endIcon={<i className='ri-logout-box-r-line' />}
-                      onClick={e => handleDropdownClose(e, '/login')}
+                      onClick={(e) => {
+                        handleDropdownClose(e)
+                        handleLogout()
+                      }}
                       sx={{ '& .MuiButton-endIcon': { marginInlineStart: 1.5 } }}
                     >
                       Logout
@@ -128,7 +143,7 @@ const UserDropdown = () => {
             </Paper>
           </Fade>
         )}
-      </Popper>
+      </Popper >
     </>
   )
 }

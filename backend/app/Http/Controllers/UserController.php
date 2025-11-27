@@ -107,11 +107,12 @@ class UserController extends Controller
 
             if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
                 $authUser = Auth::user()->load('employees');
-                $authUser->createToken('Login Token')->plainTextToken;
+                
                 return response()->json([
                     'status' => true,
                     'message' => 'Logged in successfully',
                     'user' => $authUser,
+                    'token' => $authUser->createToken('Login Token')->plainTextToken,
                 ], 201);
             }
 

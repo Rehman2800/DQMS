@@ -207,7 +207,7 @@ const WorkPanel = () => {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
             <Typography variant="h5" className="font-bold text-gray-800 tracking-tight">
               Current Token{' '}
-              <span className="text-indigo-600 drop-shadow-md">#{token?.number || '-'}</span>
+              <span className="text-indigo-600 drop-shadow-md">#{token?.number || ' -'}</span>
             </Typography>
 
             <div className="flex items-center gap-2 text-gray-700">

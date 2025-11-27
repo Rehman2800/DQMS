@@ -28,8 +28,6 @@ import themeConfig from '@configs/themeConfig'
 // Hook Imports
 import { useImageVariant } from '@core/hooks/useImageVariant'
 import axios from 'axios'
-import { useDispatch } from 'react-redux'
-import { setUser } from '@/lib/userSlice.js'
 import { toast } from 'sonner'
 
 const Login = ({ mode }) => {
@@ -46,7 +44,7 @@ const Login = ({ mode }) => {
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
 
-  const dispatch = useDispatch();
+
   const [loggedUser, setLoggedUser] = useState()
 
   const getCsrf = async () => {
@@ -74,7 +72,7 @@ const Login = ({ mode }) => {
       if (res.data.status === true) {
         toast.success('Login Successful');
       }
-      dispatch(setUser(res.data.user))
+
       setLoggedUser(res.data.user)
     } catch (error) {
       console.error(error)
@@ -83,6 +81,11 @@ const Login = ({ mode }) => {
   }
 
   useEffect(() => {
+
+    localStorage.setItem('user', JSON.stringify(loggedUser))
+    localStorage.setItem('token', JSON.stringify(loggedUser.token))
+
+
     if (loggedUser?.is_employee == false) {
       console.log("Working")
       router.push('/')
