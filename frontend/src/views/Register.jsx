@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // Next Imports
 import Link from 'next/link'
@@ -39,24 +39,30 @@ import 'react-country-state-city/dist/react-country-state-city.css'
 
 import { PhoneInput } from 'react-international-phone'
 import 'react-international-phone/style.css'
+import axios from 'axios'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 
 const Register = ({ mode }) => {
+  const navigate = useRouter()
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
+
   const [formData, setFormData] = useState({
     first_name: '',
     last_name: '',
     email: '',
     password: '',
-    confirm_password: '',
+    password_confirmation: '',
     date_of_birth: '',
     gender: '',
     address: ''
   })
+
   const [country, setCountry] = useState(null)
   const [currentState, setCurrentState] = useState(null)
   const [currentCity, setCurrentCity] = useState(null)
-  const [phone, setPhone] = useState('')
+  const [phone_number, setPhone] = useState('')
 
   // Vars
   const darkImg = '/images/pages/auth-v1-mask-dark.png'
@@ -65,14 +71,68 @@ const Register = ({ mode }) => {
   // Hooks
   const authBackground = useImageVariant(mode, lightImg, darkImg)
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
-  const handleChange = e => setFormData({ ...formData, [e.target.name]: e.target.value })
 
-  const handleSubmit = e => {
+
+  const handleChange = (e) => (
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    }),
+      setErrMsg({
+        ...errMsg,
+        [e.target.name]: null
+      })
+  )
+
+  const [errMsg, setErrMsg] = useState({})
+  const [user, setUser] = useState()
+  const [token, setToken] = useState()
+
+  const handleSubmit = async e => {
     e.preventDefault()
+
     const location = `${currentCity?.name || ''}, ${currentState?.name || ''}, ${country?.name || ''}`
-    console.log({ ...formData, phone, location })
-    alert('Form submitted! (Connect to Laravel API)')
+
+    const finalPayload = {
+      ...formData,
+      ...(location && { 'location': location }),
+      ...(phone_number && { 'phone_number': phone_number })
+    }
+
+    try {
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/create`, finalPayload)
+      console.log(res)
+
+      if (res.data.status === true) {
+        toast.success(res.data.message)
+        setUser(res.data.user)
+        setToken(res.data.token)
+        navigate.push('/')
+      }
+
+    } catch (error) {
+      console.log(error)
+      const backendErrors = error?.response?.data?.errors || {}
+      setErrMsg(prev => ({ ...prev, ...backendErrors }))
+    } finally {
+      const locationErrs = {}
+
+      if (!country) locationErrs.country = 'Country is required'
+      if (!currentState) locationErrs.state = 'State is required'
+      if (!currentCity) locationErrs.city = 'City is required'
+
+      setErrMsg(prev => ({ ...prev, ...locationErrs }))
+    }
   }
+
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem('user', JSON.stringify(user));
+    }
+    if (token) {
+      localStorage.setItem('token' ,token);
+    }
+  }, [user])
 
   return (
     <div className="flex flex-col justify-center items-center w-full min-bs-[100dvh] relative p-4 sm:p-6">
@@ -95,6 +155,8 @@ const Register = ({ mode }) => {
               {/* First & Last Name */}
               <Grid item xs={12} sm={6} className={'my-3'}>
                 <TextField
+                  error={Boolean(errMsg?.first_name)}
+                  helperText={errMsg?.first_name}
                   fullWidth
                   label="First Name"
                   name="first_name"
@@ -105,6 +167,8 @@ const Register = ({ mode }) => {
               </Grid>
               <Grid item xs={12} sm={6} className={'my-3'}>
                 <TextField
+                  error={Boolean(errMsg?.last_name)}
+                  helperText={errMsg?.last_name}
                   fullWidth
                   label="Last Name"
                   name="last_name"
@@ -117,6 +181,8 @@ const Register = ({ mode }) => {
               {/* Email */}
               <Grid item xs={12} className={'my-3'}>
                 <TextField
+                  error={Boolean(errMsg?.email)}
+                  helperText={errMsg?.email}
                   fullWidth
                   label="Email"
                   name="email"
@@ -130,6 +196,8 @@ const Register = ({ mode }) => {
               {/* Password Fields */}
               <Grid item xs={12} sm={6} className={'my-3'}>
                 <TextField
+                  error={Boolean(errMsg?.password)}
+                  helperText={errMsg?.password}
                   fullWidth
                   label="Password"
                   name="password"
@@ -158,9 +226,9 @@ const Register = ({ mode }) => {
                 <TextField
                   fullWidth
                   label="Confirm Password"
-                  name="confirm_password"
+                  name="password_confirmation"
                   type={isPasswordShown ? 'text' : 'password'}
-                  value={formData.confirm_password}
+                  value={formData.password_confirmation}
                   onChange={handleChange}
                   required
                 />
@@ -169,6 +237,8 @@ const Register = ({ mode }) => {
               {/* Date of Birth & Gender */}
               <Grid item xs={12} sm={6} className={'my-3'}>
                 <TextField
+                  error={Boolean(errMsg?.date_of_birth)}
+                  helperText={errMsg?.date_of_birth}
                   fullWidth
                   label="Date of Birth"
                   name="date_of_birth"
@@ -182,6 +252,8 @@ const Register = ({ mode }) => {
 
               <Grid item xs={12} sm={6} className={'my-3'}>
                 <TextField
+                  error={Boolean(errMsg?.gender)}
+                  helperText={errMsg?.gender}
                   select
                   fullWidth
                   label="Gender"
@@ -199,34 +271,74 @@ const Register = ({ mode }) => {
               {/* Location Selects */}
               <Grid item xs={12} sm={6} className={'my-3'}>
                 <CountrySelect
-                  onChange={_country => setCountry(_country)}
+                  onChange={(_country) => {
+                    setCountry(_country)
+                    setErrMsg({
+                      ...errMsg,
+                      country: null
+                    })
+                  }}
                   placeHolder="Select Country"
                 />
+                {errMsg?.country && (
+                  <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+                    {errMsg.country}
+                  </Typography>
+                )}
               </Grid>
 
               <Grid item xs={12} sm={6} className={'my-3'}>
                 <StateSelect
                   countryid={country?.id}
-                  onChange={_state => setCurrentState(_state)}
+                  onChange={(_state) => {
+                    setCurrentState(_state)
+                    setErrMsg({
+                      ...errMsg,
+                      state: null
+                    })
+                  }}
                   placeHolder="Select State"
                 />
+                {errMsg?.state && (
+                  <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+                    {errMsg.state}
+                  </Typography>
+                )}
               </Grid>
 
               <Grid item xs={12} className={'my-3'}>
                 <CitySelect
                   countryid={country?.id}
                   stateid={currentState?.id}
-                  onChange={_city => setCurrentCity(_city)}
+                  onChange={(_city) => {
+                    setCurrentCity(_city)
+                    setErrMsg({
+                      ...errMsg,
+                      city: null
+                    })
+                  }}
                   placeHolder="Select City"
                 />
+                {errMsg?.city && (
+                  <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+                    {errMsg.city}
+                  </Typography>
+                )}
               </Grid>
 
               {/* Phone */}
               <Grid item xs={12} className={'my-3'}>
                 <PhoneInput
+                  name={'phone_number'}
                   defaultCountry="pk"
-                  value={phone}
-                  onChange={setPhone}
+                  value={phone_number}
+                  onChange={(phoneValue) => {
+                    setPhone(phoneValue)
+                    setErrMsg({
+                      ...errMsg,
+                      phone_number: null
+                    })
+                  }}
                   placeholder="Enter phone number"
                   style={{
                     width: '100%',
@@ -235,11 +347,18 @@ const Register = ({ mode }) => {
                     border: '1px solid #c4c4c4'
                   }}
                 />
+                {errMsg?.phone_number && (
+                  <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+                    {errMsg.phone_number}
+                  </Typography>
+                )}
               </Grid>
 
               {/* Address */}
               <Grid item xs={12} className={'my-3'}>
                 <TextField
+                  error={Boolean(errMsg?.address)}
+                  helperText={errMsg?.address}
                   fullWidth
                   label="Address"
                   name="address"

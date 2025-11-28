@@ -64,7 +64,7 @@ const NavbarContent = () => {
 
         {/* User Menu */}
         {
-          user ? <UserDropdown /> : <Button onClick={() => navigate.push('/login')}>Login</Button>
+          user ? <UserDropdown user={user} /> : <Button onClick={() => navigate.push('/login')}>Login</Button>
         }
 
       </div>

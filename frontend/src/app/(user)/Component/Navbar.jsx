@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // MUI Imports
 import IconButton from '@mui/material/IconButton'
@@ -13,8 +13,17 @@ import { Bell, Menu, X } from 'lucide-react'
 
 // Custom Components
 import UserDropdown from '@components/layout/shared/UserDropdown'
+import { Button } from '@mui/material'
+
 
 const Navbar = () => {
+
+  const [user,setUser] = useState();
+  useEffect(() => {
+    const userJson = localStorage.getItem('user');
+    setUser(userJson && userJson !== "undefined" ? JSON.parse(userJson) : null);
+  }, [])
+
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -64,7 +73,7 @@ const Navbar = () => {
 
           {/* User Menu */}
           <div className="mr-2">
-            <UserDropdown />
+            { user ? <UserDropdown /> : <Link href={'/login'}><Button>Login</Button></Link>}
           </div>
 
           {/* Mobile Menu Button */}

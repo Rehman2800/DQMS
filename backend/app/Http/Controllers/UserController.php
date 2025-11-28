@@ -25,14 +25,9 @@ class UserController extends Controller
      * Register a new user
      */
 
-    // Step 1: CSRF cookie
-    public function csrf()
-    {
-        return response()->json(['message' => 'CSRF cookie set']);
-    }
-
     public function create(Request $request)
     {
+
         try {
             // 1. Create the validator with data and rules
             $validator = Validator::make($request->all(), [
@@ -48,12 +43,21 @@ class UserController extends Controller
                 'profile_pic' => 'image|mimes:png,jpg,jpeg,jfif|max:2048',
             ]);
 
-            // 2. Check for validation failures
+
+//             2. Check for validation failures
             if ($validator->fails()) {
+                $errors = [];
+
+                foreach ($validator->errors()->messages() as $field => $messages) {
+                    $errors[$field] = $messages[0];
+                }
+
                 return response()->json([
-                    'errors' => $validator->errors(),
+                    'errors' => $errors,
                 ], 422);
             }
+
+
             // Store the image
             if ($request->file('profile_pic')) {
                 $image = $request->file('profile_pic');
@@ -76,8 +80,10 @@ class UserController extends Controller
             ]);
 
             return response()->json([
+                'status' => true,
                 'message' => 'User registered successfully',
                 'user' => $user,
+                'token' => $user->createToken('Login Token')->plainTextToken
             ], 201);
 
         } catch (\Exception $e) {
@@ -101,13 +107,13 @@ class UserController extends Controller
                 return response()->json([
                     'status' => false,
                     'message' => 'Invalid credentials format',
-                    'error' => $validate->errors(),
-                ], 400);
+                    'errors' => $validate->errors(),
+                ], 422);
             }
 
             if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
                 $authUser = Auth::user()->load('employees');
-                
+
                 return response()->json([
                     'status' => true,
                     'message' => 'Logged in successfully',

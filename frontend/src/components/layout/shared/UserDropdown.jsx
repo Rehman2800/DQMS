@@ -21,6 +21,7 @@ import MenuItem from '@mui/material/MenuItem'
 import Button from '@mui/material/Button'
 import axios from 'axios'
 import { toast } from 'sonner'
+import axiosAuth from '@/lib/axios.js'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -33,6 +34,7 @@ const BadgeContentSpan = styled('span')({
 })
 
 const UserDropdown = () => {
+ const user = JSON.parse(localStorage.getItem('user'));
 
   // States
   const [open, setOpen] = useState(false)
@@ -49,13 +51,16 @@ const UserDropdown = () => {
 
   const handleLogout = async () => {
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/logout`);
+      const res = await axiosAuth.post('/logout')
+
       if (res.data.status === true) {
-        toast.success("Logged out successfully");
+        toast.success('Logged out successfully')
+        localStorage.removeItem('user')
+        localStorage.removeItem('token')
         router.push('/login')
       }
     } catch (error) {
-      console.error(error);
+      console.error(error)
     }
   }
 
@@ -72,26 +77,26 @@ const UserDropdown = () => {
     <>
       <Badge
         ref={anchorRef}
-        overlap='circular'
+        overlap="circular"
         badgeContent={<BadgeContentSpan onClick={handleDropdownOpen} />}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        className='mis-2'
+        className="mis-2"
       >
         <Avatar
           ref={anchorRef}
-          alt='John Doe'
-          src='/images/avatars/1.png'
+          alt="John Doe"
+          src="/images/avatars/1.png"
           onClick={handleDropdownOpen}
-          className='cursor-pointer bs-[38px] is-[38px]'
+          className="cursor-pointer bs-[38px] is-[38px]"
         />
       </Badge>
       <Popper
         open={open}
         transition
         disablePortal
-        placement='bottom-end'
+        placement="bottom-end"
         anchorEl={anchorRef.current}
-        className='min-is-[240px] !mbs-4 z-[1]'
+        className="min-is-[240px] !mbs-4 z-[1]"
       >
         {({ TransitionProps, placement }) => (
           <Fade
@@ -100,35 +105,35 @@ const UserDropdown = () => {
               transformOrigin: placement === 'bottom-end' ? 'right top' : 'left top'
             }}
           >
-            <Paper className='shadow-lg'>
+            <Paper className="shadow-lg">
               <ClickAwayListener onClickAway={e => handleDropdownClose(e)}>
                 <MenuList>
-                  <div className='flex items-center plb-2 pli-4 gap-2' tabIndex={-1}>
-                    <Avatar alt='John Doe' src='/images/avatars/1.png' />
-                    <div className='flex items-start flex-col'>
-                      <Typography className='font-medium' color='text.primary'>
-                        John Doe
+                  <div className="flex items-center plb-2 pli-4 gap-2" tabIndex={-1}>
+                    <Avatar alt="John Doe" src="/images/avatars/1.png" />
+                    <div className="flex items-start flex-col">
+                      <Typography className="font-medium" color="text.primary">
+                        {user ? `${user?.first_name} ${user?.last_name}` : 'John Doe'}
                       </Typography>
-                      <Typography variant='caption'>Admin</Typography>
+                      <Typography variant="caption"> {user.is_employee ? user?.employee?.role : 'user'} </Typography>
                     </div>
                   </div>
-                  <Divider className='mlb-1' />
-                  <MenuItem className='gap-3' onClick={e => handleDropdownClose(e)}>
-                    <i className='ri-user-3-line' />
-                    <Typography color='text.primary'>My Profile</Typography>
+                  <Divider className="mlb-1" />
+                  <MenuItem className="gap-3" onClick={e => handleDropdownClose(e)}>
+                    <i className="ri-user-3-line" />
+                    <Typography color="text.primary">My Profile</Typography>
                   </MenuItem>
-                  <MenuItem className='gap-3' onClick={e => handleDropdownClose(e)}>
-                    <i className='ri-settings-4-line' />
-                    <Typography color='text.primary'>Change Password</Typography>
+                  <MenuItem className="gap-3" onClick={e => handleDropdownClose(e)}>
+                    <i className="ri-settings-4-line" />
+                    <Typography color="text.primary">Change Password</Typography>
                   </MenuItem>
 
-                  <div className='flex items-center plb-2 pli-4'>
+                  <div className="flex items-center plb-2 pli-4">
                     <Button
                       fullWidth
-                      variant='contained'
-                      color='error'
-                      size='small'
-                      endIcon={<i className='ri-logout-box-r-line' />}
+                      variant="contained"
+                      color="error"
+                      size="small"
+                      endIcon={<i className="ri-logout-box-r-line" />}
                       onClick={(e) => {
                         handleDropdownClose(e)
                         handleLogout()
@@ -143,7 +148,7 @@ const UserDropdown = () => {
             </Paper>
           </Fade>
         )}
-      </Popper >
+      </Popper>
     </>
   )
 }

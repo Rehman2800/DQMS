@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -66,10 +66,13 @@ export default function Sidebar() {
 
   const userRoles = ['admin', 'manager', 'serviceAgent']
 
-  const userJson = localStorage.getItem('user');
-  const user = userJson && userJson !== 'undefined' ? JSON.parse(userJson) : null;
+  const [user, setUser] = useState()
+  useEffect(() => {
+    const userJson = localStorage.getItem('user')
+    setUser(userJson && userJson !== 'undefined' ? JSON.parse(userJson) : null)
+  }, [])
 
-  console.log("User Data: ", user);
+  console.log('User Data: ', user)
 
   return (
     <Box sx={{ display: 'flex' }}>
@@ -91,7 +94,7 @@ export default function Sidebar() {
 
       <Drawer
         variant={isMobile ? 'temporary' : 'persistent'}
-        anchor='left'
+        anchor="left"
         open={drawerOpen}
         onClose={() => isMobile && setDrawerOpen(false)}
         sx={{
@@ -117,7 +120,7 @@ export default function Sidebar() {
         >
           <Box>
             <Typography
-              variant='h6'
+              variant="h6"
               sx={{
                 fontWeight: 700,
                 fontSize: '1rem',
@@ -149,23 +152,23 @@ export default function Sidebar() {
           {/* ADMIN SECTION */}
           {user?.employees?.role === 'admin' && (
             <>
-              <SectionLabel text='Admin Section' />
+              <SectionLabel text="Admin Section" />
 
               <CollapsibleSection
-                title='Admin'
+                title="Admin"
                 icon={<Users size={18} />}
                 open={openSections.admin}
                 onClick={() => toggleSection('admin')}
               >
                 <SubItem
                   icon={<LayoutDashboard size={16} />}
-                  text='Dashboard'
-                  href='/admin'
+                  text="Dashboard"
+                  href="/admin"
                   active={pathname === '/admin'}
                 />
 
                 <NestedMenu
-                  title='Branch Management'
+                  title="Branch Management"
                   icon={<GitBranch size={16} />}
                   items={[
                     { label: 'Summary', href: '/admin/dashboard/branch', icon: <ListIcon size={14} /> },
@@ -174,7 +177,7 @@ export default function Sidebar() {
                 />
 
                 <NestedMenu
-                  title='Manager'
+                  title="Manager"
                   icon={<ShieldCheck size={16} />}
                   items={[
                     { label: 'Summary', href: '/admin/dashboard/manager', icon: <ListIcon size={14} /> }
@@ -182,7 +185,7 @@ export default function Sidebar() {
                 />
 
                 <NestedMenu
-                  title='Service Management'
+                  title="Service Management"
                   icon={<Wrench size={16} />}
                   items={[
                     { label: 'Summary', href: '/admin/dashboard/service', icon: <ListIcon size={14} /> },
@@ -198,23 +201,23 @@ export default function Sidebar() {
           {/* BRANCH ADMIN SECTION */}
           {user?.employees?.role === 'manager' && (
             <>
-              <SectionLabel text='Manager' />
+              <SectionLabel text="Manager" />
 
               <CollapsibleSection
-                title='Manager'
+                title="Manager"
                 icon={<Monitor size={18} />}
                 open={openSections.manager}
                 onClick={() => toggleSection('manager')}
               >
                 <SubItem
                   icon={<LayoutDashboard size={16} />}
-                  text='Dashboard'
-                  href='/manager'
+                  text="Dashboard"
+                  href="/manager"
                   active={pathname === '/manager'}
                 />
 
                 <NestedMenu
-                  title='Counter Management'
+                  title="Counter Management"
                   icon={<ListChecks size={16} />}
                   items={[
                     { label: 'Summary', href: '/manager/counter', icon: <ListIcon size={14} /> },
@@ -223,7 +226,7 @@ export default function Sidebar() {
                 />
 
                 <NestedMenu
-                  title='Redirected Clients'
+                  title="Redirected Clients"
                   icon={<Route size={16} />}
                   items={[
                     { label: 'Summary', href: '/manager/redirect-customer', icon: <ListIcon size={14} /> }
@@ -231,7 +234,7 @@ export default function Sidebar() {
                 />
 
                 <NestedMenu
-                  title='Agent Management'
+                  title="Agent Management"
                   icon={<UserSquare size={16} />}
                   items={[
                     { label: 'Summary', href: '/manager/service-agent', icon: <ListIcon size={14} /> }
@@ -239,7 +242,7 @@ export default function Sidebar() {
                 />
 
                 <NestedMenu
-                  title='Service Management'
+                  title="Service Management"
                   icon={<Layers size={16} />}
                   items={[
                     { label: 'Summary', href: '/manager/service', icon: <ListIcon size={14} /> }
@@ -254,25 +257,25 @@ export default function Sidebar() {
           {/* SERVICE AGENT SECTION */}
           {user?.employees?.role === 'service_agent' && (
             <>
-              <SectionLabel text='Service Agent' />
+              <SectionLabel text="Service Agent" />
 
               <CollapsibleSection
-                title='Service Agent'
+                title="Service Agent"
                 icon={<Users size={18} />}
                 open={openSections.serviceAgent}
                 onClick={() => toggleSection('serviceAgent')}
               >
                 <SubItem
                   icon={<LayoutDashboard size={16} />}
-                  text='Dashboard'
-                  href='/service-agent'
+                  text="Dashboard"
+                  href="/service-agent"
                   active={pathname === '/service-agent'}
                 />
 
                 <SubItem
                   icon={<PanelBottom size={16} />}
-                  text='Work Panel'
-                  href='/service-agent/dashboard/work-panel'
+                  text="Work Panel"
+                  href="/service-agent/dashboard/work-panel"
                   active={pathname === '/service-agent/dashboard/work-panel'}
                 />
               </CollapsibleSection>
@@ -296,7 +299,7 @@ export default function Sidebar() {
 function SectionLabel({ text }) {
   return (
     <Typography
-      variant='caption'
+      variant="caption"
       sx={{
         ml: 2.5,
         mb: 0.8,
@@ -333,7 +336,7 @@ function CollapsibleSection({ title, icon, open, onClick, children }) {
         {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </ListItemButton>
 
-      <Collapse in={open} timeout='auto' unmountOnExit>
+      <Collapse in={open} timeout="auto" unmountOnExit>
         <Box sx={{ pl: 2 }}>{children}</Box>
       </Collapse>
     </>
@@ -379,7 +382,7 @@ function NestedMenu({ title, icon, items }) {
         {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </ListItemButton>
 
-      <Collapse in={open} timeout='auto' unmountOnExit>
+      <Collapse in={open} timeout="auto" unmountOnExit>
         {items.map((item, idx) => (
           <Link href={item.href} key={idx} style={{ textDecoration: 'none', color: 'inherit' }}>
             <ListItemButton

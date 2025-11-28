@@ -44,54 +44,72 @@ const Login = ({ mode }) => {
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
 
-
   const [loggedUser, setLoggedUser] = useState()
+  const [token, setToken] = useState()
 
-  const getCsrf = async () => {
-    try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/sanctum/csrf-cookie`, { withCredentials: true })
-    } catch (error) {
-      console.error(error)
-    }
-  }
 
-  const [userData, setUserData] = useState();
+  const [userData, setUserData] = useState()
   const handleOnChange = (e) => {
     setUserData({
       ...userData,
       [e.target.name]: e.target.value
-    })
+    });
+
+    setErrMsg({
+      ...errMsg,
+      [e.target.name] : null
+    });
   }
 
+  const [errMsg, setErrMsg] = useState();
   const handleSubmit = async (e) => {
     e.preventDefault()
     try {
-      await getCsrf()
       const res = await axios.post(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/login`, userData, { withCredentials: true })
       console.log(res)
       if (res.data.status === true) {
-        toast.success('Login Successful');
+        toast.success('Login Successful')
       }
 
       setLoggedUser(res.data.user)
+      setToken(res.data.token)
+
     } catch (error) {
       console.error(error)
-      toast.error("Error logging in. Please try again later")
+      setErrMsg(error.response.data.errors);
+      toast.error(error.response.data.message)
     }
   }
 
   useEffect(() => {
+    console.log(errMsg)
+  }, [errMsg]);
 
-    localStorage.setItem('user', JSON.stringify(loggedUser))
-    localStorage.setItem('token', JSON.stringify(loggedUser.token))
+
+  useEffect(() => {
+    console.log('Logged User: ', loggedUser)
+
+    // Only store if user is defined and not undefined
+    if (loggedUser) {
+      localStorage.setItem('user', JSON.stringify(loggedUser));
+    } else {
+      localStorage.removeItem('user'); // Or set to null/empty string
+    }
+
+    if (token) {
+      localStorage.setItem('token', token)
+    } else {
+      localStorage.removeItem('token')
+    }
+
 
 
     if (loggedUser?.is_employee == false) {
-      console.log("Working")
+      console.log('Working')
       router.push('/')
     } else {
       if (loggedUser?.employees?.role === 'admin') {
-        console.log("Working")
+        console.log('Working')
         router.push('/admin')
       } else if (loggedUser?.employees?.role === 'manager') {
         router.push('/manager')
@@ -115,8 +133,10 @@ const Login = ({ mode }) => {
 
           <div className="mt-20 flex flex-col gap-5">
             <form noValidate autoComplete="off" onSubmit={handleSubmit} className="flex flex-col gap-5">
-              <TextField autoFocus fullWidth name={'email'} onChange={handleOnChange} label="Email" />
+              <TextField autoFocus error={Boolean(errMsg?.email)} helperText={errMsg?.email || ''} fullWidth name={'email'} onChange={handleOnChange} label="Email" />
               <TextField
+                error={Boolean(errMsg?.password)}
+                helperText={errMsg?.password || ''}
                 name={'password'}
                 onChange={handleOnChange}
                 fullWidth
@@ -139,7 +159,7 @@ const Login = ({ mode }) => {
                 }}
               />
               <div className="flex justify-between items-center gap-x-3 gap-y-1 flex-wrap">
-                <FormControlLabel control={<Checkbox />} label="Remember me" />
+                {/*<FormControlLabel control={<Checkbox />} label="Remember me" />*/}
                 <Typography className="text-end" color="primary" component={Link} href="/forgot-password">
                   Forgot password?
                 </Typography>
