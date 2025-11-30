@@ -14,8 +14,10 @@ const Layout = async ({ children }) => {
 
   return (
     <Providers direction={direction}>
-      <Navbar/>
-      {children}
+      <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white">
+        <Navbar />
+        {children}
+      </div>
     </Providers>
   )
 }

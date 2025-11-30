@@ -26,9 +26,22 @@ import {
   PaginationLink, PaginationNext,
   PaginationPrevious
 } from '@components/ui/pagination.jsx'
+import { useRouter } from 'next/navigation'
 
 
 export default function Page() {
+
+  const navigate = useRouter();
+
+  const users = JSON.parse(localStorage.getItem('user'));
+  useEffect(() => {
+    console.log("Users Fgh: ", users);
+    if (users?.employees.role !== 'admin') {
+      navigate.push('/login')
+    }
+  }, []);
+
+
   const recordsPerPage = 10
   const [currentPage, setCurrentPage] = useState()
 
@@ -39,7 +52,7 @@ export default function Page() {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranches`)
       setBranchData(res.data.branches)
       console.log('Data: ', res.data)
-    } catch(error) {
+    } catch (error) {
       console.error(error);
     }
 
@@ -120,7 +133,7 @@ export default function Page() {
     setTriggerRefresh(true)
   }
 
-  const [restoreBranchDialog, setRestoreBranchDialog]= useState();
+  const [restoreBranchDialog, setRestoreBranchDialog] = useState();
   const closeRestoreBranchDialog = () => {
     setRestoreBranchDialog(false)
     setTriggerRefresh(true)
@@ -170,7 +183,7 @@ export default function Page() {
                 textTransform: 'none',
                 px: 3,
                 py: 1,
-                mx:3,
+                mx: 3,
                 background: 'linear-gradient(to right, #2563eb, #1e40af)',
                 boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
                 '&:hover': {
@@ -186,7 +199,7 @@ export default function Page() {
           <Button
             variant="contained"
             color="primary"
-            onClick={()=> setRestoreBranchDialog(true)}
+            onClick={() => setRestoreBranchDialog(true)}
             sx={{
               borderRadius: '10px',
               textTransform: 'none',
@@ -221,125 +234,124 @@ export default function Page() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
-              <tr>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> code</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> branch
-                  admin
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> total
-                  counters
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Action</th>
+                <tr>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> code</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> branch
+                    admin
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> total
+                    counters
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Action</th>
 
-              </tr>
+                </tr>
               </thead>
 
               <tbody>
-              {
-                filteredBranches.map((branch, index) => {
-                  return (
-                    <tr key={branch.id || index}
+                {
+                  filteredBranches.map((branch, index) => {
+                    return (
+                      <tr key={branch.id || index}
                         className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
-                      <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.code}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.name}</td>
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.latitude}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">
+                        <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.code}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.name}</td>
+                        <td
+                          className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.latitude}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">
 
-                        {branch.employees.map((emp, i) => (
-                          emp.role === 'manager' && (
-                            <span key={emp.id}>{emp.user.first_name} {emp.user.last_name}</span>
-                          )
-                        ))}
+                          {branch.employees.map((emp, i) => (
+                            emp.role === 'manager' && (
+                              <span key={emp.id}>{emp.user.first_name} {emp.user.last_name}</span>
+                            )
+                          ))}
 
-                      </td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.counters.length}
-                      </td>
+                        </td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.counters.length}
+                        </td>
 
-                      {/* status badge */}
-                      <td className="p-4 text-center whitespace-nowrap">
-          <span
-            className={`px-3 py-1 text-sm font-semibold rounded-full ${
-              branch.status === 'active'
-                ? 'text-green-700 bg-green-100'
-                : 'text-red-700 bg-red-100'
-            }`}
-          >
-            {branch.status === 'active' ? 'Active' : 'Inactive'}
-          </span>
-                      </td>
-
-                      {/* actions */}
-                      <td className="p-4 text-center">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                        {/* status badge */}
+                        <td className="p-4 text-center whitespace-nowrap">
+                          <span
+                            className={`px-3 py-1 text-sm font-semibold rounded-full ${branch.status === 'active'
+                              ? 'text-green-700 bg-green-100'
+                              : 'text-red-700 bg-red-100'
+                              }`}
                           >
-                            <DropdownMenuItem
-                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                              <Link href={`/admin/forms/update-branch/${branch.id}`}> Edit Branch</Link>
-                            </DropdownMenuItem>
-                            {
-                              branch.status === 'active' ?
-                                <DropdownMenuItem onClick={() => {
-                                  setMarkInactiveDialog(true)
-                                  setBranchId(branch.id)
-                                }}
-                                                  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                  Mark Inactive
-                                </DropdownMenuItem> :
-                                <DropdownMenuItem
-                                  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                                  onClick={() => {
-                                    setMarkActiveDialog(true)
+                            {branch.status === 'active' ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+
+                        {/* actions */}
+                        <td className="p-4 text-center">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                                <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                            >
+                              <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                <Link href={`/admin/forms/update-branch/${branch.id}`}> Edit Branch</Link>
+                              </DropdownMenuItem>
+                              {
+                                branch.status === 'active' ?
+                                  <DropdownMenuItem onClick={() => {
+                                    setMarkInactiveDialog(true)
                                     setBranchId(branch.id)
-                                  }}>
-                                  Mark Active
-                                </DropdownMenuItem>
-                            }
+                                  }}
+                                    className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                    Mark Inactive
+                                  </DropdownMenuItem> :
+                                  <DropdownMenuItem
+                                    className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                                    onClick={() => {
+                                      setMarkActiveDialog(true)
+                                      setBranchId(branch.id)
+                                    }}>
+                                    Mark Active
+                                  </DropdownMenuItem>
+                              }
 
-                            <DropdownMenuItem
-                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                              onClick={() => {
-                                setArchiveBranchDialog(true)
-                                setBranchId(branch.id)
-                              }}>
-                              Archive Branch
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
-                    </tr>
+                              <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                                onClick={() => {
+                                  setArchiveBranchDialog(true)
+                                  setBranchId(branch.id)
+                                }}>
+                                Archive Branch
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    )
+                  })}
+
+                {
+                  restoreBranchDialog && (
+                    <RestoreBranch open={restoreBranchDialog} onClose={closeRestoreBranchDialog} />
                   )
-                })}
+                }
+                {markActiveDialog && (
+                  <MarkBranchActive open={markActiveDialog} onClose={closeMarkActiveDialog} id={selectedBranchId} />
+                )}
 
-              {
-                restoreBranchDialog && (
-                  <RestoreBranch open={restoreBranchDialog} onClose={closeRestoreBranchDialog} />
-                )
-              }
-              {markActiveDialog && (
-                <MarkBranchActive open={markActiveDialog} onClose={closeMarkActiveDialog} id={selectedBranchId} />
-              )}
+                {markInactiveDialog && (
+                  <MarkBranchInactive open={markInactiveDialog} onClose={closeMarkInactiveDialog} id={selectedBranchId} />
+                )}
 
-              {markInactiveDialog && (
-                <MarkBranchInactive open={markInactiveDialog} onClose={closeMarkInactiveDialog} id={selectedBranchId} />
-              )}
-
-              {archiveBranchDialog && (
-                <ArchiveBranch open={archiveBranchDialog} onClose={closeArchiveBranchDialog} id={selectedBranchId} />
-              )}
+                {archiveBranchDialog && (
+                  <ArchiveBranch open={archiveBranchDialog} onClose={closeArchiveBranchDialog} id={selectedBranchId} />
+                )}
 
               </tbody>
             </table>
@@ -366,7 +378,7 @@ export default function Page() {
                         className={`rounded-md ${currentPage === i + 1
                           ? 'bg-blue-600 text-white'
                           : 'hover:bg-blue-100 hover:text-blue-700'
-                        } transition-all`}
+                          } transition-all`}
                       >
                         {i + 1}
                       </PaginationLink>

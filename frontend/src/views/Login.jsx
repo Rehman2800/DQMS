@@ -57,7 +57,7 @@ const Login = ({ mode }) => {
 
     setErrMsg({
       ...errMsg,
-      [e.target.name] : null
+      [e.target.name]: null
     });
   }
 
@@ -76,8 +76,8 @@ const Login = ({ mode }) => {
 
     } catch (error) {
       console.error(error)
-      setErrMsg(error.response.data.errors);
-      toast.error(error.response.data.message)
+      setErrMsg(error?.response?.data?.errors);
+      toast.error(error?.response?.data?.message)
     }
   }
 

@@ -1,40 +1,86 @@
 'use client'
 
-import React, { useState } from 'react'
-import { Button } from '@mui/material'
-import Navbar from '@/app/(user)/Component/Navbar.jsx'
-import Link from 'next/link'
+import React from "react";
+import Link from "next/link";
+import { Button } from "@mui/material";
+import { ArrowForward } from "@mui/icons-material";
+import { motion } from "framer-motion";
+import Lottie from "lottie-react";
+
+import queueAnimation from "@/animations/queue.json";
+
 export default function Page() {
 
+  const user = JSON.parse(localStorage.getItem('user'));
+  console.log("User: ", user)
+
   return (
-    <>
+    <div className="relative min-h-screen w-full bg-gradient-to-br from-[#eef2ff] via-[#e0e7ff] to-[#dbeafe] flex items-center justify-center overflow-hidden px-4">
 
-      <div
-        className="relative w-screen h-[calc(100vh-64px)] bg-gradient-to-br from-blue-50 via-white to-blue-100 flex items-center justify-center">
-        {/* Animated Background */}
-        {/*<div className="absolute inset-0 opacity-40">*/}
-        {/*  <Lottie animationData={queueAnimation} loop={true} />*/}
-        {/*</div>*/}
+      {/* Glassmorphic Background Blobs */}
+      <motion.div
+        animate={{ y: [0, 15, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-[-10%] left-[-10%] w-[300px] h-[300px] bg-indigo-300/40 blur-3xl rounded-full mix-blend-multiply"
+      />
+      <motion.div
+        animate={{ y: [0, 25, 0] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute bottom-[-12%] right-[-12%] w-[380px] h-[380px] bg-blue-300/40 blur-3xl rounded-full mix-blend-multiply"
+      />
 
-        {/* Center Button */}
-        <div className="relative z-10 flex flex-col items-center gap-6">
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 text-center">
-            Welcome Rehman
-          </h1>
-          <p className="text-gray-600 text-lg text-center">
-            Click below to book your token instantly
-          </p>
-          <Link href={'/book-token'}>
+      {/* Hero Section */}
+      <div className="relative z-20 max-w-5xl flex flex-col items-center text-center gap-10">
+
+        <motion.h1
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-5xl md:text-7xl font-extrabold text-gray-900 tracking-tight drop-shadow-lg"
+        >
+          Welcome, <span className="text-indigo-600"> {user?.first_name} </span>
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9 }}
+          className="text-lg md:text-xl text-gray-700 max-w-2xl font-light"
+        >
+          Queue management made modern — no waits, no stress.
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7 }}
+          className="w-[260px] md:w-[360px] flex items-center justify-center"
+        >
+          <Lottie animationData={queueAnimation} loop={true} />
+
+        </motion.div>
+
+        <Link href="/book-token">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1 }}
+          >
             <Button
               variant="contained"
               size="large"
-              className="!bg-indigo-600 hover:!bg-indigo-700 !text-white !px-12 !py-4 !rounded-xl shadow-lg transition-all duration-300"
+              className="!bg-gradient-to-r !from-indigo-600 !to-blue-600 hover:!from-indigo-700 hover:!to-blue-700 !text-white !px-14 !py-5 !text-xl !rounded-full !font-bold shadow-xl hover:shadow-indigo-500/50 transform hover:scale-[1.05] transition-all"
+              endIcon={<ArrowForward className="!text-3xl" />}
             >
-              Book Token
+              Book Your Token
             </Button>
-          </Link>
-        </div>
+          </motion.div>
+        </Link>
+
+        <p className="text-gray-600 text-md font-light">
+          Smart • Fast • Elegant
+        </p>
       </div>
-    </>
-  )
+    </div>
+  );
 }

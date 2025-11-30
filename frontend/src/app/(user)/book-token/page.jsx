@@ -9,7 +9,7 @@ import axios from 'axios'
 import { useRouter } from 'next/navigation'
 
 export default function TokenBookingUI() {
-  const userId = 10;
+  const userId = 10
   const navigate = useRouter()
 
   const [step, setStep] = useState(1)
@@ -17,19 +17,24 @@ export default function TokenBookingUI() {
   const [selectedCity, setSelectedCity] = useState(null)
   const [selectedBranch, setSelectedBranch] = useState(null)
 
+  // Loading states
+  const [loadingServices, setLoadingServices] = useState(false)
+  const [loadingCities, setLoadingCities] = useState(false)
+  const [loadingBranches, setLoadingBranches] = useState(false)
 
-  const next = () => setStep((prev) => prev + 1)
-  const back = () => setStep((prev) => prev - 1)
-  const cancel = () => console.log('Booking canceled')
+  const next = () => setStep(prev => prev + 1)
+  const back = () => setStep(prev => prev - 1)
 
   const [services, setServices] = useState([])
   const getServices = async () => {
+    setLoadingServices(true)
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/services/not-booked/${userId}`)
-      console.log('Services: ', res.data.remaining_services)
       setServices(res.data.remaining_services)
     } catch (error) {
       console.error(error)
+    } finally {
+      setLoadingServices(false)
     }
   }
 
@@ -37,58 +42,67 @@ export default function TokenBookingUI() {
     getServices()
   }, [])
 
-
   const [cities, setCities] = useState([])
   const getCities = async () => {
+    if (!selectedService) return
+    setLoadingCities(true)
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/cities/${selectedService}`)
-      console.log('Cities: ', res)
       setCities(res.data.cities)
     } catch (error) {
       console.error(error)
+    } finally {
+      setLoadingCities(false)
     }
   }
   useEffect(() => {
     getCities()
   }, [selectedService])
 
-
-  const [branches, setBranches] = useState()
+  const [branches, setBranches] = useState([])
   const getBranches = async () => {
+    if (!selectedCity) return
+    setLoadingBranches(true)
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/${selectedCity}`)
-      console.log('Branches: ', res)
       setBranches(res.data.branches)
     } catch (error) {
       console.error(error)
+    } finally {
+      setLoadingBranches(false)
     }
   }
-
   useEffect(() => {
     getBranches()
   }, [selectedCity])
 
-  const [data, setData] = useState({})
-  useEffect(() => {
-    setData({
-      service: selectedService,
-      city: selectedCity,
-      branch: selectedBranch
-    })
-  }, [selectedService, selectedCity, selectedBranch])
+  const data = {
+    service: selectedService,
+    city: selectedCity,
+    branch: selectedBranch,
+  }
 
+
+  const Spinner = () => (
+    <div className="flex justify-center items-center p-10">
+      <svg className="animate-spin h-8 w-8 text-purple-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+      </svg>
+    </div>
+  )
 
   return (
-    <div className="w-full flex flex-col items-center justify-center p-8 bg-gradient-to-b from-purple-50 to-white min-h-screen">
-
-      <Card className="w-full max-w-xl p-6 shadow-2xl rounded-2xl bg-white border border-purple-200 relative">
+    <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-gradient-to-tr from-purple-100 via-white to-purple-50">
+      <Card className="w-full max-w-xl p-8 rounded-3xl shadow-2xl border border-purple-300 bg-white/90 backdrop-blur-sm">
         <CardContent className="relative">
 
           {/* Title */}
           <motion.h2
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-3xl font-semibold mb-6 text-center text-purple-700"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="text-4xl font-extrabold text-center text-purple-700 mb-8 tracking-wide"
           >
             {step === 1 && 'Select Service'}
             {step === 2 && 'Select City'}
@@ -97,100 +111,105 @@ export default function TokenBookingUI() {
 
           {/* Steps */}
           {step === 1 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="grid grid-cols-1 gap-4 max-h-64 overflow-y-auto pr-1"
-            >
-              {services?.map((service) => (
-                <button
-                  key={service?.id}
-                  onClick={() => {
-                    setSelectedService(service?.id)
-                    next()
-                  }}
-                  className={`p-4 text-xl border rounded-xl text-left shadow-sm hover:shadow-lg transition-all bg-white ${selectedService === service?.id
-                    ? 'border-purple-500 bg-purple-50 text-purple-700'
-                    : 'border-gray-200'
-                  }`}
-                >
-                  {service?.name}
-                </button>
-              ))}
-            </motion.div>
+            loadingServices ? <Spinner /> :
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="grid grid-cols-1 gap-5 max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-purple-400 scrollbar-track-purple-100"
+              >
+                {services?.map(service => (
+                  <button
+                    key={service.id}
+                    onClick={() => {
+                      setSelectedService(service.id)
+                      next()
+                    }}
+                    className={`p-5 text-xl rounded-2xl border transition-all
+                    shadow-sm hover:shadow-md duration-300 text-left font-semibold
+                    ${selectedService === service.id
+                        ? 'bg-purple-100 border-purple-500 text-purple-700'
+                        : 'bg-white border-gray-300 text-gray-800'
+                      }`}
+                  >
+                    {service.name}
+                  </button>
+                ))}
+              </motion.div>
           )}
 
           {step === 2 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="grid grid-cols-1 gap-4 max-h-64 overflow-y-auto pr-1"
-            >
-              {cities.map((city) => (
-                <button
-                  key={city}
-                  onClick={() => {
-                    setSelectedCity(city)
-                    next()
-                  }}
-                  className={`p-4 text-lg border rounded-xl text-left shadow-sm hover:shadow-lg transition-all bg-white ${selectedCity === city
-                    ? 'border-purple-500 bg-purple-50 text-purple-700'
-                    : 'border-gray-200'
-                  }`}
-                >
-                  {city}
-                </button>
-              ))}
-            </motion.div>
+            loadingCities ? <Spinner /> :
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="grid grid-cols-1 gap-5 max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-purple-400 scrollbar-track-purple-100"
+              >
+                {cities.map(city => (
+                  <button
+                    key={city}
+                    onClick={() => {
+                      setSelectedCity(city)
+                      next()
+                    }}
+                    className={`p-5 text-lg rounded-2xl border transition-all
+                    shadow-sm hover:shadow-md duration-300 text-left font-semibold
+                    ${selectedCity === city
+                        ? 'bg-purple-100 border-purple-500 text-purple-700'
+                        : 'bg-white border-gray-300 text-gray-800'
+                      }`}
+                  >
+                    {city}
+                  </button>
+                ))}
+              </motion.div>
           )}
 
           {step === 3 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="grid grid-cols-1 gap-4 max-h-64 overflow-y-auto pr-1"
-            >
-              {branches.map((branch) => (
-                <button
-                  key={branch?.id}
-                  onClick={() => setSelectedBranch(branch?.id)}
-                  className={`p-4 border rounded-xl text-left shadow-sm hover:shadow-lg transition-all bg-white ${selectedBranch === branch?.id
-                    ? 'border-purple-500 bg-purple-50 text-purple-700'
-                    : 'border-gray-200'
-                  }`}
-                >
-                  <div className="text-lg">{branch?.name}</div>
-                  <div className="text-sm text-gray-500">
-                    <div>Address: <span>{branch?.address}</span></div>
-                  </div>
-                </button>
-              ))}
-            </motion.div>
+            loadingBranches ? <Spinner /> :
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="grid grid-cols-1 gap-5 max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-purple-400 scrollbar-track-purple-100"
+              >
+                {branches.map(branch => (
+                  <button
+                    key={branch.id}
+                    onClick={() => setSelectedBranch(branch.id)}
+                    className={`p-5 rounded-2xl border transition-all
+                    shadow-sm hover:shadow-md duration-300 text-left
+                    ${selectedBranch === branch.id
+                        ? 'bg-purple-100 border-purple-500 text-purple-700'
+                        : 'bg-white border-gray-300 text-gray-800'
+                      }`}
+                  >
+                    <div className="text-lg font-semibold">{branch.name}</div>
+                    <div className="text-sm text-gray-500 mt-1">Address: {branch.address}</div>
+                  </button>
+                ))}
+              </motion.div>
           )}
 
-          {/* Bottom navigation (Cancel left, Back/Next/Confirm right) */}
-          <div className="flex justify-between items-center mt-8">
+          {/* Bottom navigation */}
+          <div className="flex justify-between items-center mt-10">
 
-            {/* Cancel button left */}
+            {/* Cancel */}
             <Button
               onClick={() => navigate.push('/')}
               className="flex items-center gap-2 rounded-xl bg-white hover:bg-purple-100
-             text-purple-600 hover:text-purple-800 border border-purple-300 shadow-sm cursor-pointer
-             transition-all duration-500 ease-in-out"
+               text-purple-700 hover:text-purple-900 border border-purple-400 shadow-md transition-all duration-300"
             >
-              <span className="text-sm">Cancel</span>
+              <X className="w-5 h-5" /> <span className="text-sm font-semibold">Cancel</span>
             </Button>
 
-
-            {/* Right buttons: Back + Next/Confirm */}
-            <div className="flex gap-3">
-              {step >= 2 && (
+            {/* Back + Next/Confirm */}
+            <div className="flex gap-4">
+              {step > 1 && (
                 <Button
                   variant="outline"
                   onClick={back}
-                  className="rounded-xl border-purple-400 text-purple-600 flex items-center gap-2"
+                  className="rounded-xl border-purple-400 text-purple-700 flex items-center gap-2 font-semibold"
                 >
-                  <ArrowLeft className="w-4 h-4" /> Back
+                  <ArrowLeft className="w-5 h-5" /> Back
                 </Button>
               )}
 
@@ -201,9 +220,9 @@ export default function TokenBookingUI() {
                     (step === 1 && !selectedService) ||
                     (step === 2 && !selectedCity)
                   }
-                  className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-lg disabled:opacity-40 flex items-center gap-2"
+                  className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-lg disabled:opacity-50 flex items-center gap-2 font-semibold"
                 >
-                  Next <ArrowRight className="w-4 h-4" />
+                  Next <ArrowRight className="w-5 h-5" />
                 </Button>
               )}
 
@@ -211,19 +230,16 @@ export default function TokenBookingUI() {
                 <Button
                   disabled={!selectedBranch}
                   onClick={() => {
-                    sessionStorage.setItem('bookingData', JSON.stringify(data));
-                    navigate.push(`/available-tokens`);
+                    sessionStorage.setItem('bookingData', JSON.stringify(data))
+                    navigate.push(`/available-tokens`)
                   }}
-
-                  className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-lg disabled:opacity-40 flex items-center gap-2"
+                  className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-lg disabled:opacity-50 flex items-center gap-2 font-semibold"
                 >
-                  Confirm <ArrowRight className="w-4 h-4" />
+                  Confirm <ArrowRight className="w-5 h-5" />
                 </Button>
               )}
             </div>
-
           </div>
-
         </CardContent>
       </Card>
     </div>

@@ -14,11 +14,11 @@ use App\Http\Controllers\RoleController;
 Route::prefix('user')->group(function () {
 
     Route::post('/create', [UserController::class, 'create']);
-    Route::post('/login', [UserController::class, 'login']);
-    Route::post('/logout', [UserController::class, 'logout'])->middleware("auth:sanctum");
+    Route::post('/login', [UserController::class, 'login'])->name('login');
+    Route::middleware(["auth:sanctum"])->post('/logout', [UserController::class, 'logout']);
 
-    Route::patch('/update/{id}', [UserController::class, 'update']);
-    Route::patch('/update/password/{id}', [UserController::class, 'updatePassword']);
+    Route::middleware(["auth:sanctum"])->patch('/update/{id}', [UserController::class, 'update']);
+    Route::middleware(["auth:sanctum"])->patch('/update/password/{id}', [UserController::class, 'updatePassword']);
     Route::patch('/archive/{id}', [UserController::class, 'archive']);
     Route::patch('/restore/{id}', [UserController::class, 'restore']);
 
@@ -29,7 +29,7 @@ Route::prefix('user')->group(function () {
 });
 
 Route::prefix('employee')->group(function () {
-    Route::post('/create/manager/{id}', [EmployeeController::class, 'createManager']);
+    Route::middleware(['auth:sanctum', "role:admin"])->post('/create/manager/{id}', [EmployeeController::class, 'createManager']);
     Route::post('/create/agent/{id}/{branchId}', [EmployeeController::class, 'createAgent']);
     Route::patch('/archive/{id}', [EmployeeController::class, 'archive']);
     Route::patch('/restore/{id}', [EmployeeController::class, 'restore']);
