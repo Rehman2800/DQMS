@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react'
 
 export default function BasicCard() {
 
-  const userId = 10
+  const user = JSON.parse(localStorage.getItem('user'));
+  const userId = user.id
 
   const [tokens, setTokens] = useState([])
   const getTokens = async () => {

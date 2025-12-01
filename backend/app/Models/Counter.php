@@ -18,7 +18,7 @@ class Counter extends Model
     {
         return $this->belongsToMany(Service::class)
             ->using(CounterService::class)
-            ->withPivot('est_wait_time', 'service_status')
+            ->withPivot('est_wait_time', 'service_status', 'deleted_at')
             ->withTimestamps();
     }
 

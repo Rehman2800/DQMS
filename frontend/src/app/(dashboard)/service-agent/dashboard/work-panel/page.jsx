@@ -9,11 +9,13 @@ import useTimer from 'easytimer-react-hook'
 import { toast } from 'sonner'
 
 const WorkPanel = () => {
+  const user = JSON.parse(localStorage.getItem('user'));
+  const counterId = user.employees.counter_id;
+  console.log(user)
 
   const [stateStatus, setStateStatus] = useState('idle') // idle | running | hold
   const [token, setToken] = useState(null)
   const [queue, setQueue] = useState([])
-  const counterId = 1;
 
   //********************************************* Service Time *****************************************
   const [timer, isTargetReached] = useTimer({

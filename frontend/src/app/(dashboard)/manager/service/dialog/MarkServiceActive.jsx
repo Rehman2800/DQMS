@@ -15,7 +15,9 @@ import { toast } from 'sonner'
 import axios from 'axios'
 
 export default function MarkServiceInactive({ open, onClose, serviceId }) {
-  const branchId = 1
+  const user = JSON.parse(localStorage.getItem('user'));
+  const branchId = user.employees.branch_id;
+
   const [status,setStatus] = useState({status : 'active'});
   const markActive = async () => {
     try {

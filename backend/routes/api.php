@@ -29,7 +29,7 @@ Route::prefix('user')->group(function () {
 });
 
 Route::prefix('employee')->group(function () {
-    Route::middleware(['auth:sanctum', "role:admin"])->post('/create/manager/{id}', [EmployeeController::class, 'createManager']);
+    Route::middleware(['auth:sanctum',])->post('/create/manager/{id}', [EmployeeController::class, 'createManager']);
     Route::post('/create/agent/{id}/{branchId}', [EmployeeController::class, 'createAgent']);
     Route::patch('/archive/{id}', [EmployeeController::class, 'archive']);
     Route::patch('/restore/{id}', [EmployeeController::class, 'restore']);
@@ -87,6 +87,7 @@ Route::prefix('counter')->group(function () {
     Route::post('create/{branch_id}', [CounterController::class, 'create']);
 
     Route::patch('update/{id}', [CounterController::class, 'update']);
+    Route::patch('update/status/{id}', [CounterController::class, 'updateCounterStatus']);
     Route::patch('archive/{id}', [CounterController::class, 'archive']);
     Route::patch('restore/{id}', [CounterController::class, 'restore']);
 

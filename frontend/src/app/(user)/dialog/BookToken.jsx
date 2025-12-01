@@ -18,7 +18,9 @@ import axios from 'axios'
 import { toast } from 'sonner'
 
 export default function BookToken({ open, onClose, counterId }) {
-  const userId = 10
+  const user = JSON.parse(localStorage.getItem('user'));
+  const userId = user.id
+
   const [stored, setStored] = useState(null)
 
   useEffect(() => {

@@ -15,17 +15,19 @@ import classnames from 'classnames'
 import NavToggle from './NavToggle'
 import UserDropdown from '@components/layout/shared/UserDropdown'
 
-// Icon Imports (Lucide)
 import { Bell } from 'lucide-react'
 import { Button } from '@mui/material'
 import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 const NavbarContent = () => {
-  const navigate = useRouter();
+  const navigate = useRouter()
+  const [user, setUser] = useState()
 
-  const userJson = localStorage.getItem('user');
-  const user = userJson && userJson !== 'undefined' ? JSON.parse(userJson) : null;
-
+  useEffect(() => {
+    const userJson = localStorage.getItem('user')
+    setUser(userJson && userJson !== 'undefined' ? JSON.parse(userJson) : null)
+  }, [])
 
   return (
     <nav

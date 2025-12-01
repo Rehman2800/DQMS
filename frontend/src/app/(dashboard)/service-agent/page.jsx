@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 
 const ServiceAgent = () => {
+  const user = JSON.parse(localStorage.getItem('user'));
   const [currentAgentStatus, setCurrentAgentStatus] = useState('Available')
 
   const [queue] = useState([
@@ -43,7 +44,7 @@ const ServiceAgent = () => {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800">
-          Agent Dashboard (Counter 04)
+          Agent Dashboard (Counter {user.employees.counter_id})
         </h1>
         <p className="text-gray-500 mt-1">
           Manage your queue efficiently and serve customers.

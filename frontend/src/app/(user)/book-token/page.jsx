@@ -9,7 +9,9 @@ import axios from 'axios'
 import { useRouter } from 'next/navigation'
 
 export default function TokenBookingUI() {
-  const userId = 10
+  const user = JSON.parse(localStorage.getItem('user'));
+  const userId = user.id
+
   const navigate = useRouter()
 
   const [step, setStep] = useState(1)

@@ -12,12 +12,11 @@ import queueAnimation from "@/animations/queue.json";
 export default function Page() {
 
   const user = JSON.parse(localStorage.getItem('user'));
-  console.log("User: ", user)
 
   return (
     <div className="relative min-h-screen w-full bg-gradient-to-br from-[#eef2ff] via-[#e0e7ff] to-[#dbeafe] flex items-center justify-center overflow-hidden px-4">
 
-      {/* Glassmorphic Background Blobs */}
+
       <motion.div
         animate={{ y: [0, 15, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}

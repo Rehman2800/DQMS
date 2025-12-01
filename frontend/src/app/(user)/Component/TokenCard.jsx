@@ -13,22 +13,22 @@ import CancelToken from '@/app/(user)/dialog/CancelToken.jsx'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 
-export default function TokenCard({token, refresh}) {
+export default function TokenCard({ token, refresh }) {
 
-  const [servingToken, setServingToken] = useState();
-  const getServingToken = async ()=>{
+  const [servingToken, setServingToken] = useState()
+  const getServingToken = async () => {
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/current/token/${token?.counter?.id}`)
       console.log(res)
       setServingToken(res.data.token)
-    } catch(error) {
+    } catch (error) {
       console.error(error)
     }
   }
 
 
   useEffect(() => {
-    getServingToken();
+    getServingToken()
   }, [])
 
   const [openDialog, setOpenDialog] = useState(false)

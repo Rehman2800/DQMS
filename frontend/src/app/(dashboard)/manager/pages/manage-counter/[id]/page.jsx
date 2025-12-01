@@ -8,21 +8,37 @@ import MarkServiceInactive from '@/app/(dashboard)/manager/service/dialog/MarkSe
 import RemoveService from '@/app/(dashboard)/manager/dialog/RemoveService.jsx'
 import { Button } from '@mui/material'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from '@components/ui/dropdown-menu.jsx'
 import Card from '@mui/material/Card'
 import axios from 'axios'
 import { useParams } from 'next/navigation'
-import Link from 'next/link.js'
 import AddService from '@/app/(dashboard)/manager/counter/dialog/AddService.jsx'
+import axiosAuth from '@/lib/axios.js'
+import { toast } from 'sonner'
+import OpenCounter from '@/app/(dashboard)/manager/dialog/OpenCounter.jsx'
+import CloseCounter from '@/app/(dashboard)/manager/dialog/CloseCounter.jsx'
+import ArchiveService from '@/app/(dashboard)/manager/dialog/ArchiveService.jsx'
 
 
 const ManageCounterPage = () => {
   const params = useParams()
   const counterId = params.id
+  const [serviceId, setServiceId] = useState()
+
+  const [counter, setCounter] = useState()
+  const getCounter = async () => {
+    try {
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounter/${counterId}`)
+      setCounter(res.data.counter)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  useEffect(() => {
+    getCounter()
+  }, [counterId])
 
   const [services, setServices] = useState([])
   const getServices = async () => {
@@ -39,17 +55,21 @@ const ManageCounterPage = () => {
     getServices()
   }, [])
 
-  const [openDialog, setOpenDialog] = useState(false)
-  const [dialogLabel, setDialogLabel] = useState('')
 
-  const handleDialog = (open, label) => {
-    setOpenDialog(open)
-    setDialogLabel(label)
+  const [openCloseCounterDialog, setOpenCloseCounterDialog] = useState(false)
+  const closeCloseCounterDialog = () => {
+    setOpenCloseCounterDialog(false)
   }
 
-  const closeDialog = () => {
-    setOpenDialog(false)
-    setDialogLabel('')
+  const [openOpenCounterDialog, setOpenOpenCounterDialog] = useState(false)
+  const closeOpenCounterDialog = () => {
+    setOpenOpenCounterDialog(false)
+  }
+
+
+  const [openArchiveServiceDialog, setOpenArchiveServiceDialog] = useState(false)
+  const closeArchiveServiceDialog = () => {
+    setOpenArchiveServiceDialog(false)
   }
 
   const [addServiceDialog, setAddServiceDialog] = useState(false)
@@ -57,240 +77,246 @@ const ManageCounterPage = () => {
     setAddServiceDialog(false)
   }
 
-  const [reload,setReload] = useState(false)
+  const [reload, setReload] = useState(false)
   useEffect(() => {
-    setReload(false);
-    getServices();
+    setReload(false)
+    getCounter()
+    getServices()
   }, [reload])
 
-  return (
-    <div className="p-8">
-      {/* Page Header */}
-      <div
-        className="bg-gradient-to-r from-green-600 via-emerald-500 to-green-700 text-white p-8 rounded-2xl shadow-lg mb-10 flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold tracking-wide">Manage Counter</h1>
-          <p className="text-lg mt-1 opacity-90">
-            Counter <span className="font-semibold">#1</span> — Assigned Agents: <span className="font-semibold">Ali, Asif</span>
-          </p>
-        </div>
-
-        <div className="flex gap-3">
-
-          <Button
-            onClick={()=> {
-              setAddServiceDialog(true)
-            }}
-            className={'mr-3'}
-            variant="contained"
-            color="primary"
-            sx={{
-              borderRadius: '10px',
-              textTransform: 'none',
-              px: 3,
-              py: 1,
-              background: 'linear-gradient(to right, #2563eb, #1e40af)',
-              boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
-              '&:hover': {
-                background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
-                boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
-              }
-            }}
-          >
-            + Add Service
-          </Button>
-
-
-          <Button
-            variant="contained"
-            color="error"
-            sx={{
-              borderRadius: '12px',
-              px: 3,
-              py: 1,
-              textTransform: 'none',
-              fontWeight: 600
-            }}
-          >
-            Close Booking
-          </Button>
-          <Button
-            variant="contained"
-            color="warning"
-            sx={{
-              borderRadius: '12px',
-              px: 3,
-              py: 1,
-              textTransform: 'none',
-              fontWeight: 600
-            }}
-          >
-            Close Counter
-          </Button>
-        </div>
+  return (<div className="p-8">
+    {/* Page Header */}
+    <div
+      className="bg-gradient-to-r from-green-600 via-emerald-500 to-green-700 text-white p-8 rounded-2xl shadow-lg mb-10 flex justify-between items-center">
+      <div>
+        <h1 className="text-3xl font-bold tracking-wide">Manage Counter</h1>
+        <p className="text-lg mt-1 opacity-90">
+          Counter <span className="font-semibold">#1</span> — Assigned Agents: <span
+          className="font-semibold">Ali, Asif</span>
+        </p>
       </div>
 
-      {/* Statistic Cards */}
-      <div className="flex flex-wrap justify-between gap-6 mb-12">
-        <CustomCard color="blue" heading="Total Services" icon={Cog} number="3" />
-        <CustomCard color="green" heading="Active Services" icon={Activity} number="2" />
-        <CustomCard color="red" heading="Inactive Services" icon={ShieldX} number="1" />
+      <div className="flex gap-3">
+
+        <Button
+          onClick={() => {
+            setAddServiceDialog(true)
+          }}
+          className={'mr-3'}
+          variant="contained"
+          color="primary"
+          sx={{
+            borderRadius: '10px',
+            textTransform: 'none',
+            px: 3,
+            py: 1,
+            background: 'linear-gradient(to right, #2563eb, #1e40af)',
+            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
+            '&:hover': {
+              background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
+              boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
+            }
+          }}
+        >
+          + Add Service
+        </Button>
+
+
+        <Button
+          variant="contained"
+          color="error"
+          sx={{
+            borderRadius: '12px', px: 3, py: 1, textTransform: 'none', fontWeight: 600
+          }}
+        >
+          Close Booking
+        </Button>
+
+        {counter?.status === 'active' ? <Button
+          variant="contained"
+          className={'bg-yellow-500 hover:bg-yellow-700 text-light'}
+          onClick={() => setOpenCloseCounterDialog(true)}
+          sx={{
+            borderRadius: '12px', px: 3, py: 1, textTransform: 'none', fontWeight: 600
+          }}
+        >
+          Close Counter
+        </Button> : <Button
+          variant="contained"
+          color="success"
+          onClick={() => setOpenOpenCounterDialog(true)}
+          sx={{
+            borderRadius: '12px', px: 3, py: 1, textTransform: 'none', fontWeight: 600
+          }}
+        >
+          Open Counter
+        </Button>
+
+        }
       </div>
+    </div>
 
-      {/* Services Table */}
-      <div className="bg-white rounded-2xl shadow-md p-6">
-        <h3 className="text-xl font-semibold text-gray-800 mb-4">Services on This Counter</h3>
-        <Card
-          className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse table-fixed">
-              <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
-              <tr>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-12">#</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-32">Code</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-44">Name</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-40">Avg Wait Time</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-32">Status</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-24">Actions</th>
-              </tr>
-              </thead>
+    {/* Statistic Cards */}
+    <div className="flex flex-wrap justify-between gap-6 mb-12">
+      <CustomCard color="blue" heading="Total Services" icon={Cog} number="3" />
+      <CustomCard color="green" heading="Active Services" icon={Activity} number="2" />
+      <CustomCard color="red" heading="Inactive Services" icon={ShieldX} number="1" />
+    </div>
 
-              <tbody>
-              {services?.map((service, index) => (
-                <tr
-                  key={service?.id || index}
-                  className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100"
-                >
-                  <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
+    {/* Services Table */}
+    <div className="bg-white rounded-2xl shadow-md p-6">
+      <h3 className="text-xl font-semibold text-gray-800 mb-4">Services on This Counter</h3>
+      <Card
+        className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300">
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse table-fixed">
+            <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
+            <tr>
+              <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-12">#</th>
+              <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-32">Code</th>
+              <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-44">Name</th>
+              <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-40">Avg Wait Time</th>
+              <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-32">Status</th>
+              <th className="p-4 text-center font-semibold text-gray-700 uppercase text-sm w-24">Actions</th>
+            </tr>
+            </thead>
 
-                  <td className="p-4 text-center text-gray-700">{service.code}</td>
+            <tbody>
+            {services?.map((service, index) => (<tr
+              key={service?.id || index}
+              className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100"
+            >
+              <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
 
-                  <td className="p-4 text-center text-gray-700 whitespace-nowrap">
-                    {service.name}
-                  </td>
+              <td className="p-4 text-center text-gray-700">{service.code}</td>
 
-                  <td className="p-4 text-center text-gray-700">
-                    {service.pivot.est_wait_time}
-                  </td>
+              <td className="p-4 text-center text-gray-700 whitespace-nowrap">
+                {service.name}
+              </td>
 
-                  <td className="p-4 text-center">
+              <td className="p-4 text-center text-gray-700">
+                {service?.pivot?.est_wait_time}
+              </td>
+
+              <td className="p-4 text-center">
           <span
-            className={`px-3 py-1 text-sm font-semibold rounded-full ${
-              service?.pivot?.service_status === 'active'
-                ? 'text-green-700 bg-green-100'
-                : 'text-red-700 bg-red-100'
-            }`}
+            className={`px-3 py-1 text-sm font-semibold rounded-full ${service?.pivot?.service_status === 'active' ? 'text-green-700 bg-green-100' : 'text-red-700 bg-red-100'}`}
           >
             {service?.pivot?.service_status}
           </span>
-                  </td>
+              </td>
 
-                  <td className="p-4 text-center">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                          <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
-                        </button>
-                      </DropdownMenuTrigger>
+              <td className="p-4 text-center">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                      <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                    </button>
+                  </DropdownMenuTrigger>
 
-                      <DropdownMenuContent
-                        align="end"
-                        className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
-                      >
-                        {/* Active / Inactive Toggle */}
-                        <DropdownMenuItem
-                          className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                          onClick={() => {
-                            setOpenDialog(true)
-                            setDialogLabel('Mark Inactive')
-                          }}
-                        >
-                          {service?.pivot?.service_status === 'active'
-                            ? 'Mark Inactive'
-                            : 'Mark Active'}
-                        </DropdownMenuItem>
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                  >
+                    {/* Active / Inactive Toggle */}
+                    <DropdownMenuItem
+                      className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                      onClick={() => {
+                        setOpenDialog(true)
+                        setServiceId(service?.pivot?.service_id)
+                      }}
+                    >
+                      {service?.pivot?.service_status === 'active' ? 'Mark Inactive' : 'Mark Active'}
+                    </DropdownMenuItem>
 
-                        {/* Archive */}
-                        <DropdownMenuItem
-                          className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                          onClick={() => {
-                            setOpenDialog(true)
-                            setDialogLabel('Remove Service')
-                          }}
-                        >
-                          Archive Service
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </td>
-                </tr>
-              ))}
-              </tbody>
-            </table>
-          </div>
+                    {/* Archive */}
+                    <DropdownMenuItem
+                      className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                      onClick={() => {
+                        setOpenArchiveServiceDialog(true)
+                        setServiceId(service?.pivot?.service_id)
+                      }}
+                    >
+                      Archive Service
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </td>
+            </tr>))}
+            </tbody>
+          </table>
+        </div>
 
-          {/*{data.length > recordsPerPage && (*/}
-          {/*  <div className="flex justify-center items-center py-4 bg-gray-50/70 border-t border-gray-100">*/}
-          {/*    <Pagination>*/}
-          {/*      <PaginationContent>*/}
-          {/*        <PaginationItem>*/}
-          {/*          <PaginationPrevious*/}
-          {/*            href="#"*/}
-          {/*            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}*/}
-          {/*            className="hover:bg-blue-100 transition-all"*/}
-          {/*          />*/}
-          {/*        </PaginationItem>*/}
+        {/*{data.length > recordsPerPage && (*/}
+        {/*  <div className="flex justify-center items-center py-4 bg-gray-50/70 border-t border-gray-100">*/}
+        {/*    <Pagination>*/}
+        {/*      <PaginationContent>*/}
+        {/*        <PaginationItem>*/}
+        {/*          <PaginationPrevious*/}
+        {/*            href="#"*/}
+        {/*            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}*/}
+        {/*            className="hover:bg-blue-100 transition-all"*/}
+        {/*          />*/}
+        {/*        </PaginationItem>*/}
 
-          {/*        {[...Array(totalPages)].map((_, i) => (*/}
-          {/*          <PaginationItem key={i}>*/}
-          {/*            <PaginationLink*/}
-          {/*              href="#"*/}
-          {/*              isActive={currentPage === i + 1}*/}
-          {/*              onClick={() => setCurrentPage(i + 1)}*/}
-          {/*              className={`rounded-md ${currentPage === i + 1*/}
-          {/*                ? 'bg-blue-600 text-white'*/}
-          {/*                : 'hover:bg-blue-100 hover:text-blue-700'*/}
-          {/*              } transition-all`}*/}
-          {/*            >*/}
-          {/*              {i + 1}*/}
-          {/*            </PaginationLink>*/}
-          {/*          </PaginationItem>*/}
-          {/*        ))}*/}
+        {/*        {[...Array(totalPages)].map((_, i) => (*/}
+        {/*          <PaginationItem key={i}>*/}
+        {/*            <PaginationLink*/}
+        {/*              href="#"*/}
+        {/*              isActive={currentPage === i + 1}*/}
+        {/*              onClick={() => setCurrentPage(i + 1)}*/}
+        {/*              className={`rounded-md ${currentPage === i + 1*/}
+        {/*                ? 'bg-blue-600 text-white'*/}
+        {/*                : 'hover:bg-blue-100 hover:text-blue-700'*/}
+        {/*              } transition-all`}*/}
+        {/*            >*/}
+        {/*              {i + 1}*/}
+        {/*            </PaginationLink>*/}
+        {/*          </PaginationItem>*/}
+        {/*        ))}*/}
 
-          {/*        <PaginationItem>*/}
-          {/*          <PaginationNext*/}
-          {/*            href="#"*/}
-          {/*            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}*/}
-          {/*            className="hover:bg-blue-100 transition-all"*/}
-          {/*          />*/}
-          {/*        </PaginationItem>*/}
-          {/*      </PaginationContent>*/}
-          {/*    </Pagination>*/}
-          {/*  </div>*/}
-          {/*)}*/}
-        </Card>
+        {/*        <PaginationItem>*/}
+        {/*          <PaginationNext*/}
+        {/*            href="#"*/}
+        {/*            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}*/}
+        {/*            className="hover:bg-blue-100 transition-all"*/}
+        {/*          />*/}
+        {/*        </PaginationItem>*/}
+        {/*      </PaginationContent>*/}
+        {/*    </Pagination>*/}
+        {/*  </div>*/}
+        {/*)}*/}
+      </Card>
 
-        {/* Dialogs */}
-        {openDialog && dialogLabel === 'Mark Inactive' && (
-          <MarkServiceInactive open={openDialog} onClose={closeDialog} />
-        )}
+      {/* Dialogs */}
+      {openDialog && dialogLabel === 'Mark Inactive' && (
+        <MarkServiceInactive open={openDialog} onClose={closeDialog} serviceId={serviceId} />)}
 
-        {openDialog && dialogLabel === 'Remove Service' && (
-          <RemoveService open={openDialog} onClose={closeDialog} />
-        )}
+      {openArchiveServiceDialog && (
+        <ArchiveService open={openArchiveServiceDialog} onClose={closeArchiveServiceDialog} counterId-{counter?.id} serviceId={serviceId} onSuccess={()=>{
+          setReload(true)
+        }}/>
+      )}
 
-        {addServiceDialog && (
-          <AddService open={addServiceDialog} onClose={closeAddServiceDialog} onSuccess = {()=>{
-            setReload(true)
-            setAddServiceDialog(false)
-          }} />
-        )
+      {addServiceDialog && (<AddService open={addServiceDialog} onClose={closeAddServiceDialog} onSuccess={() => {
+        setReload(true)
+        setAddServiceDialog(false)
+      }} />)}
 
-        }
+      {openOpenCounterDialog && (
+        <OpenCounter open={openOpenCounterDialog} onClose={closeOpenCounterDialog} counter={counter}
+                     onSuccess={() => {
+                       setReload(true)
+                     }} />)}
 
-      </div>
+      {openCloseCounterDialog && (
+        <CloseCounter open={openCloseCounterDialog} onClose={closeCloseCounterDialog} counter={counter}
+                      onSuccess={() => {
+                        setReload(true)
+                      }} />)}
+
     </div>
-  )
+  </div>)
 }
 
 export default ManageCounterPage

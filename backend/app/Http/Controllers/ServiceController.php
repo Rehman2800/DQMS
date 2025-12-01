@@ -239,6 +239,7 @@ class ServiceController extends Controller
     public function getBranchServices(string $branchId)
     {
         try {
+
             $branch = Branch::with('services')->find($branchId);
             if (!$branch) {
                 return response()->json([
@@ -267,6 +268,7 @@ class ServiceController extends Controller
             ], 500);
         }
     }
+
 
     public function getBranchArchivedServices(string $branchId)
     {
@@ -326,7 +328,9 @@ class ServiceController extends Controller
     public function getCitiesHavingService($serviceId)
     {
         $branches = Branch::whereHas('services', function ($q) use ($serviceId) {
-            $q->where('status', 'active')->where('service_id', $serviceId);
+            $q->where('branch_service.service_id', $serviceId)
+                ->where('branch_service.status', 'active')
+                ->whereNull('branch_service.deleted_at');
         })
             ->get();
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Branch;
 use App\Models\Counter;
 use App\Models\Service;
+use http\Env\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -113,6 +114,35 @@ class CounterController extends Controller
     }
 
 
+    public function updateCounterStatus(string $counterId, Request $request)
+    {
+        $counter = Counter::find($counterId);
+        if (!$counter) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Counter does not exist',
+            ], 404);
+        }
+
+        if ($request->status === 'active') {
+            $counter->status = 'active';
+            $counter->save();
+        } else if ($request->status === 'inactive') {
+            $counter->status = 'inactive';
+            $counter->save();
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid status data'
+            ], 403);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Status updated successfully'
+        ], 200);
+    }
+
     public function archive(string $id)
     {
         try {
@@ -141,7 +171,8 @@ class CounterController extends Controller
         }
     }
 
-    public function restore(string $id)
+    public
+    function restore(string $id)
     {
         try {
             $counter = Counter::withTrashed()->find($id);
@@ -179,7 +210,8 @@ class CounterController extends Controller
     }
 
 //GET APIs
-    public function getBranchCounters(int $branchId)
+    public
+    function getBranchCounters(int $branchId)
     {
         try {
             $counterList = Counter::with('services')->where('branch_id', $branchId)->get();
@@ -204,7 +236,8 @@ class CounterController extends Controller
         }
     }
 
-    public function getCounterById(int $id)
+    public
+    function getCounterById(int $id)
     {
         try {
             $counter = Counter::find($id);
@@ -228,7 +261,8 @@ class CounterController extends Controller
         }
     }
 
-    public function getCounterServices($counterId)
+    public
+    function getCounterServices($counterId)
     {
         $counter = Counter::with('services')->find($counterId);
 
@@ -244,7 +278,8 @@ class CounterController extends Controller
         ], 200);
     }
 
-    public function getServicesNotInCounter($branchId, $counterId)
+    public
+    function getServicesNotInCounter($branchId, $counterId)
     {
         try {
             $branch = Branch::with('services')->find($branchId);
@@ -295,7 +330,8 @@ class CounterController extends Controller
     }
 
 
-    public function addService(string $counterId, string $serviceId)
+    public
+    function addService(string $counterId, string $serviceId)
     {
         try {
             $counter = Counter::with('services')->find($counterId);
@@ -339,7 +375,8 @@ class CounterController extends Controller
     }
 
 
-    public function getAvailableCountersForBooking($branchId, $serviceId) {
+    public function getAvailableCountersForBooking($branchId, $serviceId)
+    {
         $branch = Branch::find($branchId);
 
         $counters = Counter::where('branch_id', $branchId)->where('status', 'active')->whereHas('services', function ($q) use ($serviceId) {
@@ -350,4 +387,18 @@ class CounterController extends Controller
             'counters' => $counters
         ]);
     }
+
+    public function archiveService(string $serviceId, string $counterId)
+    {
+        $counter = Counter::find($counterId);
+        if (!$counter) {
+            return response()->json([
+                'message' => 'Counter not found',
+                'status' => false,
+            ], 404);
+        }
+
+        $counter_service = $counter->services();
+    }
+
 }

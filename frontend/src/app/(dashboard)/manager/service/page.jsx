@@ -22,24 +22,29 @@ import RestoreService from '@/app/(dashboard)/manager/service/dialog/RestoreServ
 
 
 export default function Page() {
+  const user = JSON.parse(localStorage.getItem('user'));
+  const branchId = user.employees.branch_id;
+
+  console.log(branchId)
   const [reload, setReload] = useState(false)
-  const branchId = 2
   const [serviceId, setServiceId] = useState()
 
   const [services, setServices] = useState([])
+
   const getServices = async () => {
     try {
+      console.log("Branch ID: ", branchId)
       const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/branch/service/${branchId}`)
       setServices(res.data.services)
-      console.log(res)
+      console.log("Services in Branch: ",res)
     } catch (error) {
-      toast.error(error.response.data.message)
+      toast.error(error?.response?.data?.message)
     }
   }
 
   useEffect(() => {
     getServices()
-  }, [])
+  }, [branchId])
 
   useEffect(() => {
     getServices()
@@ -49,11 +54,12 @@ export default function Page() {
   const [search, setSearch] = useState('')
   const [filteredServices, setFilter] = useState([])
   useEffect(() => {
+    console.log("Services in Filter: ", services);
     if (!search) {
       setFilter(services)
     } else {
       setFilter(services?.filter(service =>
-        service?.code?.toLowerCase().includes(search) ||
+        service?.code?.toLowerCase().includes(search.toLowerCase()) ||
         service?.name?.toLowerCase().includes(search.toLowerCase())
       ))
     }
