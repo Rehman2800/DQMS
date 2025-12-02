@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Branch;
 use App\Models\Counter;
 use App\Models\Service;
-use http\Env\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -17,14 +16,10 @@ class CounterController extends Controller
         //
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+
     public function create(Request $request, int $branch_id)
     {
-//        return response()->json([
-//            'branch_id' => $branch_id
-//        ],200);
+
         $last_counter = Counter::where('branch_id', $branch_id)->max('number');
 
         $new_counter_number = $last_counter ? $last_counter + 1 : 1;
@@ -171,8 +166,7 @@ class CounterController extends Controller
         }
     }
 
-    public
-    function restore(string $id)
+    public function restore(string $id)
     {
         try {
             $counter = Counter::withTrashed()->find($id);
@@ -210,10 +204,10 @@ class CounterController extends Controller
     }
 
 //GET APIs
-    public
-    function getBranchCounters(int $branchId)
+    public function getBranchCounters(int $branchId)
     {
         try {
+
             $counterList = Counter::with('services')->where('branch_id', $branchId)->get();
 
             if ($counterList->isEmpty()) {
@@ -228,16 +222,16 @@ class CounterController extends Controller
                 'counter' => $counterList
             ], 200);
 
-        } catch (\Exception) {
+        } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Server error'
+                'message' => 'Server error',
+                'error' => $e->getMessage()
             ], 500);
         }
     }
 
-    public
-    function getCounterById(int $id)
+    public function getCounterById(int $id)
     {
         try {
             $counter = Counter::find($id);
@@ -261,8 +255,7 @@ class CounterController extends Controller
         }
     }
 
-    public
-    function getCounterServices($counterId)
+    public function getCounterServices($counterId)
     {
         $counter = Counter::with('services')->find($counterId);
 
@@ -278,8 +271,7 @@ class CounterController extends Controller
         ], 200);
     }
 
-    public
-    function getServicesNotInCounter($branchId, $counterId)
+    public function getServicesNotInCounter($branchId, $counterId)
     {
         try {
             $branch = Branch::with('services')->find($branchId);
@@ -330,8 +322,7 @@ class CounterController extends Controller
     }
 
 
-    public
-    function addService(string $counterId, string $serviceId)
+    public function addService(string $counterId, string $serviceId)
     {
         try {
             $counter = Counter::with('services')->find($counterId);
@@ -380,7 +371,7 @@ class CounterController extends Controller
         $branch = Branch::find($branchId);
 
         $counters = Counter::where('branch_id', $branchId)->where('status', 'active')->whereHas('services', function ($q) use ($serviceId) {
-            $q->where('status', 'active')->where('service_id', $serviceId);
+            $q->where('service_status', 'active')->where('service_id', $serviceId);
         })->get();
 
         return response()->json([
@@ -399,6 +390,36 @@ class CounterController extends Controller
         }
 
         $counter_service = $counter->services();
+    }
+
+
+    // Updates Service Status in Counter
+    public function changeStatus($counterId, $serviceId, Request $request)
+    {
+        $counter = Counter::with('services')->find($counterId);
+        if (!$counter) {
+            return response()->json([
+                'message' => 'Counter not found',
+                'status' => false,
+            ], 404);
+        }
+
+        if (!in_array($request->status, ['active', 'inactive'])) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid status field',
+            ], 403);
+        }
+
+        $counter->services()->updateExistingPivot($serviceId, [
+            'service_status' => $request->status
+        ]);
+
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Status updated successfully',
+        ], 200);
     }
 
 }

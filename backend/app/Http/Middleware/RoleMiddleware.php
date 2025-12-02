@@ -21,7 +21,7 @@ class RoleMiddleware
     {
         $userRole = '';
 
-        $user = Auth::user();
+        $user = Auth::user()->load('employees');
 
         // 1. Check for Authentication
         if (!$user) {
@@ -34,14 +34,14 @@ class RoleMiddleware
 
         // 2. Determine the User's Role
         if ($user->is_employee == false) {
-            $userRole = 'user'; 
+            $userRole = 'user';
         } else {
             // Check employee role via the employee relationship
-            if ($user->employee->role == 'admin') {
+            if ($user->employees->role == 'admin') {
                 $userRole = 'admin';
-            } else if ($user->employee->role == 'manager') {
+            } else if ($user->employees->role == 'manager') {
                 $userRole = 'manager';
-            } else if ($user->employee->role == 'service_agent') {
+            } else if ($user->employees->role == 'service_agent') {
                 $userRole = 'service_agent';
             }
             // Add a default case for employees if their role isn't explicitly listed

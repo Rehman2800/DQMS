@@ -14,7 +14,7 @@ const MapView = dynamic(() => import('@/app/(dashboard)/admin/dialog/MapView.jsx
 })
 
 export default function MapDialog({ open, onClose, onSelectLocation, defaultPosition }) {
-  const [selectedPosition, setSelectedPosition] = useState(defaultPosition || [31.5204, 74.3587])
+  const [selectedPosition, setSelectedPosition] = useState(defaultPosition || [31.486430459056816, 74.33349609375001])
 
   const handleLocationSelect = (pos) => {
     setSelectedPosition(pos)

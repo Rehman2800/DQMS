@@ -1,0 +1,56 @@
+'use client'
+
+import React, { useState } from 'react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@components/ui/alert-dialog.jsx'
+import { toast } from 'sonner'
+import axios from 'axios'
+
+export default function MarkServiceInactive({ open, onClose, serviceId, counter, onSuccess }) {
+
+  const [status,setStatus] = useState({status : 'inactive'});
+  const markInActive = async () => {
+    try {
+
+      const res = await axios.patch(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/change/service/status/${counter.id}/${serviceId}`, status)
+      console.log(res)
+      if (res.data.status === true) {
+        toast.success(res.data.message)
+        onSuccess()
+      }
+    } catch (error) {
+      console.log(error)
+      toast.error(error.response.data.message)
+    }
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={onClose}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Make service inactive</AlertDialogTitle>
+          <AlertDialogDescription>
+            Are you sure you want to deactivate this service?
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={onClose}>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={async () => {
+            await markInActive()
+            onClose()
+          }}>
+            Confirm
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}

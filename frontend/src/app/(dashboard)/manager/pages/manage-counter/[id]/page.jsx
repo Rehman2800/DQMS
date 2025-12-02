@@ -2,20 +2,19 @@
 
 import React, { useEffect, useState } from 'react'
 import CustomCard from '@views/card-basic/CustomCard.jsx'
-import Table from '@views/dashboard/Table.jsx'
 import { Cog, Activity, ShieldX, EllipsisVertical } from 'lucide-react'
-import MarkServiceInactive from '@/app/(dashboard)/manager/service/dialog/MarkServiceInactive.jsx'
-import RemoveService from '@/app/(dashboard)/manager/dialog/RemoveService.jsx'
 import { Button } from '@mui/material'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from '@components/ui/dropdown-menu.jsx'
 import Card from '@mui/material/Card'
 import axios from 'axios'
-import { useParams } from 'next/navigation'
-import AddService from '@/app/(dashboard)/manager/counter/dialog/AddService.jsx'
 import axiosAuth from '@/lib/axios.js'
-import { toast } from 'sonner'
+import { useParams } from 'next/navigation'
+
+import AddService from '@/app/(dashboard)/manager/counter/dialog/AddService.jsx'
+import ActiveService from '@/app/(dashboard)/manager/counter/dialog/ActiveService.jsx'
+import InActiveService from '@/app/(dashboard)/manager/counter/dialog/InActiveService.jsx'
 import OpenCounter from '@/app/(dashboard)/manager/dialog/OpenCounter.jsx'
 import CloseCounter from '@/app/(dashboard)/manager/dialog/CloseCounter.jsx'
 import ArchiveService from '@/app/(dashboard)/manager/dialog/ArchiveService.jsx'
@@ -70,6 +69,16 @@ const ManageCounterPage = () => {
   const [openArchiveServiceDialog, setOpenArchiveServiceDialog] = useState(false)
   const closeArchiveServiceDialog = () => {
     setOpenArchiveServiceDialog(false)
+  }
+
+  const [activeServiceDialog, setActiveServiceDialog] = useState(false)
+  const closeActiveServiceDialog = () => {
+    setActiveServiceDialog(false)
+  }
+
+  const [inActiveServiceDialog, setInActiveServiceDialog] = useState(false)
+  const closeInActiveServiceDialog = () => {
+    setInActiveServiceDialog(false)
   }
 
   const [addServiceDialog, setAddServiceDialog] = useState(false)
@@ -219,15 +228,27 @@ const ManageCounterPage = () => {
                     className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
                   >
                     {/* Active / Inactive Toggle */}
-                    <DropdownMenuItem
-                      className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                      onClick={() => {
-                        setOpenDialog(true)
-                        setServiceId(service?.pivot?.service_id)
-                      }}
-                    >
-                      {service?.pivot?.service_status === 'active' ? 'Mark Inactive' : 'Mark Active'}
-                    </DropdownMenuItem>
+                    {
+                      service?.pivot?.service_status === 'active'
+                        ?
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setInActiveServiceDialog(true)
+                            setServiceId(service.id)
+                          }}
+                          className=" w-full rounded-lg px-3 py-2 text-sm cursor-pointer">
+                          Mark Inactive
+                        </DropdownMenuItem>
+                        :
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setActiveServiceDialog(true)
+                            setServiceId(service.id)
+                          }}
+                          className=" w-full rounded-lg px-3 py-2 text-sm cursor-pointer">
+                          Mark Active
+                        </DropdownMenuItem>
+                    }
 
                     {/* Archive */}
                     <DropdownMenuItem
@@ -289,14 +310,25 @@ const ManageCounterPage = () => {
       </Card>
 
       {/* Dialogs */}
-      {openDialog && dialogLabel === 'Mark Inactive' && (
-        <MarkServiceInactive open={openDialog} onClose={closeDialog} serviceId={serviceId} />)}
+
+      {activeServiceDialog && (
+        <ActiveService open={activeServiceDialog} onClose={closeActiveServiceDialog} serviceId={serviceId} counter={counter}
+                       onSuccess={() => {
+                         setReload(true)
+                       }} />)}
+
+      {inActiveServiceDialog && (
+        <InActiveService open={inActiveServiceDialog} onClose={closeInActiveServiceDialog} serviceId={serviceId} counter={counter}
+                         onSuccess={() => {
+                           setReload(true)
+                         }} />)}
 
       {openArchiveServiceDialog && (
-        <ArchiveService open={openArchiveServiceDialog} onClose={closeArchiveServiceDialog} counterId-{counter?.id} serviceId={serviceId} onSuccess={()=>{
-          setReload(true)
-        }}/>
-      )}
+        <ArchiveService open={openArchiveServiceDialog} onClose={closeArchiveServiceDialog} counterId={counter?.id}
+                        serviceId={serviceId}
+                        onSuccess={() => {
+                          setReload(true)
+                        }} />)}
 
       {addServiceDialog && (<AddService open={addServiceDialog} onClose={closeAddServiceDialog} onSuccess={() => {
         setReload(true)

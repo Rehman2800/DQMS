@@ -5,10 +5,9 @@ use App\Http\Controllers\CounterController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\TokenController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\RoleController;
+
 
 
 Route::prefix('user')->group(function () {
@@ -52,7 +51,7 @@ Route::prefix('branch')->group(function () {
     Route::patch('/archive/{id}', [BranchController::class, 'archive']);
     Route::patch('/restore/{id}', [BranchController::class, 'restore']);
 
-    Route::get('/getbranches', [BranchController::class, 'getBranches']);
+    Route::middleware(['auth:sanctum', 'role:admin'])->get('/getbranches', [BranchController::class, 'getBranches']);
     Route::get('/getbranch/{id}', [BranchController::class, 'getBranchById']);
     Route::get('/get/archived/branches', [BranchController::class, 'getArchivedBranches']);
     Route::get('/get/branches/without/managers', [BranchController::class, 'getBranchesWithoutManagers']);
@@ -97,6 +96,7 @@ Route::prefix('counter')->group(function () {
     Route::get('/get/missing/services/{branchId}/{counterId}', [CounterController::class, 'getServicesNotInCounter']);
     Route::get('/get/available/counters/{branchId}/{serviceId}', [CounterController::class, 'getAvailableCountersForBooking']);
     Route::patch('/add/service/{counterId}/{serviceId}', [CounterController::class, 'addService']);
+    Route::patch('/change/service/status/{counterId}/{serviceId}', [CounterController::class, 'changeStatus']);
 
 
 });

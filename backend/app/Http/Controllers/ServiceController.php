@@ -334,7 +334,6 @@ class ServiceController extends Controller
         })
             ->get();
 
-
         if (!$branches) {
             return response()->json([
                 'message' => 'Branch does not exist',
@@ -351,14 +350,14 @@ class ServiceController extends Controller
 
     public function getServicesNotBooked($userId)
     {
-        $services = Service::get();
+        $services = Service::with(['branches', 'counters'])->get();
+
+
         $tokens = Token::where('user_id', $userId)
             ->whereIn('status', ['inprogress', 'waiting'])
             ->get();
 
 
-// Converts the PHP array into a Laravel Collection, which lets you use methods like pluck(), map(), etc.
-// Converts the collection back into a plain PHP array
 
         $tokenServiceIds = collect($tokens)->pluck('service_id')->toArray();
 

@@ -221,7 +221,7 @@ export default function Sidebar() {
                   icon={<ListChecks size={16} />}
                   items={[
                     { label: 'Summary', href: '/manager/counter', icon: <ListIcon size={14} /> },
-                    { label: 'Add Counter', href: '/manager/form/add-counter', icon: <Plus size={14} /> }
+                    { label: 'Add Counter', href: '/manager/counter/form/add-counter', icon: <Plus size={14} /> }
                   ]}
                 />
 
