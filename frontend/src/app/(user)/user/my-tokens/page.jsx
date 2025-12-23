@@ -7,10 +7,10 @@ import { useEffect, useState } from 'react'
 
 export default function BasicCard() {
 
-  const userCookies = Cookies.get('user');
-  const user = userCookies ? JSON.parse(userCookies) : null;
+  const userCookies = Cookies.get('user')
+  const user = userCookies ? JSON.parse(userCookies) : null
   const userId = user ? user.id : null
-
+  console.log('USER ID: ', userId)
   const [tokens, setTokens] = useState([])
   const getTokens = async () => {
     try {

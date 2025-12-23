@@ -15,17 +15,24 @@ import {
 } from '@components/ui/dropdown-menu.jsx'
 import Link from 'next/link.js'
 import Card from '@mui/material/Card'
+import Cookies from 'js-cookie'
 import { useEffectOnce } from 'react-use'
 
 
 const Page = () => {
-  const branchId = 1
+  const [user,setUser] = useState()
+  useEffect(() => {
+    setUser(JSON.parse(Cookies.get('user')))
+  }, [])
 
   const [clients, setClients] = useState([])
 
   const getRedirectedClients = async () => {
+    if (!user)
+      return
+
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/redirected/${branchId}`)
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/redirected/${user?.employees?.branch_id}`)
       console.log(res)
       if (res.data.status === true) {
         setClients(res.data.token)
@@ -37,7 +44,7 @@ const Page = () => {
 
   useEffect(() => {
     getRedirectedClients()
-  }, [])
+  }, [user])
 
 
   const [triggerRefresh, setTriggerRefresh] = useState(false);

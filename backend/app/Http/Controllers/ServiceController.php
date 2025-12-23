@@ -352,12 +352,9 @@ class ServiceController extends Controller
     {
         $services = Service::with(['branches', 'counters'])->get();
 
-
         $tokens = Token::where('user_id', $userId)
             ->whereIn('status', ['inprogress', 'waiting'])
             ->get();
-
-
 
         $tokenServiceIds = collect($tokens)->pluck('service_id')->toArray();
 

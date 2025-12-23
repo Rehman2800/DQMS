@@ -4,20 +4,30 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios';
 import { useParams } from 'next/navigation';
 import RedirectCard from './RedirectCard';
-
+import Cookies from 'js-cookie'
 
 
 function page() {
 
-    const branchId = 1;
+  const [user,setUser] = useState();
+  useEffect(() => {
+    try {
+      setUser(JSON.parse(Cookies.get('user')))
+    } catch (e) {
+      setUser(null)
+    }
+  }, [])
+
     const params = useParams();
     const tokenId = params.id;
 
-
     const [counters, setCounters] = useState([]);
     const getCountersToRedirect = async () => {
+      if (!user) {
+        return
+      }
         try {
-            const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/redirected/token/counters/${branchId}/${tokenId}`);
+            const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/redirected/token/counters/${user?.employees?.branch_id}/${tokenId}`);
             console.log("Response", res);
             setCounters(res.data.counters);
 
@@ -28,7 +38,7 @@ function page() {
 
     useEffect(() => {
         getCountersToRedirect();
-    }, [])
+    }, [user])
 
 
     return (

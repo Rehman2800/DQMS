@@ -16,10 +16,20 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import axios from 'axios'
 import { toast } from 'sonner'
+import Cookies from 'js-cookie'
+
 
 export default function BookToken({ open, onClose, counterId }) {
-  const user = JSON.parse(localStorage.getItem('user'));
-  const userId = user.id
+  const userCookie = Cookies.get('user');
+  const [user,setUser] = useState()
+  useEffect(() => {
+    try {
+      setUser(JSON.parse(userCookie))
+    } catch(e) {
+      setUser(null);
+    }
+  }, [])
+
 
   const [stored, setStored] = useState(null)
 
@@ -34,7 +44,7 @@ export default function BookToken({ open, onClose, counterId }) {
 
   const bookToken = async () => {
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/create/${stored.branch}/${counterId}/${stored.service}/${userId}`)
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/create/${stored.branch}/${counterId}/${stored.service}/${user?.id}`)
       if (res.data.status === true) {
         toast.success("Token booked successfully")
       }
@@ -91,7 +101,7 @@ export default function BookToken({ open, onClose, counterId }) {
               Cancel
             </AlertDialogCancel>
 
-            <Link href="/my-tokens" className="w-full sm:w-auto">
+            <Link href="/user/my-tokens" className="w-full sm:w-auto">
               <AlertDialogAction
                 onClick={async () => {
                   onClose()

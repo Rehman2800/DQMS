@@ -16,13 +16,17 @@ import {
 } from '@components/ui/dropdown-menu.jsx'
 import Card from '@mui/material/Card'
 import axios from 'axios'
+import Cookies from 'js-cookie'
 
 export default function Page() {
-  const user = JSON.parse(localStorage.getItem('user'))
+  const user = JSON.parse(Cookies.get('user'))
   const branchId = user.employees.branch_id
 
   const [counters, setCounters] = useState([])
   const getCounters = async () => {
+    if (!branchId)
+      return
+
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounters/${branchId}`)
       console.log(res)

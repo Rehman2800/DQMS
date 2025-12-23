@@ -18,9 +18,13 @@ import Cookies from 'js-cookie'
 
 const Navbar = () => {
 
-  const userCookie = Cookies.get('user');
-  const user = userCookie ? JSON.parse(userCookie) : null;
-  console.log(user);
+  const [user, setUser] = useState()
+  useEffect(() => {
+    const userCookie = Cookies.get('user')
+    setUser(userCookie ? JSON.parse(userCookie) : null)
+  }, [])
+
+  console.log(user)
 
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -46,12 +50,12 @@ const Navbar = () => {
               Home
             </li>
           </Link>
-          <Link href="/my-tokens">
+          <Link href="/user/my-tokens">
             <li className="cursor-pointer hover:text-indigo-600 transition-colors">
               My Tokens
             </li>
           </Link>
-          <Link href="/book-token">
+          <Link href="/user/book-token">
             <li className="cursor-pointer hover:text-indigo-600 transition-colors">
               Book Token
             </li>
@@ -91,10 +95,10 @@ const Navbar = () => {
             <Link href="/" onClick={() => setMenuOpen(false)}>
               <li className="hover:text-indigo-600 transition-colors">Home</li>
             </Link>
-            <Link href="/my-tokens" onClick={() => setMenuOpen(false)}>
+            <Link href="/user/my-tokens" onClick={() => setMenuOpen(false)}>
               <li className="hover:text-indigo-600 transition-colors">My Tokens</li>
             </Link>
-            <Link href="/book-token" onClick={() => setMenuOpen(false)}>
+            <Link href="/user/book-token" onClick={() => setMenuOpen(false)}>
               <li className="hover:text-indigo-600 transition-colors">Book Token</li>
             </Link>
           </ul>

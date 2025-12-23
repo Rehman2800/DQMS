@@ -91,7 +91,7 @@ export default function CancelToken({ open, onClose, token, refresh }) {
               Close
             </AlertDialogCancel>
 
-            <Link href="/my-tokens" className="w-full sm:w-auto">
+            <Link href="/user/my-tokens" className="w-full sm:w-auto">
               <AlertDialogAction
                 onClick={() => {
                   onClose()

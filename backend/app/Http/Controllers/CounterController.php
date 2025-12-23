@@ -19,27 +19,19 @@ class CounterController extends Controller
 
     public function create(Request $request, int $branch_id)
     {
-
         $last_counter = Counter::where('branch_id', $branch_id)->max('number');
-
-        $new_counter_number = $last_counter ? $last_counter + 1 : 1;
+        $new_counter_number = ($last_counter ?? 0) + 1;
 
         try {
-            $validator = $request->validate([
-                'location' => 'string|max:100'
+            $validatedData = $request->validate([
+                'location' => 'nullable|string|max:100'
             ]);
-
-            if (!$validator) {
-                return response()->json([
-                    'status' => 'false',
-                    'message' => 'Invalid location field'
-                ], 400);
-            }
 
             $counter = Counter::create([
                 'number' => $new_counter_number,
                 'status' => 'inactive',
-                'location' => $request->location,
+                // If location is missing, it will default to null
+                'location' => $validatedData['location'] ?? null,
                 'branch_id' => $branch_id,
             ]);
 
@@ -49,15 +41,20 @@ class CounterController extends Controller
                 'counter' => $counter
             ], 200);
 
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation error',
+                'errors' => $e->errors()
+            ], 422);
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Failed to create counter due to server error',
+                'message' => 'Failed to create counter',
                 'error' => $e->getMessage()
             ], 500);
         }
     }
-
     public function update(Request $request, string $id)
     {
         try {
@@ -369,6 +366,12 @@ class CounterController extends Controller
     public function getAvailableCountersForBooking($branchId, $serviceId)
     {
         $branch = Branch::find($branchId);
+        if (!$branch) {
+            return response()->json([
+                'message' => 'Branch does not exist',
+                'status' => false
+            ], 404);
+        }
 
         $counters = Counter::where('branch_id', $branchId)->where('status', 'active')->whereHas('services', function ($q) use ($serviceId) {
             $q->where('service_status', 'active')->where('service_id', $serviceId);
@@ -422,4 +425,33 @@ class CounterController extends Controller
         ], 200);
     }
 
+    public function getNewCounterNumber(string $branchId)
+    {
+        $branch = Branch::find($branchId);
+        if (!$branch) {
+            return response()->json([
+                'message' => 'Branch does not exist',
+                'status' => false
+            ], 404);
+        }
+
+        $maxNumber = Counter::where('branch_id', $branchId)->max('number');
+
+        if (!$maxNumber) {
+            return response()->json([
+                'counter_no' => 1,
+                'branch' => $branch,
+                'status' => true
+            ], 200);
+        } else {
+            return response()->json([
+                'counter_no' => $maxNumber + 1,
+                'branch' => $branch,
+                'status' => true
+            ], 200);
+        }
+    }
+
 }
+
+

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->id();
             $table->smallInteger('number');
             $table->enum('status',['active','inactive'])->default('inactive');
-            $table->string('location', 100);
+            $table->string('location', 100)->nullable();
             $table->foreignIdFor(Branch::class)->constrained()->cascadeOnDelete();
             $table->unique(['number', 'branch_id']);
             $table->softDeletes();

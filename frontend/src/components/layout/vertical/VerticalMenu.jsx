@@ -67,7 +67,16 @@ export default function Sidebar() {
 
   const userRoles = ['admin', 'manager', 'serviceAgent']
 
-  const user = JSON.parse(Cookies.get('user'));
+  const userCookie = Cookies.get('user');
+  const [user, setUser] = useState()
+  useEffect(()=>{
+    try {
+      setUser(userCookie ? JSON.parse(userCookie) : null)
+    } catch (e) {
+      setUser(null)
+    }
+  }, [])
+
 
   console.log('User Data: ', user)
 

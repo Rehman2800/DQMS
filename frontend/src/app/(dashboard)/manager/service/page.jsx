@@ -19,11 +19,25 @@ import {
 } from '@components/ui/dropdown-menu.jsx'
 import { toast } from 'sonner'
 import RestoreService from '@/app/(dashboard)/manager/service/dialog/RestoreService.jsx'
-
+import Cookies from 'js-cookie'
 
 export default function Page() {
-  const user = JSON.parse(localStorage.getItem('user'));
-  const branchId = user.employees.branch_id;
+  const [user,setUser] = useState()
+
+  useEffect(()=>{
+    const userCookie = Cookies.get('user');
+    try {
+      setUser(JSON.parse(userCookie))
+    } catch (e) {
+      setUser(null)
+    }
+  }, [])
+
+  const [branchId, setBranchId] = useState()
+  useEffect(() => {
+    setBranchId(user?.employees?.branch_id)
+  }, [user])
+
 
   console.log(branchId)
   const [reload, setReload] = useState(false)
@@ -32,6 +46,9 @@ export default function Page() {
   const [services, setServices] = useState([])
 
   const getServices = async () => {
+    if (!branchId)
+      return
+
     try {
       console.log("Branch ID: ", branchId)
       const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/branch/service/${branchId}`)
@@ -315,3 +332,6 @@ export default function Page() {
     </div>
   )
 }
+
+
+// {%22id%22:2%2C%22first_name%22:%22Abdul%22%2C%22last_name%22:%22Moeez%22%2C%22email%22:%22manager01@gmail.com%22%2C%22gender%22:%22male%22%2C%22date_of_birth%22:%221990-01-01%22%2C%22phone_number%22:%22+92%20300123456789%22%2C%22location%22:%22Lahore%22%2C%22address%22:%22Street#3%22%2C%22profile_pic%22:null%2C%22is_employee%22:1%2C%22status%22:%22online%22%2C%22email_verified_at%22:null%2C%22deleted_at%22:null%2C%22created_at%22:%222025-12-02T06:22:54.000000Z%22%2C%22updated_at%22:%222025-12-02T06:22:54.000000Z%22%2C%22employees%22:{%22id%22:2%2C%22role%22:%22manager%22%2C%22user_id%22:2%2C%22branch_id%22:1%2C%22counter_id%22:null%2C%22deleted_at%22:null%2C%22created_at%22:%222025-12-02T06:22:59.000000Z%22%2C%22updated_at%22:%222025-12-02T06:22:59.000000Z%22}}

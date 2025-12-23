@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from 'react'
 import Link from "next/link";
 import { Button } from "@mui/material";
 import { ArrowForward } from "@mui/icons-material";
@@ -14,17 +14,16 @@ export default function Page() {
 
   const userCookie = Cookies.get('user');
   const [user, setUser] = useState();
-  try {
-    setUser(JSON.parse(userCookie));
-  } catch (error) {
-    console.log(error);
-  }
-
+  useEffect(() => {
+    try {
+      setUser(JSON.parse(userCookie));
+    } catch (error) {
+      console.log(error);
+    }
+  }, [])
 
   return (
     <div className="relative min-h-screen w-full bg-gradient-to-br from-[#eef2ff] via-[#e0e7ff] to-[#dbeafe] flex items-center justify-center overflow-hidden px-4">
-
-
       <motion.div
         animate={{ y: [0, 15, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
@@ -67,7 +66,7 @@ export default function Page() {
 
         </motion.div>
 
-        <Link href="/book-token">
+        <Link href="/user/book-token">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

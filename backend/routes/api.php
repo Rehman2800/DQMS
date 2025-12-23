@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 
 
-
 Route::prefix('user')->group(function () {
 
     Route::post('/create', [UserController::class, 'create']);
@@ -97,7 +96,7 @@ Route::prefix('counter')->group(function () {
     Route::get('/get/available/counters/{branchId}/{serviceId}', [CounterController::class, 'getAvailableCountersForBooking']);
     Route::patch('/add/service/{counterId}/{serviceId}', [CounterController::class, 'addService']);
     Route::patch('/change/service/status/{counterId}/{serviceId}', [CounterController::class, 'changeStatus']);
-
+    Route::get('/new/counter/number/{branchId}', [CounterController::class, 'getNewCounterNumber']);
 
 });
 

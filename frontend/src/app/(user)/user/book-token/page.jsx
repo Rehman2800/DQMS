@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@components/ui/card.jsx'
+import { Button } from '@components/ui/button.jsx'
 import { motion } from 'framer-motion'
 import { ArrowRight, ArrowLeft, X } from 'lucide-react'
 import axios from 'axios'
@@ -12,12 +12,9 @@ import Cookies from 'js-cookie'
 export default function TokenBookingUI() {
 
   const [user, setUser] = useState();
-  const [userId, setUserId] = useState();
   useEffect(() => {
     setUser(JSON.parse(Cookies.get('user')));
-    setUserId(user ? user.id : null);
   }, []);
-
 
   const navigate = useRouter()
 
@@ -36,9 +33,13 @@ export default function TokenBookingUI() {
 
   const [services, setServices] = useState([])
   const getServices = async () => {
-    setLoadingServices(true)
+    if (!user) {
+      setLoadingServices(true)
+      return
+    }
+
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/services/not-booked/${userId}`)
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/services/not-booked/${user?.id}`)
       setServices(res.data.remaining_services)
     } catch (error) {
       console.error(error)
@@ -49,7 +50,7 @@ export default function TokenBookingUI() {
 
   useEffect(() => {
     getServices()
-  }, [])
+  }, [user])
 
   const [cities, setCities] = useState([])
   const getCities = async () => {
@@ -240,7 +241,7 @@ export default function TokenBookingUI() {
                   disabled={!selectedBranch}
                   onClick={() => {
                     sessionStorage.setItem('bookingData', JSON.stringify(data))
-                    navigate.push(`/available-tokens`)
+                    navigate.push(`/user/available-tokens`)
                   }}
                   className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-lg disabled:opacity-50 flex items-center gap-2 font-semibold"
                 >
