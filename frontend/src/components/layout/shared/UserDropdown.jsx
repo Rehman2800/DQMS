@@ -22,6 +22,7 @@ import Button from '@mui/material/Button'
 import axios from 'axios'
 import { toast } from 'sonner'
 import axiosAuth from '@/lib/axios.js'
+import Cookies from 'js-cookie'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -34,7 +35,7 @@ const BadgeContentSpan = styled('span')({
 })
 
 const UserDropdown = () => {
- const user = JSON.parse(localStorage.getItem('user'));
+  const user = JSON.parse(Cookies.get('user'));
 
   // States
   const [open, setOpen] = useState(false)
@@ -52,11 +53,11 @@ const UserDropdown = () => {
   const handleLogout = async () => {
     try {
       const res = await axiosAuth.post('/logout')
-
+      console.log("Response logout: ", res);
       if (res.data.status === true) {
         toast.success('Logged out successfully')
-        localStorage.removeItem('user')
-        localStorage.removeItem('token')
+        Cookies.remove('user')
+        Cookies.remove('token')
         router.push('/login')
       }
     } catch (error) {

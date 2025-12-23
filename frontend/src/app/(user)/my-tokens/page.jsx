@@ -2,12 +2,14 @@
 
 import TokenCard from '@/app/(user)/Component/TokenCard.jsx'
 import axios from 'axios'
+import Cookies from 'js-cookie'
 import { useEffect, useState } from 'react'
 
 export default function BasicCard() {
 
-  const user = JSON.parse(localStorage.getItem('user'));
-  const userId = user.id
+  const userCookies = Cookies.get('user');
+  const user = userCookies ? JSON.parse(userCookies) : null;
+  const userId = user ? user.id : null
 
   const [tokens, setTokens] = useState([])
   const getTokens = async () => {

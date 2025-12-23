@@ -21,22 +21,19 @@ class RoleMiddleware
     {
         $userRole = '';
 
-        $user = Auth::user()->load('employees');
+        $user = Auth::user()->load('employees'); //load will add related employee data. 
 
-        // 1. Check for Authentication
+    
         if (!$user) {
-            // The user is not logged in.
             return response()->json([
                 'status' => false,
                 'message' => 'Unauthenticated'
             ], 401);
         }
 
-        // 2. Determine the User's Role
         if ($user->is_employee == false) {
             $userRole = 'user';
         } else {
-            // Check employee role via the employee relationship
             if ($user->employees->role == 'admin') {
                 $userRole = 'admin';
             } else if ($user->employees->role == 'manager') {
@@ -44,22 +41,16 @@ class RoleMiddleware
             } else if ($user->employees->role == 'service_agent') {
                 $userRole = 'service_agent';
             }
-            // Add a default case for employees if their role isn't explicitly listed
-            // else {
-            //     $userRole = 'employee';
-            // }
         }
 
-        // 3. Check for Authorization
-        // Compare the required role ($role from the route) with the actual user role ($userRole)
+
         if ($role != $userRole) {
             return response()->json([
                 'status' => false,
                 'message' => 'Unauthorised'
-            ], 403); // Use 403 Forbidden for Authorization failures
+            ], 403);
         }
 
-        // If authorized, proceed with the request
         return $next($request);
     }
 }

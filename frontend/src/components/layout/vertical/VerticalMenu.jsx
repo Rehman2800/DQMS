@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import Cookies from 'js-cookie'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -66,11 +67,7 @@ export default function Sidebar() {
 
   const userRoles = ['admin', 'manager', 'serviceAgent']
 
-  const [user, setUser] = useState()
-  useEffect(() => {
-    const userJson = localStorage.getItem('user')
-    setUser(userJson && userJson !== 'undefined' ? JSON.parse(userJson) : null)
-  }, [])
+  const user = JSON.parse(Cookies.get('user'));
 
   console.log('User Data: ', user)
 

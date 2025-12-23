@@ -1,17 +1,25 @@
 'use client'
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Button } from "@mui/material";
 import { ArrowForward } from "@mui/icons-material";
 import { motion } from "framer-motion";
 import Lottie from "lottie-react";
+import Cookies from "js-cookie"
 
 import queueAnimation from "@/animations/queue.json";
 
 export default function Page() {
 
-  const user = JSON.parse(localStorage.getItem('user'));
+  const userCookie = Cookies.get('user');
+  const [user, setUser] = useState();
+  try {
+    setUser(JSON.parse(userCookie));
+  } catch (error) {
+    console.log(error);
+  }
+
 
   return (
     <div className="relative min-h-screen w-full bg-gradient-to-br from-[#eef2ff] via-[#e0e7ff] to-[#dbeafe] flex items-center justify-center overflow-hidden px-4">

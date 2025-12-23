@@ -7,10 +7,17 @@ import { motion } from 'framer-motion'
 import { ArrowRight, ArrowLeft, X } from 'lucide-react'
 import axios from 'axios'
 import { useRouter } from 'next/navigation'
+import Cookies from 'js-cookie'
 
 export default function TokenBookingUI() {
-  const user = JSON.parse(localStorage.getItem('user'));
-  const userId = user.id
+
+  const [user, setUser] = useState();
+  const [userId, setUserId] = useState();
+  useEffect(() => {
+    setUser(JSON.parse(Cookies.get('user')));
+    setUserId(user ? user.id : null);
+  }, []);
+
 
   const navigate = useRouter()
 

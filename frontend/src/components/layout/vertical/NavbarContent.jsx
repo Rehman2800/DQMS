@@ -20,14 +20,12 @@ import { Button } from '@mui/material'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
+import Cookies from 'js-cookie'
+
 const NavbarContent = () => {
   const navigate = useRouter()
-  const [user, setUser] = useState()
-
-  useEffect(() => {
-    const userJson = localStorage.getItem('user')
-    setUser(userJson && userJson !== 'undefined' ? JSON.parse(userJson) : null)
-  }, [])
+  const userCookie = Cookies.get('user');
+  const user = userCookie ? JSON.parse(userCookie) : null
 
   return (
     <nav
@@ -37,10 +35,6 @@ const NavbarContent = () => {
     >
       {/* Left Section */}
       <div className="flex items-center gap-4">
-        {/* Mobile Nav Toggle */}
-        <div className="block lg:hidden">
-          <NavToggle />
-        </div>
 
         {/* Brand / Logo */}
         <i className="ri-stack-line text-indigo-600 text-2xl" />

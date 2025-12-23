@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 // Next Imports
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import Cookies from 'js-cookie'
 
 // MUI Imports
 import Card from '@mui/material/Card'
@@ -89,17 +90,17 @@ const Login = ({ mode }) => {
   useEffect(() => {
     console.log('Logged User: ', loggedUser)
 
-    // Only store if user is defined and not undefined
+
     if (loggedUser) {
-      localStorage.setItem('user', JSON.stringify(loggedUser));
+      Cookies.set('user', JSON.stringify(loggedUser), { expires: 1 });
     } else {
-      localStorage.removeItem('user'); // Or set to null/empty string
+      Cookies.remove('user');
     }
 
     if (token) {
-      localStorage.setItem('token', token)
+      Cookies.set('token', token, { expires: 1 });
     } else {
-      localStorage.removeItem('token')
+      Cookies.remove('token')
     }
 
 
@@ -183,3 +184,5 @@ const Login = ({ mode }) => {
 }
 
 export default Login
+
+

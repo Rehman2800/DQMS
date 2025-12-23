@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import Cookies from 'js-cookie'
 import {
   Building2,
   MonitorDot,
@@ -10,7 +11,8 @@ import {
 } from 'lucide-react'
 
 const ServiceAgent = () => {
-  const user = JSON.parse(localStorage.getItem('user'));
+  const user = JSON.parse(Cookies.get('user'));
+
   const [currentAgentStatus, setCurrentAgentStatus] = useState('Available')
 
   const [queue] = useState([

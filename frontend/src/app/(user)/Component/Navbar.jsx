@@ -14,15 +14,13 @@ import { Bell, Menu, X } from 'lucide-react'
 // Custom Components
 import UserDropdown from '@components/layout/shared/UserDropdown'
 import { Button } from '@mui/material'
-
+import Cookies from 'js-cookie'
 
 const Navbar = () => {
 
-  const [user,setUser] = useState();
-  useEffect(() => {
-    const userJson = localStorage.getItem('user');
-    setUser(userJson && userJson !== "undefined" ? JSON.parse(userJson) : null);
-  }, [])
+  const userCookie = Cookies.get('user');
+  const user = userCookie ? JSON.parse(userCookie) : null;
+  console.log(user);
 
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -73,7 +71,7 @@ const Navbar = () => {
 
           {/* User Menu */}
           <div className="mr-2">
-            { user ? <UserDropdown /> : <Link href={'/login'}><Button>Login</Button></Link>}
+            {user ? <UserDropdown /> : <Link href={'/login'}><Button>Login</Button></Link>}
           </div>
 
           {/* Mobile Menu Button */}

@@ -7,9 +7,10 @@ import Link from 'next/link'
 import axios from 'axios'
 import useTimer from 'easytimer-react-hook'
 import { toast } from 'sonner'
+import Cookies from 'js-cookie'
 
 const WorkPanel = () => {
-  const user = JSON.parse(localStorage.getItem('user'));
+  const user = JSON.parse(Cookies.get('user'));
   const counterId = user.employees.counter_id;
   console.log(user)
 
