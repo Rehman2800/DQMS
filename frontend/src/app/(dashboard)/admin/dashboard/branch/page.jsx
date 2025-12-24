@@ -28,25 +28,21 @@ import {
 } from '@components/ui/pagination.jsx'
 import { useRouter } from 'next/navigation'
 import axiosAuth from '@/lib/axios.js'
-
+import Cookies from 'js-cookie'
 
 export default function Page() {
 
   const navigate = useRouter()
 
+  const userCookie = Cookies.get('user')
   const [users, setUser] = useState()
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setUser(JSON.parse(localStorage.getItem('user')))
+    try {
+      setUser(JSON.parse(userCookie))
+    } catch(e) {
+      setUser(null)
     }
   }, [])
-
-
-  useEffect(() => {
-    if (users?.employees.role != 'admin') {
-      // navigate.push('/login')
-    }
-  }, [users])
 
 
   const recordsPerPage = 10
@@ -62,9 +58,8 @@ export default function Page() {
     } catch (error) {
       console.error(error)
     }
-
-
   }
+
 
   const [triggerRefresh, setTriggerRefresh] = useState(false)
   useEffect(() => {
@@ -268,7 +263,7 @@ export default function Page() {
                       <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.code}</td>
                       <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.name}</td>
                       <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.latitude}</td>
+                        className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.city}</td>
                       <td className="p-4 text-center text-gray-700 whitespace-nowrap">
 
                         {branch.employees.map((emp, i) => (

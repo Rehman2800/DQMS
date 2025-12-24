@@ -17,6 +17,7 @@ import {
 import { Search, UserPlus } from 'lucide-react'
 import axios from 'axios'
 import { toast } from 'sonner'
+import axiosAuth from '@/lib/axios.js'
 
 
 export default function AddServiceAgent({ open, onClose }) {
@@ -40,7 +41,7 @@ export default function AddServiceAgent({ open, onClose }) {
     console.log(decision)
     if (decision) {
       try {
-        const res = await axios.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/manager/${user.id}`)
+        const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/manager/${user.id}`)
         if (res.data.status === true) {
           toast.success(res.data.message)
         } else {

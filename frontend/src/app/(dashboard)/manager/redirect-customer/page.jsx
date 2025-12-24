@@ -1,9 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import Table from '@views/dashboard/Table.jsx'
 import CancelToken from '@/app/(dashboard)/manager/redirect-customer/dialog/CancelToken.jsx'
-import { Button } from '@mui/material'
 import CustomCard from '@views/card-basic/CustomCard.jsx'
 import { Activity, ShieldX, Cog, EllipsisVertical } from 'lucide-react'
 import axios from 'axios'
@@ -16,7 +14,6 @@ import {
 import Link from 'next/link.js'
 import Card from '@mui/material/Card'
 import Cookies from 'js-cookie'
-import { useEffectOnce } from 'react-use'
 
 
 const Page = () => {
@@ -56,11 +53,6 @@ const Page = () => {
   }, [triggerRefresh]);
 
 
-  const actions = [
-    { label: 'Redirect Token', action: 'navigate', link: '/manager/pages/redirect-token' },
-    { label: 'Cancel Token', action: 'dialog' }
-  ]
-
   const [tokenId, setTokenId] = useState(null);
   const [openCancelDialog, setOpenCancelDialog] = useState(false)
   const closeCancelDialog = () => {
@@ -73,7 +65,7 @@ const Page = () => {
       <div
         className="bg-gradient-to-r from-green-600 via-emerald-500 to-green-700 text-white p-8 rounded-2xl shadow-lg mb-10 flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-wide">Redirected Tokens Today</h1>
+          <h1 className="text-3xl font-bold ">Redirected Tokens Today</h1>
 
         </div>
       </div>

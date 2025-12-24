@@ -13,6 +13,7 @@ import {
 } from '@components/ui/alert-dialog.jsx'
 import axios from 'axios'
 import { useParams } from 'next/navigation'
+import { toast } from 'sonner'
 
 
 
@@ -25,7 +26,9 @@ export default function ArchiveBranchDialog({ open, onClose, id }) {
       console.log('ID: ', id)
       const res = await axios.patch(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/update/status/${id}`,changeStatus)
       console.log(res)
+      toast.success(res.data.message)
     } catch (error) {
+      toast.error(error.response.data.message)
       console.log(error)
     }
   }

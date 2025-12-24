@@ -184,6 +184,16 @@ class BranchController extends Controller
             }
 
             if ($request->status === 'active') {
+
+                $manager_check = Employee::where('branch_id', $id)->where('role', 'manager')->exists();
+
+                if(!$manager_check) {
+                    return response()->json([
+                        'message' => 'Please assign manager to branch',
+                        'status' => false
+                    ],400);
+                }
+
                 $branch->status = $request->status;
                 $branch->save();
 

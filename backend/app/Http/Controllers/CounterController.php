@@ -4,18 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Counter;
+use App\Models\Employee;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class CounterController extends Controller
 {
-
-    public function index()
-    {
-        //
-    }
-
 
     public function create(Request $request, int $branch_id)
     {
@@ -41,12 +36,6 @@ class CounterController extends Controller
                 'counter' => $counter
             ], 200);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Validation error',
-                'errors' => $e->errors()
-            ], 422);
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -55,6 +44,8 @@ class CounterController extends Controller
             ], 500);
         }
     }
+
+
     public function update(Request $request, string $id)
     {
         try {
@@ -117,6 +108,15 @@ class CounterController extends Controller
         }
 
         if ($request->status === 'active') {
+
+            $agent_exist = Employee::where('counter_id', $counterId)->where('role', 'service_agent')->exists();
+            if (!$agent_exist) {
+                return response()->json([
+                    'message' => 'Please assign agent',
+                    'status' => false
+                ],400);
+            }
+
             $counter->status = 'active';
             $counter->save();
         } else if ($request->status === 'inactive') {

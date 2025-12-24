@@ -10,6 +10,7 @@ import '@assets/iconify-icons/generated-icons.css'
 
 import { Toaster } from 'sonner'
 import Providers from '@/lib/provider.js'
+import NextTopLoader from 'nextjs-toploader'
 
 export const metadata = {
   title: 'Demo: Materio - NextJS Dashboard Free',
@@ -26,6 +27,11 @@ const RootLayout = ({ children }) => {
 
     {/* Wrap entire app with Redux */}
     <Providers>
+      <NextTopLoader
+        color="purple"
+        showSpinner={true}
+        shadow="0 0 10px purple, 0 0 5px purple"
+      />
       {children}
     </Providers>
 

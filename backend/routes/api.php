@@ -24,6 +24,12 @@ Route::prefix('user')->group(function () {
     Route::get('/getuser/{id}', [UserController::class, 'getUserById']);
 
     Route::get('/search', [UserController::class, 'getUserByQuery']);
+
+    Route::post('/reset-password', [UserController::class, 'resetPassword']);
+    // This satisfies the URL generator so you can see the link in your logs
+    Route::get('/reset-password/{token}', function ($token) {
+        return "Reset Page for token: " . $token;
+    })->name('password.reset');
 });
 
 Route::prefix('employee')->group(function () {

@@ -10,8 +10,19 @@ import { toast } from 'sonner'
 import Cookies from 'js-cookie'
 
 const WorkPanel = () => {
-  const user = JSON.parse(Cookies.get('user'));
-  const counterId = user.employees.counter_id;
+
+  const userCookies = Cookies.get('user')
+  const [user,setUser] = useState()
+  useEffect(() => {
+  try {
+    setUser(JSON.parse(userCookies))
+  } catch(e) {
+    setUser(null)
+  }
+  }, [])
+
+
+  const counterId = user.employees.counter_id
   console.log(user)
 
   const [stateStatus, setStateStatus] = useState('idle') // idle | running | hold
@@ -40,22 +51,21 @@ const WorkPanel = () => {
   //******************************************* Actions *************************************************
 
   const handleStartOrNext = async () => {
-    await getNextToken();
+    await getNextToken()
 
     if (!queue || queue.length === 0) {
-      setStateStatus('idle');   // don’t go into waiting mode with no token
-      return;
+      setStateStatus('idle')
+      return
     }
 
-    graceTimer.stop();
-    graceTimer.start({ startValues: { seconds: 5, minutes: 0 } });
+    graceTimer.stop()
+    graceTimer.start({ startValues: { seconds: 5, minutes: 0 } })
 
-    timer.reset();
-    timer.pause();
+    timer.reset()
+    timer.pause()
 
-    setStateStatus('waiting');
-  };
-
+    setStateStatus('waiting')
+  }
 
 
   const handleHold = () => {
@@ -96,7 +106,6 @@ const WorkPanel = () => {
   }
 
 
-
   const handleNoShow = async (tokenId, newStatus) => {
     try {
       await axios.patch(
@@ -108,6 +117,7 @@ const WorkPanel = () => {
     } catch (error) {
       console.error(error)
     }
+
     graceTimer.start({ startValues: { seconds: 5, minutes: 0 } })
 
     if (stateStatus === 'waiting') {
@@ -117,12 +127,11 @@ const WorkPanel = () => {
   }
 
   useEffect(() => {
-    if (!token) return;
+    if (!token) return
     if (stateStatus === 'waiting' && graceSeconds === 0) {
-      handleNoShow(token.id, 'noshow');
+      handleNoShow(token.id, 'noshow')
     }
-  }, [graceSeconds, stateStatus, token]);
-
+  }, [graceSeconds, stateStatus, token])
 
 
   //********************************************* API CALLS ************************************************
@@ -169,10 +178,10 @@ const WorkPanel = () => {
       color: 'from-fuchsia-500 to-purple-600'
     },
     {
-      title: "Next Client",
+      title: 'Next Client',
       value: queue?.[0]?.user
         ? `${queue[0].user.first_name} ${queue[0].user.last_name}`
-        : "-",
+        : '-',
       icon: User2,
       color: 'from-indigo-500 to-indigo-700'
     },
@@ -188,7 +197,7 @@ const WorkPanel = () => {
       icon: Layers,
       color: 'from-emerald-500 to-teal-600'
     }
-  ];
+  ]
 
 
   const customer = {
@@ -204,7 +213,7 @@ const WorkPanel = () => {
     <>
       {/* MAIN CARD */}
       <Card
-        className="p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-indigo-50 to-indigo-100 border border-indigo-200">
+        className="p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-yellow-50 to-yellow-100 border border-yellow-200">
         <CardContent>
           {/* HEADER */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
@@ -234,8 +243,7 @@ const WorkPanel = () => {
                 <User2 className="w-8 h-8 text-indigo-700" />
               </div>
               <p
-                className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || ''} ${token?.user?.last_name || ''
-                  }`}</p>
+                className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || ''} ${token?.user?.last_name || ''}`}</p>
               <p className="text-sm text-gray-600">Customer Name</p>
             </div>
 

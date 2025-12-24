@@ -251,15 +251,15 @@ const ManageCounterPage = () => {
                     }
 
                     {/* Archive */}
-                    <DropdownMenuItem
-                      className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                      onClick={() => {
-                        setOpenArchiveServiceDialog(true)
-                        setServiceId(service?.pivot?.service_id)
-                      }}
-                    >
-                      Archive Service
-                    </DropdownMenuItem>
+                    {/*<DropdownMenuItem*/}
+                    {/*  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"*/}
+                    {/*  onClick={() => {*/}
+                    {/*    setOpenArchiveServiceDialog(true)*/}
+                    {/*    setServiceId(service?.pivot?.service_id)*/}
+                    {/*  }}*/}
+                    {/*>*/}
+                    {/*  Archive Service*/}
+                    {/*</DropdownMenuItem>*/}
                   </DropdownMenuContent>
                 </DropdownMenu>
               </td>

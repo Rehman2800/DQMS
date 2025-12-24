@@ -83,7 +83,7 @@ export default function Page() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
         <CustomCard color="blue" heading="Total Services" icon={Cog} number={services?.length} />
-        <CustomCard color="gray" heading="Archived Services" icon={Archive} number="3" />
+        <CustomCard color="gray" heading="Archived Services" icon={Archive} number={0} />
       </div>
 
       {/* Search and Action Bar */}

@@ -183,14 +183,6 @@ export default function Sidebar() {
                 />
 
                 <NestedMenu
-                  title="Manager"
-                  icon={<ShieldCheck size={16} />}
-                  items={[
-                    { label: 'Summary', href: '/admin/dashboard/manager', icon: <ListIcon size={14} /> }
-                  ]}
-                />
-
-                <NestedMenu
                   title="Service Management"
                   icon={<Wrench size={16} />}
                   items={[
@@ -198,6 +190,16 @@ export default function Sidebar() {
                     { label: 'Add Service', href: '/admin/forms/add-service', icon: <Plus size={14} /> }
                   ]}
                 />
+
+                <NestedMenu
+                  title="Employee Management"
+                  icon={<ShieldCheck size={16} />}
+                  items={[
+                    { label: 'Employees', href: '/admin/dashboard/manager', icon: <ListIcon size={14} /> },
+                    { label: 'Employees', href: '/admin/dashboard/manager', icon: <ListIcon size={14} /> }
+                  ]}
+                />
+
               </CollapsibleSection>
 
               <Divider sx={{ my: 1.5 }} />

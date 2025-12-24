@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\Facades\Storage;
-
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use App\Models\User;
 
 class UserController extends Controller
@@ -157,6 +157,28 @@ class UserController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        $status = PasswordBroker::sendResetLink(
+            $request->only('email')
+        );
+
+        if (!$status) {
+            return response()->json([
+                'status' => false,
+                'message' => $status
+            ]);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => $status
+        ]);
+
     }
 
     public function update(Request $request, string $id)

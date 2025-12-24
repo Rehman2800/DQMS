@@ -42,6 +42,8 @@ export function middleware(request) {
         return NextResponse.redirect(new URL('/manager', request.url))
       } else if (role === 'service_agent') {
         return NextResponse.redirect(new URL('/service-agent', request.url))
+      } else {
+        return NextResponse.redirect(new URL('/', request.url))
       }
     }
 
