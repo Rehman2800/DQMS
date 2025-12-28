@@ -10,7 +10,7 @@ import '@assets/iconify-icons/generated-icons.css'
 
 import { Toaster } from 'sonner'
 import Providers from '@/lib/provider.js'
-import NextTopLoader from 'nextjs-toploader'
+import { LoaderProvider } from '@/context/LoaderContext'
 
 export const metadata = {
   title: 'Demo: Materio - NextJS Dashboard Free',
@@ -23,20 +23,16 @@ const RootLayout = ({ children }) => {
 
   return (
     <html id='__next' dir={direction}>
-    <body className='flex is-full min-bs-full flex-auto flex-col'>
+      <body className='flex is-full min-bs-full flex-auto flex-col'>
 
-    {/* Wrap entire app with Redux */}
-    <Providers>
-      <NextTopLoader
-        color="purple"
-        showSpinner={true}
-        shadow="0 0 10px purple, 0 0 5px purple"
-      />
-      {children}
-    </Providers>
+        <LoaderProvider>
+          <Providers>
+            {children}
+          </Providers>
+        </LoaderProvider>
 
-    <Toaster richColors position="top-right" />
-    </body>
+        <Toaster richColors position="top-right" />
+      </body>
     </html>
   )
 }

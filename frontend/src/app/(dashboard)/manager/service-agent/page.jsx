@@ -19,15 +19,28 @@ import AddServiceAgent from '@/app/(dashboard)/manager/service-agent/dialog/AddS
 import RestoreAgent from '@/app/(dashboard)/manager/service-agent/dialog/RestoreAgent.jsx'
 
 
+import { useLoader } from '@/context/LoaderContext'
+
 export default function Page() {
   const branchId = 1;
 
+  const { setLoading } = useLoader()
 
   const [agents, setAgents] = useState([])
+
   const getAgents = async () => {
-    const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/agents/${branchId}`)
-    console.log(res.data)
-    setAgents(res.data.agents)
+    try {
+      setLoading(true)
+
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/agents/${branchId}`)
+      console.log(res.data)
+      setAgents(res.data.agents)
+    } catch (e) {
+      console.log(e)
+    } finally {
+      setLoading(false)
+    }
+
   }
 
   useEffect(() => {

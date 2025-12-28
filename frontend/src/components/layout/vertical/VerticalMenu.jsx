@@ -69,7 +69,7 @@ export default function Sidebar() {
 
   const userCookie = Cookies.get('user');
   const [user, setUser] = useState()
-  useEffect(()=>{
+  useEffect(() => {
     try {
       setUser(userCookie ? JSON.parse(userCookie) : null)
     } catch (e) {
