@@ -21,7 +21,7 @@ Route::prefix('user')->group(function () {
     Route::patch('/restore/{id}', [UserController::class, 'restore']);
 
     Route::get('/getusers', [UserController::class, 'getUsers']);
-    Route::get('/getuser/{id}', [UserController::class, 'getUserById']);
+    Route::middleware(['auth:sanctum'])->get('/getuser/{id}', [UserController::class, 'getUserById']);
 
     Route::get('/search', [UserController::class, 'getUserByQuery']);
 
@@ -33,8 +33,8 @@ Route::prefix('user')->group(function () {
 });
 
 Route::prefix('employee')->group(function () {
-    Route::middleware(['auth:sanctum',])->post('/create/manager/{id}', [EmployeeController::class, 'createManager']);
-    Route::post('/create/agent/{id}/{branchId}', [EmployeeController::class, 'createAgent']);
+    Route::middleware(['auth:sanctum', 'role:admin'])->post('/create/manager/{id}', [EmployeeController::class, 'createManager']);
+    Route::middleware(['auth:sanctum', 'role:admin'])->post('/create/agent/{id}/{branchId}', [EmployeeController::class, 'createAgent']);
     Route::patch('/archive/{id}', [EmployeeController::class, 'archive']);
     Route::patch('/restore/{id}', [EmployeeController::class, 'restore']);
     Route::get('/get/managers', [EmployeeController::class, 'getManagers']);

@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css'
 
 // Style Imports
 import '@/app/globals.css'
-
+import NextTopLoader from 'nextjs-toploader'
 // Generated Icon CSS Imports
 import '@assets/iconify-icons/generated-icons.css'
 
@@ -24,7 +24,7 @@ const RootLayout = ({ children }) => {
   return (
     <html id='__next' dir={direction}>
       <body className='flex is-full min-bs-full flex-auto flex-col'>
-
+      <NextTopLoader showSpinner={false} color={'purple'}/>
         <LoaderProvider>
           <Providers>
             {children}

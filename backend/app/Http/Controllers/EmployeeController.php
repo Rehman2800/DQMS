@@ -179,6 +179,10 @@ class EmployeeController extends Controller
                 ], 404);
             }
 
+            $user = User::find($employee->user_id);
+            $user->is_employee = false;
+            $user->save();
+
             $employee->delete();
             return response()->json([
                 'status' => true,
@@ -219,6 +223,10 @@ class EmployeeController extends Controller
                     'message' => 'No employee found',
                 ], 404);
             }
+
+            $user = User::find($employee->user_id);
+            $user->is_employee = true;
+            $user->save();
 
             $employee->restore();
             return response()->json([

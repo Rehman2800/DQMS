@@ -18,6 +18,7 @@ import { Search, UserPlus } from 'lucide-react'
 import axios from 'axios'
 import { toast } from 'sonner'
 import axiosAuth from '@/lib/axios.js'
+import { useRouter } from 'next/navigation'
 
 
 export default function AddServiceAgent({ open, onClose }) {
@@ -36,23 +37,10 @@ export default function AddServiceAgent({ open, onClose }) {
     getUsers()
   }, [search])
 
-  const handleAddClick = async (user) => {
-    const decision = window.confirm(`Are you sure you want to make ${user.id} manager?`)
-    console.log(decision)
-    if (decision) {
-      try {
-        const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/manager/${user.id}`)
-        if (res.data.status === true) {
-          toast.success(res.data.message)
-        } else {
-          toast.error(res.data.message)
-        }
+  const router = useRouter();
 
-        console.log(res.data)
-      } catch (error) {
-        console.error(error)
-      }
-    }
+  const handleAddClick = (user) => {
+    router.push(`/admin/forms/add-employee/${user.id}`)
   }
 
   return (
@@ -62,7 +50,7 @@ export default function AddServiceAgent({ open, onClose }) {
       fullWidth
       maxWidth="sm"
     >
-      <DialogTitle>Search and Add Managers</DialogTitle>
+      <DialogTitle>Search and Add Employees</DialogTitle>
 
       <DialogContent dividers>
         {/* === Search Bar === */}

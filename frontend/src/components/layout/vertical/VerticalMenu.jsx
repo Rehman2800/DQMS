@@ -195,8 +195,8 @@ export default function Sidebar() {
                   title="Employee Management"
                   icon={<ShieldCheck size={16} />}
                   items={[
-                    { label: 'Employees', href: '/admin/dashboard/manager', icon: <ListIcon size={14} /> },
-                    { label: 'Employees', href: '/admin/dashboard/manager', icon: <ListIcon size={14} /> }
+                    { label: 'Employees', href: '/admin/dashboard/employee', icon: <ListIcon size={14} /> },
+                    { label: 'Managers', href: '/admin/dashboard/manager', icon: <ListIcon size={14} /> }
                   ]}
                 />
 
