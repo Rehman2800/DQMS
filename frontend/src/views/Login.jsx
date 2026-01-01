@@ -30,8 +30,16 @@ import themeConfig from '@configs/themeConfig'
 import { useImageVariant } from '@core/hooks/useImageVariant'
 import axios from 'axios'
 import { toast } from 'sonner'
+import { useLoader } from '@/context/LoaderContext'
 
 const Login = ({ mode }) => {
+
+  const { setLoading } = useLoader();
+  useEffect(() => {
+    setLoading(false)
+  }, [])
+
+
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
 
@@ -104,17 +112,18 @@ const Login = ({ mode }) => {
     }
 
 
-
     if (loggedUser?.is_employee == false) {
-      console.log('Working')
+      setLoading(true)
       router.push('/')
     } else {
       if (loggedUser?.employees?.role === 'admin') {
-        console.log('Working')
+        setLoading(true)
         router.push('/admin')
       } else if (loggedUser?.employees?.role === 'manager') {
+        setLoading(true)
         router.push('/manager')
       } else if (loggedUser?.employees?.role === 'service_agent') {
+        setLoading(true)
         router.push('/service-agent')
       }
     }

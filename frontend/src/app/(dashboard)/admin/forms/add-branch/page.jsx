@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import { Button, TextField, Checkbox, FormControlLabel } from '@mui/material'
+import { Button, TextField, Checkbox, FormControlLabel, Box } from '@mui/material'
 import { Building2, MapPin } from 'lucide-react'
 import MapDialog from '@/app/(dashboard)/admin/dialog/MapDialog.jsx'
 import axios from 'axios'
@@ -118,17 +118,14 @@ export default function CardUser() {
           <form onSubmit={handleOnSubmit}>
 
             {/* Branch Code + Name */}
+            <Box className='p-4 mb-5 bg-blue-50 border border-blue-100 rounded-xl flex items-center'>
+              <Building2 size={32} className='text-blue-600 mr-4' />
+              <div>
+                <p className='text-xs font-bold text-blue-600 uppercase tracking-tighter'>Branch Code</p>
+                <p className='text-lg font-bold text-gray-800'>{'Unassigned'}</p>
+              </div>
+            </Box>
             <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
-              <TextField
-                fullWidth
-                type="text"
-                name="code"
-                onChange={handleOnChange}
-                label="Branch Code"
-                placeholder="e.g. B-101"
-                error={Boolean(backendError.code)}
-                helperText={backendError.code || ''}
-              />
               <TextField
                 fullWidth
                 type="text"
@@ -139,10 +136,10 @@ export default function CardUser() {
                 error={backendError.name}
                 helperText={backendError.name || ''}
               />
-            </div>
 
-            {/* Email + Phone */}
-            <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
+
+              {/* Email + Phone */}
+
               <TextField
                 fullWidth
                 type="email"
@@ -153,6 +150,8 @@ export default function CardUser() {
                 error={backendError.email}
                 helperText={backendError.email || ''}
               />
+            </div>
+            <div className='flex flex-col md:flex-row justify-between gap-5 mb-5'>
               <TextField
                 fullWidth
                 type="text"
@@ -163,10 +162,10 @@ export default function CardUser() {
                 error={backendError.phone_number}
                 helperText={backendError.phone_number || ''}
               />
-            </div>
 
-            {/* City */}
-            <div className="flex flex-col mb-5">
+
+              {/* City */}
+
               <TextField
                 fullWidth
                 type="text"

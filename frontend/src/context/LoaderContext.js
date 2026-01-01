@@ -34,7 +34,7 @@ export function LoaderProvider({ children }) {
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            zIndex: 9999,
+            zIndex: 9998,
             animation: `${fadeIn} 0.3s ease forwards`
           }}
         >

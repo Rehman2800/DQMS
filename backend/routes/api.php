@@ -33,7 +33,7 @@ Route::prefix('user')->group(function () {
 });
 
 Route::prefix('employee')->group(function () {
-    Route::middleware(['auth:sanctum', 'role:admin'])->post('/create/manager/{id}', [EmployeeController::class, 'createManager']);
+    Route::middleware(['auth:sanctum', 'role:admin'])->post('/create/manager/{id}/{branchId}', [EmployeeController::class, 'createManager']);
     Route::middleware(['auth:sanctum', 'role:admin'])->post('/create/agent/{id}/{branchId}', [EmployeeController::class, 'createAgent']);
     Route::patch('/archive/{id}', [EmployeeController::class, 'archive']);
     Route::patch('/restore/{id}', [EmployeeController::class, 'restore']);
@@ -60,7 +60,8 @@ Route::prefix('branch')->group(function () {
     Route::get('/getbranch/{id}', [BranchController::class, 'getBranchById']);
     Route::get('/get/archived/branches', [BranchController::class, 'getArchivedBranches']);
     Route::get('/get/branches/without/managers', [BranchController::class, 'getBranchesWithoutManagers']);
-    Route::get('/get/cities', [BranchController::class, 'getCityFromCoordinates']);
+    Route::get('/get/cities/coordinates', [BranchController::class, 'getCityFromCoordinates']);
+    Route::get('/get/cities', [BranchController::class, 'getCities']);
     Route::get('/get/branches/{city}', [BranchController::class, 'getBranchesInCity']);
 
     Route::post('/add/service/{branchId}/{serviceId}', [BranchController::class, 'addService']);

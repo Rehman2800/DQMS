@@ -57,7 +57,6 @@ class BranchController extends Controller
                 'message' => 'Branch created successfully',
                 'branch' => $branch,
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -65,7 +64,6 @@ class BranchController extends Controller
                 'error' => $e->getMessage(),
             ], 500);
         }
-
     }
 
 
@@ -124,7 +122,6 @@ class BranchController extends Controller
                 'message' => 'User updated successfully',
                 'branch' => $branch,
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -132,7 +129,6 @@ class BranchController extends Controller
                 'error' => $e->getMessage(),
             ], 500);
         }
-
     }
 
     public function updateActiveStatus(string $id, int $status)
@@ -161,7 +157,6 @@ class BranchController extends Controller
                 'message' => 'Status updated successfully',
                 'branch' => $branch
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -169,7 +164,6 @@ class BranchController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
-
     }
 
     public function updateStatus(Request $request, string $id)
@@ -187,11 +181,11 @@ class BranchController extends Controller
 
                 $manager_check = Employee::where('branch_id', $id)->where('role', 'manager')->exists();
 
-                if(!$manager_check) {
+                if (!$manager_check) {
                     return response()->json([
                         'message' => 'Please assign manager to branch',
                         'status' => false
-                    ],400);
+                    ], 400);
                 }
 
                 $branch->status = $request->status;
@@ -201,7 +195,6 @@ class BranchController extends Controller
                     'status' => true,
                     'message' => 'Branch Activated'
                 ], 200);
-
             } else if ($request->status === 'inactive') {
                 $branch->status = $request->status;
                 $branch->save();
@@ -217,7 +210,6 @@ class BranchController extends Controller
                 'message' => 'Bad Request',
                 'status' => false
             ], 400);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -247,7 +239,6 @@ class BranchController extends Controller
                 'message' => "Branch Archived Successfully",
                 'branch' => $branch
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -291,7 +282,6 @@ class BranchController extends Controller
                 'message' => 'Branch restored successfully',
                 'branch' => $branch
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -317,7 +307,6 @@ class BranchController extends Controller
                 'status' => true,
                 'branches' => $branchList
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -341,7 +330,6 @@ class BranchController extends Controller
                 'status' => true,
                 'branch' => $branch
             ], 200);
-
         } catch (\Exception) {
             return response()->json([
                 'status' => false,
@@ -377,7 +365,6 @@ class BranchController extends Controller
             return response()->json([
                 'branches' => $branchesWithoutManager
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Server Error',
@@ -420,7 +407,6 @@ class BranchController extends Controller
                 'service' => $data,
                 'status' => true
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'message' => "Server Error",
@@ -461,7 +447,6 @@ class BranchController extends Controller
                 'message' => 'Successfully updated status',
                 'service' => $service,
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Server Error',
@@ -505,7 +490,6 @@ class BranchController extends Controller
                 'status' => true,
                 'message' => 'Service Archived successfully',
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -549,7 +533,6 @@ class BranchController extends Controller
                 'status' => true,
                 'message' => 'Service Restored successfully',
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -628,7 +611,6 @@ class BranchController extends Controller
                     'branch' => $branch,
                     'city' => $city,
                 ];
-
             } catch (\Exception $e) {
                 $results[] = [
                     'branch' => $branch,
@@ -641,6 +623,19 @@ class BranchController extends Controller
         return response()->json([
             'status' => true,
             'results' => $results
+        ]);
+    }
+
+
+
+    public function getCities()
+    {
+
+        $cities = Branch::distinct()->pluck('city');
+
+        return response()->json([
+            'status' => true,
+            'cities' => $cities
         ]);
     }
 
@@ -660,8 +655,25 @@ class BranchController extends Controller
             'status' => true,
             'branches' => $branches
         ]);
+    }
 
+    public function getNewBranchCode()
+    {
+
+        try {
+            $lastBranch = Branch::orderBy('id', 'desc')->first();
+
+            if (!$lastBranch) {
+                return response()->json([
+                    'status' => true,
+                    'code' => 'B-101'
+                ], 200);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 }
-
-

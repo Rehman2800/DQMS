@@ -9,9 +9,25 @@ import {
   Users,
   Ticket
 } from 'lucide-react'
+import { useLoader } from '@/context/LoaderContext'
 
 const ServiceAgent = () => {
-  const user = JSON.parse(Cookies.get('user'));
+
+  const { setLoading } = useLoader();
+  useEffect(() => {
+    setLoading(false)
+  }, [])
+
+  const [user, setUser] = useState();
+  useEffect(() => {
+    setLoading(false)
+    const userCookie = Cookies.get('user');
+    try {
+      setUser(JSON.parse(userCookie));
+    } catch (e) {
+      console.log(e)
+    }
+  }, []);
 
   const [currentAgentStatus, setCurrentAgentStatus] = useState('Available')
 

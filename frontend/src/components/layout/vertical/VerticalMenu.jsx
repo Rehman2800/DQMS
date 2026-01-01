@@ -36,6 +36,7 @@ import {
   List as ListIcon,
   PanelBottom
 } from 'lucide-react'
+import { useLoader } from '@/context/LoaderContext'
 
 
 /* ===== Design Tokens ===== */
@@ -65,7 +66,6 @@ export default function Sidebar() {
   const toggleSection = section =>
     setOpenSections(prev => ({ ...prev, [section]: !prev[section] }))
 
-  const userRoles = ['admin', 'manager', 'serviceAgent']
 
   const userCookie = Cookies.get('user');
   const [user, setUser] = useState()
@@ -77,8 +77,6 @@ export default function Sidebar() {
     }
   }, [])
 
-
-  console.log('User Data: ', user)
 
   return (
     <Box sx={{ display: 'flex' }}>
@@ -352,8 +350,14 @@ function CollapsibleSection({ title, icon, open, onClick, children }) {
 }
 
 function SubItem({ icon, text, href, active }) {
+  const { setLoading } = useLoader();
+
+  const handleClick = () => {
+    setLoading(true)
+  };
+
   return (
-    <Link href={href} style={{ textDecoration: 'none', color: 'inherit' }}>
+    <Link href={href} onClick={handleClick} style={{ textDecoration: 'none', color: 'inherit' }}>
       <ListItemButton
         sx={{
           pl: 6,
@@ -371,8 +375,9 @@ function SubItem({ icon, text, href, active }) {
 }
 
 function NestedMenu({ title, icon, items }) {
-  const [open, setOpen] = useState(false)
-  const pathname = usePathname()
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const { setLoading } = useLoader(); // 1. Add this line
 
   return (
     <>
@@ -392,7 +397,17 @@ function NestedMenu({ title, icon, items }) {
 
       <Collapse in={open} timeout="auto" unmountOnExit>
         {items.map((item, idx) => (
-          <Link href={item.href} key={idx} style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link
+            href={item.href}
+            key={idx}
+            style={{ textDecoration: 'none', color: 'inherit' }}
+            onClick={() => {
+              // 2. Only show loading if we are navigating to a DIFFERENT page
+              if (pathname !== item.href) {
+                setLoading(true);
+              }
+            }}
+          >
             <ListItemButton
               sx={{
                 pl: 8,
@@ -409,5 +424,5 @@ function NestedMenu({ title, icon, items }) {
         ))}
       </Collapse>
     </>
-  )
+  );
 }

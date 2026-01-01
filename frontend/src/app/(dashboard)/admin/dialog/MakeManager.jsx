@@ -19,9 +19,13 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import axiosAuth from '@/lib/axios.js'
 import { useRouter } from 'next/navigation'
+import { useLoader } from '@/context/LoaderContext'
 
 
 export default function AddServiceAgent({ open, onClose }) {
+
+  const { setLoading } = useLoader();
+
   const [search, setSearch] = useState('')
   const [users, setUsers] = useState([])
 
@@ -40,6 +44,7 @@ export default function AddServiceAgent({ open, onClose }) {
   const router = useRouter();
 
   const handleAddClick = (user) => {
+    setLoading(true)
     router.push(`/admin/forms/add-employee/${user.id}`)
   }
 

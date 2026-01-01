@@ -44,7 +44,7 @@ class UserController extends Controller
             ]);
 
 
-//             2. Check for validation failures
+            //             2. Check for validation failures
             if ($validator->fails()) {
                 $errors = [];
 
@@ -85,7 +85,6 @@ class UserController extends Controller
                 'user' => $user,
                 'token' => $user->createToken('Login Token')->plainTextToken
             ], 201);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -126,8 +125,6 @@ class UserController extends Controller
                 'status' => false,
                 'message' => 'Email or Password does not match',
             ], 401);
-
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -149,7 +146,6 @@ class UserController extends Controller
                 'status' => true,
                 'message' => 'User logged out successfully',
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -178,7 +174,6 @@ class UserController extends Controller
             'status' => true,
             'message' => $status
         ]);
-
     }
 
     public function update(Request $request, string $id)
@@ -245,7 +240,6 @@ class UserController extends Controller
                 'message' => "User updated successfully",
                 'user' => $user
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -271,7 +265,6 @@ class UserController extends Controller
                 'status' => true,
                 'message' => 'User archived successfully'
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -297,7 +290,6 @@ class UserController extends Controller
                 'status' => true,
                 'message' => 'User restored successfully'
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -305,7 +297,6 @@ class UserController extends Controller
                 'error' => $e->getMessage()
             ], 500);
         }
-
     }
 
     public function updatePassword(string $id, Request $request)
@@ -336,7 +327,6 @@ class UserController extends Controller
                     'message' => 'Invalid password',
                     'error' => $validated->errors(),
                 ], 400);
-
             }
 
             $user->password = $request->new_password;
@@ -345,7 +335,6 @@ class UserController extends Controller
                 'status' => true,
                 'message' => 'Password updated successfully',
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -373,7 +362,6 @@ class UserController extends Controller
                 'status' => true,
                 'users' => $userList
             ], 200);
-
         } catch (\Exception) {
             return response()->json([
                 'status' => false,
@@ -396,7 +384,6 @@ class UserController extends Controller
                 'status' => true,
                 'users' => $user
             ], 200);
-
         } catch (\Exception) {
             return response()->json([
                 'status' => false,
@@ -423,10 +410,10 @@ class UserController extends Controller
                     ->orWhere('email', 'LIKE', "$query%");
             })->where('is_employee', false)->get(['id', 'first_name', 'last_name', 'email']);
 
-//            WHERE (first_name LIKE '$query%'
-//            OR last_name LIKE '$query%'
-//            OR email LIKE '$query%')
-//            AND is_employee = false
+            //            WHERE (first_name LIKE '$query%'
+            //            OR last_name LIKE '$query%'
+            //            OR email LIKE '$query%')
+            //            AND is_employee = false
 
 
 
@@ -443,7 +430,6 @@ class UserController extends Controller
                 'status' => true,
                 'users' => $users
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Server Error',
@@ -452,5 +438,4 @@ class UserController extends Controller
             ], 500);
         }
     }
-
 }

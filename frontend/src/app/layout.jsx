@@ -11,6 +11,7 @@ import '@assets/iconify-icons/generated-icons.css'
 import { Toaster } from 'sonner'
 import Providers from '@/lib/provider.js'
 import { LoaderProvider } from '@/context/LoaderContext'
+import LoaderHandler from '@/components/LoaderHandler'
 
 export const metadata = {
   title: 'Demo: Materio - NextJS Dashboard Free',
@@ -19,13 +20,13 @@ export const metadata = {
 }
 
 const RootLayout = ({ children }) => {
-  const direction = 'ltr'
-
   return (
-    <html id='__next' dir={direction}>
+    <html id='__next' dir='ltr'>
       <body className='flex is-full min-bs-full flex-auto flex-col'>
-      <NextTopLoader showSpinner={false} color={'purple'}/>
+        <NextTopLoader showSpinner={false} color={'purple'} zIndex={9999} />
         <LoaderProvider>
+          <LoaderHandler />
+
           <Providers>
             {children}
           </Providers>

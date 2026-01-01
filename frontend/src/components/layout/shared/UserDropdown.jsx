@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Next Imports
 import { useRouter } from 'next/navigation'
@@ -23,6 +23,7 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import axiosAuth from '@/lib/axios.js'
 import Cookies from 'js-cookie'
+import { useLoader } from '@/context/LoaderContext'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -35,7 +36,19 @@ const BadgeContentSpan = styled('span')({
 })
 
 const UserDropdown = () => {
-  const user = JSON.parse(Cookies.get('user'));
+
+  const { setLoading } = useLoader();
+  const [user, setUser] = useState();
+  useEffect(() => {
+    setLoading(false)
+    const userCookie = Cookies.get('user');
+    try {
+      setUser(JSON.parse(userCookie));
+    } catch (e) {
+      console.log(e)
+    }
+  }, []);
+
 
   // States
   const [open, setOpen] = useState(false)
@@ -58,6 +71,7 @@ const UserDropdown = () => {
         toast.success('Logged out successfully')
         Cookies.remove('user')
         Cookies.remove('token')
+        setLoading(true)
         router.push('/login')
       }
     } catch (error) {

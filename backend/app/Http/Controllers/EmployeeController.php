@@ -23,7 +23,7 @@ class EmployeeController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function createManager(string $id)
+    public function createManager(string $id, string $branchId)
     {
         try {
 
@@ -31,9 +31,18 @@ class EmployeeController extends Controller
             if (!$user) {
                 return response()->json([
                     'status' => false,
-                    'message' => "User found",
+                    'message' => "User not found",
                     'user' => $user
-                ]);
+                ], 404);
+            }
+
+            $branch = Branch::find($branchId);
+            if (!$user) {
+                return response()->json([
+                    'status' => false,
+                    'message' => "Branch not found",
+                    'user' => $user
+                ], 404);
             }
 
             $existingEmployee = Employee::where('user_id', $id)->first();
@@ -60,6 +69,7 @@ class EmployeeController extends Controller
             $employee = Employee::create([
                 'role' => 'manager',
                 'user_id' => $id,
+                'branch_id' => $branchId
             ]);
 
             return response()->json([
@@ -179,9 +189,9 @@ class EmployeeController extends Controller
                 ], 404);
             }
 
-            $user = User::find($employee->user_id);
-            $user->is_employee = false;
-            $user->save();
+            // $user = User::find($employee->user_id);
+            // $user->is_employee = false;
+            // $user->save();
 
             $employee->delete();
             return response()->json([
@@ -216,7 +226,7 @@ class EmployeeController extends Controller
     public function restore(string $id)
     {
         try {
-            $employee = Employee::withTrashed()->find($id);
+            $employee = Employee::with('user')->withTrashed()->find($id);
             if (!$employee) {
                 return response()->json([
                     'status' => false,
@@ -224,9 +234,17 @@ class EmployeeController extends Controller
                 ], 404);
             }
 
-            $user = User::find($employee->user_id);
-            $user->is_employee = true;
-            $user->save();
+            $existingManager = Employee::where('role', 'manager')->where('branch_id', $employee->branch_id)->first();
+
+            if ($existingManager) {
+    return response()->json([
+        'status'  => false,
+        'message' => "Failed to restore ". $employee->user->first_name . " " . $employee->user->last_name . " because the branch assigned to him already has a manager.",
+    ], 401);
+}
+            // $user = User::find($employee->user_id);
+            // $user->is_employee = true;
+            // $user->save();
 
             $employee->restore();
             return response()->json([

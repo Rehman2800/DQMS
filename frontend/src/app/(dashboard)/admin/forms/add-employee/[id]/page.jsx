@@ -19,6 +19,7 @@ const Page = () => {
   const params = useParams()
   const navigate = useRouter()
   const { setLoading } = useLoader()
+  setLoading(false)
 
   const userId = params.id
   const [userData, setUserData] = useState(null)
@@ -58,9 +59,10 @@ const Page = () => {
           navigate.push('/admin/employees')
         }
       } else if (role === 'manager') {
-        const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/manager/${userId}`)
+        const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/manager/${userId}/${branchId}`)
         if (res.data.status) {
           toast.success('Employee created successfully')
+          setLoading(true)
           navigate.push('/admin/dashboard/employee')
         }
       }
@@ -76,7 +78,7 @@ const Page = () => {
   // Your Reusable Info Card Component
   const InfoDisplay = ({ icon: Icon, label, value, bgColor, loading }) => (
     <Box className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 shadow-sm"
-         sx={{ backgroundColor: '#f9fafb' }}>
+      sx={{ backgroundColor: '#f9fafb' }}>
       <div className={`p-3 ${bgColor} rounded-lg shadow-sm`}>
         <Icon size={20} color="white" />
       </div>
@@ -98,18 +100,25 @@ const Page = () => {
     async function getBranches() {
       if (role === 'manager') {
         try {
+          setLoading(true)
           const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/without/managers`)
           setBranches(res.data.branches)
           console.log('Branch Data: ', res)
         } catch (e) {
           console.log(e)
+        } finally {
+          setLoading(false)
         }
+
       } else if (role === 'service_agent') {
         try {
+          setLoading(true)
           const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranches`)
           setBranches(res.data.branches)
         } catch (e) {
           console.log(e)
+        } finally {
+          setLoading(false)
         }
       }
     }
@@ -125,11 +134,11 @@ const Page = () => {
         {/* Header - Using your Green Gradient Theme */}
         <div
           className="h-52 bg-gradient-to-r from-blue-700 via-indigo-600 to-blue-800 flex flex-col items-center justify-center gap-3 rounded-t-2xl shadow-md relative">
-          <Button
+          {/* <Button
             onClick={() => navigate.back()}
             className="absolute top-4 left-4 text-white/80 hover:text-white"
             startIcon={<ArrowLeft size={18} />}
-          > Back </Button>
+          > Back </Button> */}
 
           <div className="p-1 bg-white/20 backdrop-blur-md rounded-full">
             <Avatar
@@ -137,7 +146,7 @@ const Page = () => {
               sx={{ width: 90, height: 90, border: '4px solid white', boxShadow: 3 }}
             />
           </div>
-          <h1 className="text-white text-3xl font-bold tracking-tight">Confirm Promotion</h1>
+          <h1 className="text-white text-3xl font-bold tracking-tight">Employee Creation</h1>
         </div>
 
         <CardContent className="p-8">
@@ -145,17 +154,17 @@ const Page = () => {
 
             {/* User Details Grid */}
             <Typography variant="subtitle2" className="text-gray-400 mb-4 uppercase font-bold tracking-widest">
-              User Profile Verification
+              User Profile
             </Typography>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
               <InfoDisplay icon={User} label="Full Name" value={`${userData?.first_name} ${userData?.last_name}`}
-                           bgColor="bg-blue-600" loading={isFetching} />
+                bgColor="bg-blue-600" loading={isFetching} />
               <InfoDisplay icon={Mail} label="Email Address" value={userData?.email} bgColor="bg-emerald-600"
-                           loading={isFetching} />
+                loading={isFetching} />
               <InfoDisplay icon={Phone} label="Contact Number" value={userData?.phone_number} bgColor="bg-orange-500"
-                           loading={isFetching} />
+                loading={isFetching} />
               <InfoDisplay icon={MapPin} label="Home Address" value={userData?.address} bgColor="bg-purple-600"
-                           loading={isFetching} />
+                loading={isFetching} />
             </div>
 
             {/* Assignment Section */}

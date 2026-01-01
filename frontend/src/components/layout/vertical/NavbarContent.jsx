@@ -19,9 +19,11 @@ import { Bell } from 'lucide-react'
 // Component Imports
 import NavToggle from './NavToggle'
 import UserDropdown from '@components/layout/shared/UserDropdown'
+import { useLoader } from '@/context/LoaderContext'
 
 const NavbarContent = () => {
   const navigate = useRouter()
+  const { setLoading } = useLoader();
 
   // 1. State for user and hydration check
   const [user, setUser] = useState(null)
