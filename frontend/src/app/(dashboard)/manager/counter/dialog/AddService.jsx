@@ -18,12 +18,23 @@ import { Search, UserPlus } from 'lucide-react'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useParams } from 'next/navigation'
+import Cookies from 'js-cookie'
 
 
 export default function AddServiceAgent({ open, onClose, onSuccess }) {
   const params = useParams();
   const counterId = params.id;
-  const branchId = 1
+  const [user, setUser] = useState(() => {
+    const userCookie = Cookies.get('user')
+    try {
+      return userCookie ? JSON.parse(userCookie) : null
+    } catch (e) {
+      return null
+    }
+  })
+
+// Now branchId will have data on the very first render
+  const [branchId, setBranchId] = useState(user?.employees?.branch_id)
 
 
   const [search, setSearch] = useState('')

@@ -56,7 +56,7 @@ const Page = () => {
         const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/agent/${userId}/${branchId}`)
         if (res.data.status) {
           toast.success('Employee created successfully')
-          navigate.push('/admin/employees')
+          navigate.push('/admin/dashboard/employee')
         }
       } else if (role === 'manager') {
         const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/manager/${userId}/${branchId}`)

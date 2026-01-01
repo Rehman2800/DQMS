@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState,useEffect } from 'react'
 import Cookies from 'js-cookie'
 import {
   Building2,
@@ -62,7 +62,7 @@ const ServiceAgent = () => {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-800">
-          Agent Dashboard (Counter {user.employees.counter_id})
+          Agent Dashboard (Counter {user?.employees?.counter_id})
         </h1>
         <p className="text-gray-500 mt-1">
           Manage your queue efficiently and serve customers.

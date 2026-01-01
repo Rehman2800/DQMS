@@ -9,6 +9,6 @@ class CounterService extends Pivot
 {
     use SoftDeletes;
 
-    protected $table = 'branch_service';
+    protected $table = 'counter_service';
     protected $guarded = [];
 }

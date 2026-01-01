@@ -32,16 +32,16 @@ const AssignCounterCard = () => {
         axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${branchId}`),
         axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${userId}`),
         axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounter/${counterId}`),
-        axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounters/${branchId}`)
+        axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counters/${branchId}`)
       ])
-
+      console.log(allCountersRes)
       setBranchName(branchRes.data.branch.name)
       setEmployeeName(`${employeeRes.data.employee.user.first_name} ${employeeRes.data.employee.user.last_name}`)
       setPrevCounter(counterRes.data.counter.number)
       setCounters(allCountersRes.data.counter)
     } catch (error) {
       console.error(error)
-      toast.error("Failed to load counter details")
+      toast.error('Failed to load counter details')
     } finally {
       setIsInitialLoading(false)
     }
@@ -52,23 +52,23 @@ const AssignCounterCard = () => {
   }, [])
 
   useEffect(() => {
-    // Filter out the current counter so user must pick a NEW one
     const filtered = counters.filter((c) => Number(c.id) !== Number(counterId))
     setFilterCounter(filtered)
   }, [counters, counterId])
 
   const handleOnSubmit = async (e) => {
     e.preventDefault()
-    setLoading(true) // Global full-page loader
+    setLoading(true)
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/counter/${userId}/${branchId}/${newCounterId}`)
       if (res.data.status === true) {
-        toast.success("Counter changed successfully")
+        toast.success('Counter changed successfully')
+        setLoading(true)
         navigate.push('/manager/service-agent')
       }
     } catch (error) {
       setLoading(false)
-      toast.error(error.response?.data?.message || "Something went wrong")
+      toast.error(error.response?.data?.message || 'Something went wrong')
     }
   }
 
@@ -97,7 +97,8 @@ const AssignCounterCard = () => {
     <div className="flex justify-center p-6">
       <Card className="w-full max-w-[750px] rounded-2xl shadow-2xl border border-gray-200">
         {/* Header */}
-        <div className="h-44 bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-800 flex flex-col items-center justify-center gap-2 rounded-t-2xl">
+        <div
+          className="h-44 bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-800 flex flex-col items-center justify-center gap-2 rounded-t-2xl">
           <div className="p-3 bg-white/20 backdrop-blur-md rounded-full border border-white/30">
             <div className="p-4 bg-white rounded-full shadow-lg">
               <ArrowRightLeft size={36} className="text-indigo-600" />
@@ -156,7 +157,7 @@ const AssignCounterCard = () => {
                     <MenuItem value="" disabled>-- Select New Counter --</MenuItem>
                     {filterCounter.map((counter) => (
                       <MenuItem key={counter.id} value={counter.id}>
-                        Counter {counter.number} {counter.location ? `(${counter.location})` : ''}
+                        Counter {counter.number} {counter.location ? `(${counter.location})` : ''} {counter.employees[0] ? `(${counter.employees[0].user.first_name} ${counter.employees[0].user.last_name})` : '(Vacant)'}
                       </MenuItem>
                     ))}
                   </TextField>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Counter;
+use App\Models\CounterService;
 use App\Models\Employee;
 use App\Models\Service;
 use Illuminate\Http\Request;
@@ -117,6 +118,14 @@ class CounterController extends Controller
                 ],400);
             }
 
+            $service_exists = CounterService::where('counter_id', $counterId)->exists();
+            if (!$service_exists) {
+                return response()->json([
+                    'message' => 'Please assign service to counter',
+                    'status' => false
+                ],400);
+            }
+
             $counter->status = 'active';
             $counter->save();
         } else if ($request->status === 'inactive') {
@@ -200,12 +209,10 @@ class CounterController extends Controller
         }
     }
 
-//GET APIs
     public function getBranchCounters(int $branchId)
     {
         try {
-
-            $counterList = Counter::with('services')->where('branch_id', $branchId)->get();
+            $counterList = Counter::with(['services', 'employees.user'])->where('branch_id', $branchId)->get();
 
             if ($counterList->isEmpty()) {
                 return response()->json([
@@ -216,7 +223,40 @@ class CounterController extends Controller
 
             return response()->json([
                 'status' => true,
-                'counter' => $counterList
+                'counter' => $counterList,
+
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Server error',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function getFreeBranchCounters(int $branchId)
+    {
+        try {
+
+            $counterList = Counter::with('services')->where('branch_id', $branchId)
+                ->whereDoesntHave('employees', function ($query) {
+                    $query->where('role', 'service_agent');
+                })->get();
+
+
+            if ($counterList->isEmpty()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'no counter exist'
+                ], 404);
+            }
+
+            return response()->json([
+                'status' => true,
+                'counter' => $counterList,
+
             ], 200);
 
         } catch (\Exception $e) {
@@ -231,7 +271,7 @@ class CounterController extends Controller
     public function getCounterById(int $id)
     {
         try {
-            $counter = Counter::find($id);
+            $counter = Counter::with('employees.user')->find($id);
             if (!$counter) {
                 return response()->json([
                     'status' => false,
@@ -451,6 +491,11 @@ class CounterController extends Controller
             ], 200);
         }
     }
+
+//    public function changeCounter () {
+//
+//    }
+
 
 }
 

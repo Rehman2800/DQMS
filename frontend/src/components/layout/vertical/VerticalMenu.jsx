@@ -377,7 +377,7 @@ function SubItem({ icon, text, href, active }) {
 function NestedMenu({ title, icon, items }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const { setLoading } = useLoader(); // 1. Add this line
+  const { setLoading } = useLoader();
 
   return (
     <>

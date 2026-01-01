@@ -18,9 +18,24 @@ import { Search, UserPlus } from 'lucide-react'
 import { TbSettingsPlus } from 'react-icons/tb'
 import axios from 'axios'
 import { toast } from 'sonner'
+import Cookies from 'js-cookie'
 
 export default function AddServiceAgent({ open, onClose, onSuccess}) {
-  const branchId = 1
+  const [user,setUser] = useState()
+  useEffect(()=>{
+    const userCookie = Cookies.get('user');
+    try {
+      setUser(JSON.parse(userCookie))
+    } catch (e) {
+      setUser(null)
+    }
+  }, [])
+
+  const [branchId, setBranchId] = useState()
+  useEffect(() => {
+    console.log("User Data: ", user)
+    setBranchId(user?.employees?.branch_id)
+  }, [user])
 
   const [services, setServices] = useState([])
   const getServices = async () => {
@@ -34,7 +49,7 @@ export default function AddServiceAgent({ open, onClose, onSuccess}) {
   }
   useEffect(() => {
     getServices()
-  }, [])
+  }, [branchId])
 
   const [search, setSearch] = useState('')
   const [filteredServices, setFilter] = useState([])
@@ -69,7 +84,7 @@ export default function AddServiceAgent({ open, onClose, onSuccess}) {
       fullWidth
       maxWidth="sm"
     >
-      <DialogTitle>Search and Add Service to Shadman Branch</DialogTitle>
+      <DialogTitle>Search and Add Service to {} Branch</DialogTitle>
 
       <DialogContent dividers>
         {/* === Search Bar === */}

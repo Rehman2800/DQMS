@@ -11,19 +11,28 @@ import Cookies from 'js-cookie'
 
 const WorkPanel = () => {
 
-  const userCookies = Cookies.get('user')
-  const [user,setUser] = useState()
+
+  const [user, setUser] = useState()
   useEffect(() => {
-  try {
-    setUser(JSON.parse(userCookies))
-  } catch(e) {
-    setUser(null)
-  }
+    const userCookies = Cookies.get('user')
+    if (!userCookies)
+      return
+    try {
+      setUser(JSON.parse(userCookies))
+    } catch (e) {
+      console.log(e)
+      setUser(null)
+    }
   }, [])
 
 
-  const counterId = user.employees.counter_id
-  console.log(user)
+  const [counterId, setCounterId] = useState()
+  useEffect(() => {
+    if (user?.employees) {
+      console.log('User Data: ', user)
+      setCounterId(user.employees.counter_id)
+    }
+  }, [user])
 
   const [stateStatus, setStateStatus] = useState('idle') // idle | running | hold
   const [token, setToken] = useState(null)
@@ -151,6 +160,9 @@ const WorkPanel = () => {
   }
 
   const getQueue = async () => {
+    if (!counterId)
+      return
+
     try {
       const res = await axios.get(
         `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counterId}`
@@ -164,7 +176,7 @@ const WorkPanel = () => {
 
   useEffect(() => {
     getQueue()
-  }, [])
+  }, [counterId])
 
   useEffect(() => {
     getQueue()

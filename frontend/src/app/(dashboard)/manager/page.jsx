@@ -1,8 +1,9 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Building2 } from 'lucide-react'
 import { AlertDialog } from '@/components/ui/alert-dialog.jsx'
+import { useLoader } from '@/context/LoaderContext.js'
 
 // Reusable Section component outside return
 const Section = ({ title, children }) => (
@@ -18,6 +19,11 @@ const Section = ({ title, children }) => (
 )
 
 const AdminDashboard = () => {
+  const {setLoading} = useLoader()
+  useEffect(() => {
+    setLoading(false);
+  }, [])
+
   const counter_stats = [
     { title: 'Total Counters', value: 12, icon: Building2, color: 'from-blue-600 to-blue-700' },
     { title: 'Active Counters', value: 12, icon: Building2, color: 'from-emerald-600 to-emerald-700' },

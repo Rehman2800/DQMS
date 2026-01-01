@@ -63,6 +63,7 @@ Route::prefix('branch')->group(function () {
     Route::get('/get/cities/coordinates', [BranchController::class, 'getCityFromCoordinates']);
     Route::get('/get/cities', [BranchController::class, 'getCities']);
     Route::get('/get/branches/{city}', [BranchController::class, 'getBranchesInCity']);
+    Route::get('/new/branch-code', [BranchController::class, 'getNewBranchCode']);
 
     Route::post('/add/service/{branchId}/{serviceId}', [BranchController::class, 'addService']);
     Route::patch('/change/service/status/{branchId}/{serviceId}', [BranchController::class, 'changeServiceStatus']);
@@ -96,7 +97,8 @@ Route::prefix('counter')->group(function () {
     Route::patch('archive/{id}', [CounterController::class, 'archive']);
     Route::patch('restore/{id}', [CounterController::class, 'restore']);
 
-    Route::get('/getcounters/{branchId}', [CounterController::class, 'getBranchCounters']);
+    Route::get('/get/counters/{branchId}', [CounterController::class, 'getBranchCounters']);
+    Route::get('/get/free/counters/{branchId}', [CounterController::class, 'getFreeBranchCounters']);
     Route::get('/getcounter/{id}', [CounterController::class, 'getCounterById']);
     Route::get('/get/counter/services/{id}', [CounterController::class, 'getCounterServices']);
     Route::get('/get/missing/services/{branchId}/{counterId}', [CounterController::class, 'getServicesNotInCounter']);

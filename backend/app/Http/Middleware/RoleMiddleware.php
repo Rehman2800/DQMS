@@ -21,9 +21,9 @@ class RoleMiddleware
     {
         $userRole = '';
 
-        $user = Auth::user()->load('employees'); //load will add related employee data. 
+        $user = Auth::user()->load('employees'); //load will add related employee data.
 
-    
+
         if (!$user) {
             return response()->json([
                 'status' => false,
@@ -48,7 +48,7 @@ class RoleMiddleware
             return response()->json([
                 'status' => false,
                 'message' => 'Unauthorised'
-            ], 403);
+            ], 401);
         }
 
         return $next($request);

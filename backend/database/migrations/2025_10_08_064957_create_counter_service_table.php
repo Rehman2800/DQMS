@@ -19,6 +19,7 @@ return new class extends Migration
             $table->enum('service_status', ['active','inactive']);
             $table->foreignIdFor(Counter::class)->constrained()->cascadeOnDelete();
             $table->foreignIdFor(Service::class)->constrained()->cascadeOnDelete();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

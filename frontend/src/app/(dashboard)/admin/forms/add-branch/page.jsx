@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import { Button, TextField, Checkbox, FormControlLabel, Box } from '@mui/material'
@@ -9,13 +9,32 @@ import MapDialog from '@/app/(dashboard)/admin/dialog/MapDialog.jsx'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
+import { useLoader } from '@/context/LoaderContext.js'
 
 export default function CardUser() {
+
+  const { setLoading } = useLoader()
   const [allTimeActive, setAllTimeActive] = useState(false)
   const [openDialog, setOpenDialog] = useState(false)
   const [branchPosition, setBranchPosition] = useState([33.5204, 74.3587])
   const router = useRouter()
 
+  const [newBranchCode, setNewBranchCode] = useState()
+  useEffect(() => {
+    const getNewBranchCode = async () => {
+      try {
+        setLoading(true)
+        const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/new/branch-code`)
+        setNewBranchCode(res.data.branchCode)
+      } catch (e) {
+        console.log(e)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    getNewBranchCode()
+  }, [])
   const [branchData, setBranchData] = useState({
     code: '',
     name: '',
@@ -30,6 +49,15 @@ export default function CardUser() {
     address: ''
   })
 
+  useEffect(() => {
+    if (newBranchCode) {
+      setBranchData((prev)=>({
+        ...prev,
+         code: newBranchCode
+      }))
+    }
+  }, [newBranchCode]);
+
   const [backendError, setBackendError] = useState({
     code: '',
     name: '',
@@ -39,7 +67,7 @@ export default function CardUser() {
     opening_time: '',
     closing_time: '',
     address: '',
-    location: '',
+    location: ''
   })
 
   const handleAllTimeActive = (e) => {
@@ -74,9 +102,10 @@ export default function CardUser() {
 
     try {
       const res = await axios.post(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/create`, branchData)
-
+      console.log(res)
       if (res.data.status === true) {
-        toast.success("Branch created successfully")
+        toast.success('Branch created successfully')
+        setLoading(true)
         router.push('/admin/dashboard/branch')
       }
 
@@ -91,12 +120,12 @@ export default function CardUser() {
           opening_time: field.opening_time?.[0] ?? null,
           closing_time: field.closing_time?.[0] ?? null,
           address: field.address?.[0] ?? null,
-          location: field.latitude?.[0] ?? null,
+          location: field.latitude?.[0] ?? null
         })
       }
 
     } catch (error) {
-      toast.error("Error creating branch")
+      toast.error('Error creating branch')
       console.error(error)
     }
   }
@@ -118,11 +147,11 @@ export default function CardUser() {
           <form onSubmit={handleOnSubmit}>
 
             {/* Branch Code + Name */}
-            <Box className='p-4 mb-5 bg-blue-50 border border-blue-100 rounded-xl flex items-center'>
-              <Building2 size={32} className='text-blue-600 mr-4' />
+            <Box className="p-4 mb-5 bg-blue-50 border border-blue-100 rounded-xl flex items-center">
+              <Building2 size={32} className="text-blue-600 mr-4" />
               <div>
-                <p className='text-xs font-bold text-blue-600 uppercase tracking-tighter'>Branch Code</p>
-                <p className='text-lg font-bold text-gray-800'>{'Unassigned'}</p>
+                <p className="text-xs font-bold text-blue-600 uppercase tracking-tighter">Branch Code</p>
+                <p className="text-lg font-bold text-blue-800">{newBranchCode}</p>
               </div>
             </Box>
             <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
@@ -151,7 +180,7 @@ export default function CardUser() {
                 helperText={backendError.email || ''}
               />
             </div>
-            <div className='flex flex-col md:flex-row justify-between gap-5 mb-5'>
+            <div className="flex flex-col md:flex-row justify-between gap-5 mb-5">
               <TextField
                 fullWidth
                 type="text"
@@ -289,6 +318,10 @@ export default function CardUser() {
             <div className="flex justify-center gap-4 mt-4">
               <Button
                 variant="outlined"
+                onClick={() => {
+                  setLoading(true),
+                    router.back()
+                }}
                 sx={{
                   textTransform: 'none',
                   borderRadius: '10px',

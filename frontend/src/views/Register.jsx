@@ -42,9 +42,12 @@ import 'react-international-phone/style.css'
 import axios from 'axios'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import { useLoader } from '@/context/LoaderContext.js'
+import Cookies from 'js-cookie'
 
 const Register = ({ mode }) => {
   const navigate = useRouter()
+  const {setLoading} = useLoader();
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
 
@@ -107,6 +110,7 @@ const Register = ({ mode }) => {
         toast.success(res.data.message)
         setUser(res.data.user)
         setToken(res.data.token)
+        setLoading(true)
         navigate.push('/')
       }
 
@@ -127,10 +131,14 @@ const Register = ({ mode }) => {
 
   useEffect(() => {
     if (user) {
-      localStorage.setItem('user', JSON.stringify(user));
+      Cookies.set('user', JSON.stringify(user), {expires:1});
+    } else {
+      Cookies.remove('user')
     }
     if (token) {
-      localStorage.setItem('token' ,token);
+      Cookies.set('token', token, { expires: 1 });
+    } else {
+      Cookies.remove('token')
     }
   }, [user])
 

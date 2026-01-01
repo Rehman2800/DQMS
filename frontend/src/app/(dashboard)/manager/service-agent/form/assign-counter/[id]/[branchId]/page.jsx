@@ -28,7 +28,7 @@ const AssignCounterCard = () => {
     setIsInitialLoading(true)
     try {
       const [countersRes, branchRes, employeeRes] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounters/${branchId}`),
+        axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/free/counters/${branchId}`),
         axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${branchId}`),
         axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${userId}`)
       ])
@@ -50,15 +50,16 @@ const AssignCounterCard = () => {
 
   const handleOnSubmit = async (e) => {
     e.preventDefault()
-    setLoading(true) // Start global full-page loader
+    setLoading(true)
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/counter/${userId}/${branchId}/${counterId}`)
       if (res.data.status === true) {
         toast.success(res.data.message);
+        setLoading(true)
         navigate.push('/manager/service-agent');
       }
     } catch (error) {
-      setLoading(false) // Hide loader if there's an error
+      setLoading(false)
       toast.error(error.response?.data?.message || "Assignment failed")
     }
   }
@@ -150,7 +151,10 @@ const AssignCounterCard = () => {
               {/* Action Buttons */}
               <div className="flex justify-end gap-4 pt-4">
                 <Button
-                  onClick={() => navigate.back()}
+                  onClick={() => {
+                    setLoading(true),
+                    navigate.back()
+                  }}
                   variant="text"
                   sx={{ color: '#64748b', fontWeight: 700, textTransform: 'none', px: 3 }}
                 >

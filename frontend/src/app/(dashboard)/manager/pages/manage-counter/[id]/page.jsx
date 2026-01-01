@@ -55,6 +55,9 @@ const ManageCounterPage = () => {
   }, [])
 
 
+  const activeServices = services?.filter(s => s.pivot?.service_status === 'active').length || 0;
+  const inActiveServices = services?.filter(s => s.pivot?.service_status === 'inactive').length || 0;
+
   const [openCloseCounterDialog, setOpenCloseCounterDialog] = useState(false)
   const closeCloseCounterDialog = () => {
     setOpenCloseCounterDialog(false)
@@ -100,46 +103,27 @@ const ManageCounterPage = () => {
       <div>
         <h1 className="text-3xl font-bold tracking-wide">Manage Counter</h1>
         <p className="text-lg mt-1 opacity-90">
-          Counter <span className="font-semibold">#1</span> — Assigned Agents: <span
-          className="font-semibold">Ali, Asif</span>
+          Counter <span className="font-semibold"># {counter?.number}</span> — Assigned Agents: <span
+          className="font-semibold">{counter?.employees[0]?.user
+          ? `${counter.employees[0].user.first_name} ${counter.employees[0].user.last_name}`
+          : 'none'}</span>
         </p>
       </div>
 
       <div className="flex gap-3">
 
-        <Button
-          onClick={() => {
-            setAddServiceDialog(true)
-          }}
-          className={'mr-3'}
-          variant="contained"
-          color="primary"
-          sx={{
-            borderRadius: '10px',
-            textTransform: 'none',
-            px: 3,
-            py: 1,
-            background: 'linear-gradient(to right, #2563eb, #1e40af)',
-            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
-            '&:hover': {
-              background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
-              boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
-            }
-          }}
-        >
-          + Add Service
-        </Button>
 
 
-        <Button
-          variant="contained"
-          color="error"
-          sx={{
-            borderRadius: '12px', px: 3, py: 1, textTransform: 'none', fontWeight: 600
-          }}
-        >
-          Close Booking
-        </Button>
+
+        {/*<Button*/}
+        {/*  variant="contained"*/}
+        {/*  color="error"*/}
+        {/*  sx={{*/}
+        {/*    borderRadius: '12px', px: 3, py: 1, textTransform: 'none', fontWeight: 600*/}
+        {/*  }}*/}
+        {/*>*/}
+        {/*  Close Booking*/}
+        {/*</Button>*/}
 
         {counter?.status === 'active' ? <Button
           variant="contained"
@@ -167,14 +151,39 @@ const ManageCounterPage = () => {
 
     {/* Statistic Cards */}
     <div className="flex flex-wrap justify-between gap-6 mb-12">
-      <CustomCard color="blue" heading="Total Services" icon={Cog} number="3" />
-      <CustomCard color="green" heading="Active Services" icon={Activity} number="2" />
-      <CustomCard color="red" heading="Inactive Services" icon={ShieldX} number="1" />
+      <CustomCard color="blue" heading="Total Services" icon={Cog} number={services?.length || 0} />
+      <CustomCard color="green" heading="Active Services" icon={Activity} number={activeServices} />
+      <CustomCard color="red" heading="Inactive Services" icon={ShieldX} number={inActiveServices} />
     </div>
 
     {/* Services Table */}
     <div className="bg-white rounded-2xl shadow-md p-6">
-      <h3 className="text-xl font-semibold text-gray-800 mb-4">Services on This Counter</h3>
+      <div className={'flex justify-between mb-5'}>
+        <h3 className="text-xl font-semibold text-gray-800 mb-4">Services on This Counter</h3>
+        <Button
+          onClick={() => {
+            setAddServiceDialog(true)
+          }}
+          className={'mr-3'}
+          variant="contained"
+          color="primary"
+          sx={{
+            borderRadius: '10px',
+            textTransform: 'none',
+            px: 3,
+            py: 1,
+            background: 'linear-gradient(to right, #2563eb, #1e40af)',
+            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
+            '&:hover': {
+              background: 'linear-gradient(to right, #1d4ed8, #1e3a8a)',
+              boxShadow: '0 6px 20px rgba(37, 99, 235, 0.4)'
+            }
+          }}
+        >
+          + Add Service
+        </Button>
+      </div>
+
       <Card
         className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300">
         <div className="overflow-x-auto">

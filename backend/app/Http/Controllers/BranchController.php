@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
+use App\Models\Counter;
 use App\Models\Employee;
 use App\Models\Service;
 use http\Env\Response;
@@ -188,6 +189,14 @@ class BranchController extends Controller
                     ], 400);
                 }
 
+//                $counter_exists = Counter::where('branch_id',$id)->exists();
+//                if (!$counter_exists) {
+//                    return response()->json([
+//                        'message' => 'Please create counter in branch',
+//                        'status' => false
+//                    ], 400);
+//                }
+
                 $branch->status = $request->status;
                 $branch->save();
 
@@ -195,6 +204,7 @@ class BranchController extends Controller
                     'status' => true,
                     'message' => 'Branch Activated'
                 ], 200);
+
             } else if ($request->status === 'inactive') {
                 $branch->status = $request->status;
                 $branch->save();
@@ -627,7 +637,6 @@ class BranchController extends Controller
     }
 
 
-
     public function getCities()
     {
 
@@ -669,6 +678,17 @@ class BranchController extends Controller
                     'code' => 'B-101'
                 ], 200);
             }
+
+            $string = "B-101";
+// Split the string into an array using the hyphen as a separator
+            $parts = explode('-', $string);
+            $newCode = ++$parts[1];
+
+            return response()->json([
+                'status' => true,
+                'branchCode' => 'B-' . $newCode
+            ], 200);
+
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,

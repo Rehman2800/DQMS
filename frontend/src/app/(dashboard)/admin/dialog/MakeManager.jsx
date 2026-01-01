@@ -82,9 +82,9 @@ export default function AddServiceAgent({ open, onClose }) {
                     secondaryAction={
                       <IconButton
                         color="primary"
-                        onClick={() => handleAddClick(user)}
+
                       >
-                        <UserPlus />
+                        <UserPlus onClick={() => handleAddClick(user)}/>
                       </IconButton>
                     }
                   >
