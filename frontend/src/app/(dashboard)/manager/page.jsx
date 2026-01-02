@@ -1,9 +1,10 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Building2 } from 'lucide-react'
 import { AlertDialog } from '@/components/ui/alert-dialog.jsx'
 import { useLoader } from '@/context/LoaderContext.js'
+import axiosAuth from '@/lib/axios.js'
 
 // Reusable Section component outside return
 const Section = ({ title, children }) => (
@@ -19,37 +20,48 @@ const Section = ({ title, children }) => (
 )
 
 const AdminDashboard = () => {
-  const {setLoading} = useLoader()
+  const { setLoading } = useLoader()
+
+  const [data,setData] = useState()
+  const getData = async ()=>{
+    try {
+      setLoading(true)
+      const res = await axiosAuth(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/manager`);
+      console.log(res)
+      setData(res.data.managerData);
+    } catch (e) {
+      console.log(e)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   useEffect(() => {
-    setLoading(false);
+    getData()
   }, [])
 
   const counter_stats = [
-    { title: 'Total Counters', value: 12, icon: Building2, color: 'from-blue-600 to-blue-700' },
-    { title: 'Active Counters', value: 12, icon: Building2, color: 'from-emerald-600 to-emerald-700' },
-    { title: 'Inactive Counters', value: 12, icon: Building2, color: 'from-amber-600 to-amber-700' },
-    { title: 'Archived Counters', value: 12, icon: Building2, color: 'from-slate-600 to-slate-700' }
+    { title: 'Total Counters', value: data?.counter?.total, icon: Building2, color: 'from-blue-600 to-blue-700' },
+    { title: 'Active Counters', value: data?.counter?.active, icon: Building2, color: 'from-emerald-600 to-emerald-700' },
+    { title: 'Inactive Counters', value: data?.counter?.inactive, icon: Building2, color: 'from-amber-600 to-amber-700' }
   ]
 
   const agent_stats = [
-    { title: 'Total Agents', value: 12, icon: Building2, color: 'from-violet-600 to-violet-700' },
-    { title: 'Active Agents', value: 12, icon: Building2, color: 'from-green-600 to-green-700' },
-    { title: 'Inactive Agents', value: 12, icon: Building2, color: 'from-rose-600 to-rose-700' },
-    { title: 'Archived Agents', value: 12, icon: Building2, color: 'from-gray-600 to-gray-700' }
+    { title: 'Total Agents', value: data?.agent?.total, icon: Building2, color: 'from-violet-600 to-violet-700' },
+    { title: 'Active Agents', value: data?.agent?.active, icon: Building2, color: 'from-green-600 to-green-700' },
+    { title: 'Inactive Agents', value: data?.agent?.inactive, icon: Building2, color: 'from-rose-600 to-rose-700' }
   ]
 
   const service_stats = [
-    { title: 'Total Services', value: 12, icon: Building2, color: 'from-teal-600 to-teal-700' },
-    { title: 'Active Services', value: 12, icon: Building2, color: 'from-green-600 to-green-700' },
-    { title: 'Inactive Services', value: 12, icon: Building2, color: 'from-yellow-600 to-yellow-700' },
-    { title: 'Archived Services', value: 12, icon: Building2, color: 'from-stone-600 to-stone-700' }
+    { title: 'Total Services', value: data?.service?.total, icon: Building2, color: 'from-teal-600 to-teal-700' },
+    { title: 'Active Services', value: data?.service?.active, icon: Building2, color: 'from-green-600 to-green-700' },
+    { title: 'Inactive Services', value: data?.service?.inactive, icon: Building2, color: 'from-yellow-600 to-yellow-700' }
   ]
 
   const token_stats = [
-    { title: 'Total Tokens', value: 12, icon: Building2, color: 'from-cyan-600 to-cyan-700' },
-    { title: 'Completed Tokens', value: 12, icon: Building2, color: 'from-green-600 to-green-700' },
-    { title: 'Pending Tokens', value: 12, icon: Building2, color: 'from-amber-600 to-amber-700' },
-    { title: 'Missed Tokens', value: 12, icon: Building2, color: 'from-rose-600 to-rose-700' }
+    { title: 'Total Tokens', value: data?.token?.total, icon: Building2, color: 'from-cyan-600 to-cyan-700' },
+    { title: 'Completed Tokens', value: data?.token?.completed, icon: Building2, color: 'from-green-600 to-green-700' },
+    { title: 'Pending Tokens', value: data?.token?.pending, icon: Building2, color: 'from-amber-600 to-amber-700' }
   ]
 
   return (
@@ -67,7 +79,7 @@ const AdminDashboard = () => {
 
       {/* COUNTER STATISTICS */}
       <Section title="Counter Statistics">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
           {counter_stats.map((item, index) => {
             const Icon = item.icon
             return (
@@ -88,7 +100,7 @@ const AdminDashboard = () => {
 
       {/* SERVICE AGENT STATISTICS */}
       <Section title="Service Agent Statistics">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
           {agent_stats.map((item, index) => {
             const Icon = item.icon
             return (
@@ -109,7 +121,7 @@ const AdminDashboard = () => {
 
       {/* SERVICE STATISTICS */}
       <Section title="Service Statistics">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
           {service_stats.map((item, index) => {
             const Icon = item.icon
             return (
@@ -130,7 +142,7 @@ const AdminDashboard = () => {
 
       {/* DAILY TOKEN STATISTICS */}
       <Section title="Daily Token Statistics">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
           {token_stats.map((item, index) => {
             const Icon = item.icon
             return (
@@ -148,7 +160,7 @@ const AdminDashboard = () => {
           })}
         </div>
       </Section>
-<AlertDialog/>
+      <AlertDialog />
     </div>
   )
 }

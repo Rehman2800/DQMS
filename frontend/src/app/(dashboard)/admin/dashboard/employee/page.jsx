@@ -30,6 +30,7 @@ import axios from 'axios'
 import AssignBranch from '@/app/(dashboard)/admin/dialog/AssignBranch.jsx'
 import MakeManager from '@/app/(dashboard)/admin/dialog/MakeManager.jsx'
 import { useLoader } from '@/context/LoaderContext'
+import authAxios from '@/lib/axios.js'
 
 
 const Page = () => {
@@ -37,38 +38,43 @@ const Page = () => {
   const { setLoading } = useLoader();
   setLoading(false)
 
-  const [managerData, setManagerData] = useState([])
-  const getBranches = async () => {
+  const [employeeData, setEmployeeData] = useState([])
+  const getEmployees = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/managers`)
-      console.log(res.data)
-      setManagerData(res.data.managers)
+      const res = await authAxios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employees`);
+      console.log("Full Response Object:", res);
+      setEmployeeData(res.data.employees)
     } catch (error) {
       console.log(error)
     }
   }
+  useEffect(() => {
+    getEmployees()
+  }, [])
+
 
   const [search, setSearch] = useState('')
   const [filteredManagers, setFilter] = useState([])
 
   useEffect(() => {
     if (!search) {
-      setFilter(managerData)
+      setFilter(employeeData)
     } else {
       setFilter(
-        managerData.filter((manager) =>
-          (`${manager?.user?.first_name} ${manager?.user?.last_name}`).toLowerCase().includes(search.toLowerCase()) ||
-          (`${manager?.user?.email}`).toLowerCase().includes(search.toLowerCase()) ||
-          (`${manager?.user?.location}`).toLowerCase().includes(search.toLowerCase()) ||
-          (`${manager?.branch?.name}`).toLowerCase().includes(search.toLowerCase())
+        employeeData.filter((employee) =>
+          (`${employee?.user?.first_name} ${employee?.user?.last_name}`).toLowerCase().includes(search.toLowerCase()) ||
+          (`${employee?.user?.email}`).toLowerCase().includes(search.toLowerCase()) ||
+          (`${employee?.user?.location}`).toLowerCase().includes(search.toLowerCase()) ||
+          (`${employee?.branch?.name}`).toLowerCase().includes(search.toLowerCase()) ||
+          (`${employee?.role}`).toLowerCase().includes(search.toLowerCase())
         )
       )
     }
-  }, [managerData, search])
+  }, [employeeData, search])
 
   const [triggerRefresh, setTriggerRefresh] = useState(false)
   useEffect(() => {
-    getBranches()
+    getEmployees()
     setTriggerRefresh(false)
   }, [triggerRefresh])
 
@@ -77,35 +83,9 @@ const Page = () => {
   const [inActiveManagers, setInActiveManagers] = useState(0)
   const [archivedManagers, setArchivedManagers] = useState(0)
 
-  useEffect(() => {
-    let total = 0
-    let active = 0
-    let inActive = 0
-    let archived = 0
-    const calculateBranchStatusCount = () => {
-      managerData.forEach((manager) => {
 
-        total++
 
-        if (manager.status === 'active') {
-          active++
-        } else if (manager.status === 'inactive') {
-          inActive++
-        }
-
-        if (manager.deleted_at !== null) {
-          archived++
-        }
-      })
-    }
-
-    calculateBranchStatusCount()
-    setTotalManagers(total)
-    setActiveManagers(active)
-    setInActiveManagers(inActive)
-    setArchivedManagers(archived)
-  }, [managerData])
-
+  // Dialog Section
   const [managerId, setManagerId] = useState()
   const [activeManagerDialog, setActiveManagerDialog] = useState(false)
   const closeActiveManagerDialog = () => {
@@ -151,10 +131,10 @@ const Page = () => {
 
       {/* === Summary Cards === */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        <CustomCard color="blue" heading="Total Managers" icon={Building2} number={totalManagers} />
-        <CustomCard color="green" heading="Active Managers" icon={Cog} number={activeManagers} />
-        <CustomCard color="red" heading="Inactive Managers" icon={Activity} number={inActiveManagers} />
-        <CustomCard color="gray" heading="Archived Managers" icon={ShieldX} number={archivedManagers} />
+        <CustomCard color="blue" heading="Total Employees" icon={Building2} number={totalManagers} />
+        <CustomCard color="green" heading="Active Employees" icon={Cog} number={activeManagers} />
+        <CustomCard color="red" heading="Inactive Employees" icon={Activity} number={inActiveManagers} />
+        <CustomCard color="gray" heading="Archived Employees" icon={ShieldX} number={archivedManagers} />
       </div>
 
       {/* === Search + Add Admin Section === */}
@@ -211,7 +191,7 @@ const Page = () => {
               }
             }}
           >
-            Restore Manager
+            Restore Employee
           </Button>
         </div>
         {
@@ -224,7 +204,7 @@ const Page = () => {
       {/* === Table Section === */}
       <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
         <h2 className="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
-          <Cog size={22} className="text-blue-600" /> List of Managers </h2>
+          <Cog size={22} className="text-blue-600" /> List of Employees </h2>
 
         <Card
           className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300"
@@ -237,6 +217,7 @@ const Page = () => {
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> email</th>
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> role</th>
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
                     branch
                   </th>
@@ -256,10 +237,10 @@ const Page = () => {
                         <td
                           className="p-4 text-center text-gray-700 whitespace-nowrap">{`${manager.user.first_name} ${manager.user.last_name}`}</td>
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.email}</td>
-                        <td
-                          className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.location}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.location}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap capitalize">{manager.role}</td>
 
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager?.branch?.name}
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{`${manager.branch?.name}` ? `${manager?.branch?.name}` : 'none'}
                         </td>
 
                         {/* status badge */}
@@ -289,7 +270,7 @@ const Page = () => {
                               {manager.branch_id ?
                                 <DropdownMenuItem
                                   className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                  <Link href={`/admin/forms/change-branch/${manager.id}`}> Change Branch</Link>
+                                  <Link href={`/admin/forms/change-branch/${manager.id}`}> View Profile</Link>
                                 </DropdownMenuItem>
                                 :
                                 <DropdownMenuItem
@@ -305,7 +286,7 @@ const Page = () => {
                                   setManagerId(manager.id)
                                 }}
                               >
-                                Archive Manager
+                                Archive Employee
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>

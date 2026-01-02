@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Branch;
+use App\Models\BranchService;
 use App\Models\Service;
 use App\Models\Token;
 use Illuminate\Http\Request;
@@ -367,4 +368,22 @@ class ServiceController extends Controller
             'remaining_services' => $remainingServices->values()->toArray()
         ]);
     }
+
+    public function serviceActiveInBranches (string $serviceId) {
+        $service = Service::find($serviceId);
+        if (!$service) {
+            return response()->json([
+                'status' => 'false',
+                'message' => 'Service does not exist'
+            ], 404);
+        }
+
+        $branches = BranchService::where('service_id',$serviceId)->count();
+
+        return response()->json([
+            'status' => 'true',
+            'branches' => $branches
+        ], 200);
+    }
+
 }

@@ -31,7 +31,15 @@ export default function Page() {
   const [services, setServices] = useState([])
   const [totalServices, setTotalServices] = useState()
   const [totalArchivedServices, setTotalArchivedServices] = useState()
-
+  const [activeInBranches, setBranches] = useState()
+  const activeService = async (serviceId) => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/service/branches/${serviceId}`)
+      setBranches(res.data.branches)
+    } catch (e) {
+      console.log(e)
+    }
+  }
   const getServices = async () => {
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/getservices`)
@@ -83,7 +91,7 @@ export default function Page() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
         <CustomCard color="blue" heading="Total Services" icon={Cog} number={services?.length} />
-        <CustomCard color="gray" heading="Archived Services" icon={Archive} number={0} />
+        {/*<CustomCard color="gray" heading="Archived Services" icon={Archive} number={0} />*/}
       </div>
 
       {/* Search and Action Bar */}
@@ -110,7 +118,7 @@ export default function Page() {
                 textTransform: 'none',
                 px: 3,
                 py: 1,
-                mx:3,
+                mx: 3,
                 background: 'linear-gradient(to right, #2563eb, #1e40af)',
                 boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
                 '&:hover': {
@@ -124,7 +132,7 @@ export default function Page() {
           </Link>
 
           <Button
-            onClick={()=> setRestoreServiceDialog(true)}
+            onClick={() => setRestoreServiceDialog(true)}
             variant="contained"
             color="primary"
             sx={{
@@ -160,9 +168,7 @@ export default function Page() {
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> code</th>
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
-                  branches
-                </th>
+                {/*<th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Active in Branches </th>*/}
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
                 </th>
               </tr>
@@ -178,8 +184,7 @@ export default function Page() {
                       <td
                         className="p-4 text-center text-gray-700 whitespace-nowrap">{`${service.code}`}</td>
                       <td className="p-4 text-center text-gray-700 whitespace-nowrap">{service.name}</td>
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{'Branch Admin'}</td>
+                      {/*<td className="p-4 text-center text-gray-700 whitespace-nowrap">{activeInBranches}</td>*/}
 
                       {/* actions */}
                       <td className="p-4 text-center">

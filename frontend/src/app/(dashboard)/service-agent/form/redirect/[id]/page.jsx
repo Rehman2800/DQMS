@@ -2,15 +2,17 @@
 
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import { Button, TextField, MenuItem } from '@mui/material'
-import { MoveRight, UserRound, Computer, MessageSquare } from 'lucide-react'
+import { Button, TextField, MenuItem, Box } from '@mui/material'
+import { MoveRight, UserRound, Computer, MessageSquare, Building2 } from 'lucide-react'
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { toast } from 'sonner'
+import { useLoader } from '@/context/LoaderContext.js'
 
 const page = () => {
-  const navigate = useRouter();
+  const navigate = useRouter()
+const {setLoading} = useLoader()
 
   const params = useParams()
   const id = params.id
@@ -40,10 +42,11 @@ const page = () => {
   const handleOnSubmit = async (e) => {
     e.preventDefault()
     try {
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/redirect/${id}`, {redirect_reason})
+      const res = await axios.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/redirect/${id}`, { redirect_reason })
       if (res.data.status === true) {
-        toast.success(res.data.message);
-        navigate.push('/service-agent/dashboard/work-panel');
+        toast.success(res.data.message)
+        setLoading(true)
+        navigate.push('/service-agent/dashboard/work-panel')
       }
     } catch (error) {
       console.error(error)
@@ -67,39 +70,30 @@ const page = () => {
             <div className="flex flex-col gap-6">
 
               {/* Branch Name */}
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-purple-500 rounded-lg">
-                  <Computer size={22} color="white" />
-                </div>
-                <TextField
-                  fullWidth
-                  label="Counter Number"
-                  variant="outlined"
-                  InputProps={{
-                    readOnly: true
-                  }}
-                  InputLabelProps={{ shrink: true }}
-                  value={token?.counter?.number || ''}
-                />
+              <div>
+                <Box className="p-4 mb-5 bg-blue-50 border border-blue-100 rounded-xl flex items-center">
+                  <div className="p-3 bg-purple-500 rounded-lg">
+                    <Computer size={22} color="white" />
+                  </div>
+                  <div className={'flex'}>
+                    <p className="ml-5 text-xl font-bold text-purple-600 uppercase tracking-tighter">Counter Number</p>
+                    <p className="ml-5 text-xl font-bold text-purple-800">{token?.counter?.number}</p>
+                  </div>
+                </Box>
               </div>
 
-              {/* Select Agent */}
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-blue-500 rounded-lg">
-                  <UserRound size={22} color="white" />
-                </div>
-                <TextField
-                  fullWidth
-                  label="Client Name"
-                  variant="outlined"
-                  InputProps={{
-                    readOnly: true
-                  }}
-                  InputLabelProps={{ shrink: true }}
-                  value={`${token?.user.first_name} ${token?.user?.last_name}` || ''}
-                >
-                </TextField>
+              <div>
+                <Box className="p-4 mb-5 bg-blue-50 border border-blue-100 rounded-xl flex items-center">
+                  <div className="p-3 bg-blue-500 rounded-lg">
+                    <UserRound size={22} color="white" />
+                  </div>
+                  <div>
+                    <p className="ml-5 text-xl font-bold text-blue-600 uppercase tracking-tighter">Client Name</p>
+                    <p className="ml-2 text-lg font-bold text-blue-800">{`${token?.user.first_name} ${token?.user?.last_name}` || ''}</p>
+                  </div>
+                </Box>
               </div>
+
 
               {/* Select Counter */}
               <div className="flex items-center gap-3">
@@ -124,6 +118,7 @@ const page = () => {
               {/* Buttons */}
               <div className="flex justify-center gap-4 mt-4">
                 <Button
+                  onClick={()=>navigate.back()}
                   variant="outlined"
                   color="secondary"
                   sx={{

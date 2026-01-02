@@ -5,6 +5,7 @@ use App\Http\Controllers\CounterController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\TokenController;
+use App\Utils\Dashboard;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 
@@ -45,6 +46,7 @@ Route::prefix('employee')->group(function () {
     Route::get('/assign/counter/{id}/{branchId}/{counterId}', [EmployeeController::class, 'assignCounter']);
     Route::get('/get/archived/managers', [EmployeeController::class, 'getArchivedManagers']);
     Route::get('/archived/agents/{branchId}', [EmployeeController::class, 'getArchivedAgents']);
+    Route::middleware(['auth:sanctum','role:admin'])->get('/get/employees',[EmployeeController::class, 'getEmployees']);
 });
 
 Route::prefix('branch')->group(function () {
@@ -83,7 +85,7 @@ Route::prefix('service')->group(function () {
     Route::get('/get/archived/services', [ServiceController::class, 'getArchivedServices']);
     Route::get('/get/services/not-booked/{userId}', [ServiceController::class, 'getServicesNotBooked']);
     Route::get('/get/cities/{serviceId}', [ServiceController::class, 'getCitiesHavingService']);
-
+    Route::get('/get/service/branches/{serviceId}', [ServiceController::class, 'serviceActiveInBranches']);
     Route::get('/get/branch/service/{id}', [ServiceController::class, 'getBranchServices']);
     Route::get('/get/branch/noservice/{id}', [ServiceController::class, 'servicesNotInBranch']);
     Route::get('/get/branch/archived/services/{id}', [ServiceController::class, 'getBranchArchivedServices']);
@@ -107,6 +109,12 @@ Route::prefix('counter')->group(function () {
     Route::patch('/change/service/status/{counterId}/{serviceId}', [CounterController::class, 'changeStatus']);
     Route::get('/new/counter/number/{branchId}', [CounterController::class, 'getNewCounterNumber']);
 
+});
+
+Route::middleware('auth:sanctum')->prefix('dashboard')->group(function () {
+    Route::middleware('role:admin')->get('/admin', [Dashboard::class, 'admin']);
+    Route::middleware('role:manager')->get('/manager', [Dashboard::class, 'manager']);
+    Route::middleware('role:service_agent')->get('/agent', [Dashboard::class, 'agent']);
 });
 
 Route::prefix('token')->group(function () {

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState,useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import Cookies from 'js-cookie'
 import {
   Building2,
@@ -10,45 +10,52 @@ import {
   Ticket
 } from 'lucide-react'
 import { useLoader } from '@/context/LoaderContext'
+import axiosAuth from '@/lib/axios.js'
 
 const ServiceAgent = () => {
 
-  const { setLoading } = useLoader();
-  useEffect(() => {
-    setLoading(false)
-  }, [])
+  const { setLoading } = useLoader()
 
-  const [user, setUser] = useState();
+  const [user, setUser] = useState()
   useEffect(() => {
-    setLoading(false)
-    const userCookie = Cookies.get('user');
+    setLoading(true)
+    const userCookie = Cookies.get('user')
     try {
-      setUser(JSON.parse(userCookie));
+      setUser(JSON.parse(userCookie))
     } catch (e) {
       console.log(e)
+    } finally {
+      setLoading(false)
     }
-  }, []);
+  }, [])
 
-  const [currentAgentStatus, setCurrentAgentStatus] = useState('Available')
+  const [data, setData] = useState()
+  const getData = async () => {
+    setLoading(true)
+    try {
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/agent`)
+      console.log(res)
+      setData(res.data.agentData)
+    } catch (e) {
+      console.log(e)
+    } finally {
+      setLoading(false)
+    }
+  }
 
-  const [queue] = useState([
-    { id: 1, number: 'A03', service: 'New Account Opening', status: 'Waiting' },
-    { id: 2, number: 'A04', service: 'Deposits/Withdrawals', status: 'Waiting' }
-  ])
+  useEffect(() => {
+    getData()
+  }, [])
+
 
   const stats = [
-    { title: 'Total Tokens', value: 12, icon: Building2, color: 'from-indigo-500 to-indigo-700' },
-    { title: 'Tokens Served (Today)', value: 48, icon: MonitorDot, color: 'from-blue-500 to-blue-700' },
-    { title: 'Pending in My Queue', value: queue.length, icon: Layers, color: 'from-green-500 to-green-700' },
-    { title: 'Est. Wait Time (min)', value: 4, icon: Users, color: 'from-orange-500 to-orange-700' },
-    { title: 'No Shows (Today)', value: 89, icon: Ticket, color: 'from-purple-500 to-purple-700' }
+    { title: 'Total Tokens', value: data?.token?.total, icon: Building2, color: 'from-indigo-500 to-indigo-700' },
+    { title: 'Tokens Served (Today)', value: data?.token?.completed, icon: MonitorDot, color: 'from-blue-500 to-blue-700' },
+    { title: 'Pending in My Queue', value: data?.token?.pending, icon: Layers, color: 'from-green-500 to-green-700' },
+    { title: 'Est. Wait Time (min)', value: '-', icon: Users, color: 'from-orange-500 to-orange-700' },
+    { title: 'No Shows (Today)', value: data?.token?.noshow, icon: Ticket, color: 'from-purple-500 to-purple-700' }
   ]
 
-  const services = [
-    { name: 'Cash Deposit', tokensToday: 40, avgTime: 3, pending: 5 },
-    { name: 'Cash Withdrawal', tokensToday: 32, avgTime: 4, pending: 2 },
-    { name: 'Account Opening', tokensToday: 15, avgTime: 10, pending: 3 }
-  ]
 
   const serviceGradients = [
     'from-teal-500 to-cyan-600',
@@ -57,20 +64,35 @@ const ServiceAgent = () => {
   ]
 
   return (
-    <div className="p-4 md:p-8 min-h-screen bg-gray-50">
+    <div
+      className=" p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-blue-50 to-blue-100 border border-blue-200">
 
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">
-          Agent Dashboard (Counter {user?.employees?.counter_id})
-        </h1>
-        <p className="text-gray-500 mt-1">
-          Manage your queue efficiently and serve customers.
-        </p>
+
+      <div
+        className="mb-5 p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-purple-50 to-purple-100 border border-purple-200 bg-white backdrop-blur-md rounded-lg p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="bg-indigo-600 p-3 rounded-xl shadow-lg shadow-indigo-200">
+            <Building2 className="w-8 h-8 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-black text-gray-900 tracking-tight leading-none">
+              {user?.employees?.branch?.name || 'Main Branch'}
+            </h1>
+            <div className="flex items-center gap-2 mt-2">
+          <span
+            className="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-full border border-indigo-100 uppercase tracking-wider">
+            Counter {user?.employees?.counter?.number || 'N/A'}
+          </span>
+            </div>
+          </div>
+        </div>
+
+
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-10 ">
         {stats.map((item, i) => {
           const Icon = item.icon
           return (
@@ -87,12 +109,13 @@ const ServiceAgent = () => {
       </div>
 
       {/* Services Offered */}
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">
-        Services Offered ({services.length})
+      <h1
+        className="text-2xl font-bold text-gray-800 mb-6 p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-purple-50 to-purple-100 border border-purple-200">
+        Services Offered ({data?.service?.totalServices})
       </h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {services.map((service, index) => (
+        {data?.service?.services.map((service, index) => (
           <div
             key={index}
             className={`p-6 rounded-2xl shadow-xl bg-gradient-to-br ${serviceGradients[index % serviceGradients.length]}
@@ -128,7 +151,6 @@ const ServiceAgent = () => {
           </div>
         ))}
       </div>
-
 
 
     </div>

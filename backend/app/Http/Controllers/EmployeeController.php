@@ -476,4 +476,21 @@ class EmployeeController extends Controller
             'status' => true
         ], 200);
     }
+
+    public function getEmployees() {
+        $employees = Employee::with(['user','branch'])->get();
+
+        if (!$employees) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No employee exists'
+            ],404);
+        }
+
+        return response()->json([
+            'status' => true,
+            'employees' => $employees
+        ],200);
+    }
+
 }
