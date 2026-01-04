@@ -28,7 +28,7 @@ import {
 import Card from '@mui/material/Card'
 import axios from 'axios'
 import AssignBranch from '@/app/(dashboard)/admin/dialog/AssignBranch.jsx'
-import MakeManager from '@/app/(dashboard)/admin/dialog/MakeManager.jsx'
+import MakeManager from '@/app/(dashboard)/admin/dialog/MakeEmployee.jsx'
 
 
 const Page = () => {
@@ -147,11 +147,11 @@ const Page = () => {
       </div>
 
       {/* === Summary Cards === */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
         <CustomCard color="blue" heading="Total Managers" icon={Building2} number={totalManagers} />
         <CustomCard color="green" heading="Active Managers" icon={Cog} number={activeManagers} />
         <CustomCard color="red" heading="Inactive Managers" icon={Activity} number={inActiveManagers} />
-        <CustomCard color="gray" heading="Archived Managers" icon={ShieldX} number={archivedManagers} />
+        {/* <CustomCard color="gray" heading="Archived Managers" icon={ShieldX} number={archivedManagers} /> */}
       </div>
 
       {/* === Search + Add Admin Section === */}
@@ -229,104 +229,103 @@ const Page = () => {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
-              <tr>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> email</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
-                  branch
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
-                </th>
-              </tr>
+                <tr>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> email</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
+                    branch
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
+                  </th>
+                </tr>
               </thead>
 
               <tbody>
-              {
-                filteredManagers.map((manager, index) => {
-                  return (
-                    <tr key={manager.id || index}
+                {
+                  filteredManagers.map((manager, index) => {
+                    return (
+                      <tr key={manager.id || index}
                         className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
-                      <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{`${manager.user.first_name} ${manager.user.last_name}`}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.email}</td>
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.location}</td>
+                        <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
+                        <td
+                          className="p-4 text-center text-gray-700 whitespace-nowrap">{`${manager.user.first_name} ${manager.user.last_name}`}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.email}</td>
+                        <td
+                          className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.location}</td>
 
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager?.branch?.name}
-                      </td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager?.branch?.name}
+                        </td>
 
-                      {/* status badge */}
-                      <td className="p-4 text-center whitespace-nowrap">
-              <span
-                className={`px-3 py-1 text-sm font-semibold rounded-full ${
-                  manager.user.status === 'online'
-                    ? 'text-green-700 bg-green-100'
-                    : 'text-red-700 bg-red-100'
-                }`}
-              >
-                {manager.user.status === 'online' ? 'online' : 'offline'}
-              </span>
-                      </td>
-
-                      {/* actions */}
-                      <td className="p-4 text-center">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                        {/* status badge */}
+                        <td className="p-4 text-center whitespace-nowrap">
+                          <span
+                            className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'
+                              ? 'text-green-700 bg-green-100'
+                              : 'text-red-700 bg-red-100'
+                              }`}
                           >
-                            {manager.branch_id ?
-                              <DropdownMenuItem
-                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                <Link href={`/admin/forms/change-branch/${manager.id}`}> Change Branch</Link>
-                              </DropdownMenuItem>
-                              :
-                              <DropdownMenuItem
-                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                <Link href={`/admin/forms/assign-branch/${manager.id}`}> Assign Branch</Link>
-                              </DropdownMenuItem>
-                            }
+                            {manager.user.status === 'online' ? 'online' : 'offline'}
+                          </span>
+                        </td>
 
-                            <DropdownMenuItem
-                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                              onClick={() => {
-                                setArchiveManagerDialog(true)
-                                setManagerId(manager.id)
-                              }}
+                        {/* actions */}
+                        <td className="p-4 text-center">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                                <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
                             >
-                              Archive Manager
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
-                    </tr>
-                  )
-                })}
+                              {manager.branch_id ?
+                                <DropdownMenuItem
+                                  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                  <Link href={`/admin/forms/change-branch/${manager.id}`}> Change Branch</Link>
+                                </DropdownMenuItem>
+                                :
+                                <DropdownMenuItem
+                                  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                  <Link href={`/admin/forms/assign-branch/${manager.id}`}> Assign Branch</Link>
+                                </DropdownMenuItem>
+                              }
 
-              {activeManagerDialog && (
-                <ActiveManager open={activeManagerDialog} onClose={closeActiveManagerDialog} id={managerId} />
-              )}
+                              {/* <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                                onClick={() => {
+                                  setArchiveManagerDialog(true)
+                                  setManagerId(manager.id)
+                                }}
+                              >
+                                Archive Manager
+                              </DropdownMenuItem> */}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    )
+                  })}
 
-              {inActiveManagerDialog && (
-                <InActiveManager open={inActiveManagerDialog} onClose={closeInActiveManagerDialog} id={managerId} />
-              )}
+                {activeManagerDialog && (
+                  <ActiveManager open={activeManagerDialog} onClose={closeActiveManagerDialog} id={managerId} />
+                )}
 
-              {archiveManagerDialog && (
-                <ArchiveManager open={archiveManagerDialog} onClose={closeArchiveManagerDialog} id={managerId} />
-              )}
+                {inActiveManagerDialog && (
+                  <InActiveManager open={inActiveManagerDialog} onClose={closeInActiveManagerDialog} id={managerId} />
+                )}
 
-              {restoreManagerDialog && (
-                <RestoreManager open={restoreManagerDialog} onClose={closeRestoreManagerDialog} />
-              )}
+                {archiveManagerDialog && (
+                  <ArchiveManager open={archiveManagerDialog} onClose={closeArchiveManagerDialog} id={managerId} />
+                )}
+
+                {restoreManagerDialog && (
+                  <RestoreManager open={restoreManagerDialog} onClose={closeRestoreManagerDialog} />
+                )}
 
               </tbody>
             </table>

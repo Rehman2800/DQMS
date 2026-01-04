@@ -7,7 +7,7 @@ import { Cog } from 'lucide-react'
 import { Activity } from 'lucide-react'
 import { ShieldX } from 'lucide-react'
 import React, { useState } from 'react'
-import MakeBranchAdmin from '@/app/(dashboard)/admin/dialog/MakeManager.jsx'
+import MakeBranchAdmin from '@/app/(dashboard)/admin/dialog/MakeEmployee.jsx'
 import MakeServiceAgent from '@/app/(dashboard)/admin/dialog/MakeServiceAgent.jsx'
 
 function Page() {

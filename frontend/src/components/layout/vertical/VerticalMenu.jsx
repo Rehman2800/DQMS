@@ -351,9 +351,11 @@ function CollapsibleSection({ title, icon, open, onClick, children }) {
 
 function SubItem({ icon, text, href, active }) {
   const { setLoading } = useLoader();
+  const pathname = usePathname();
 
   const handleClick = () => {
-    setLoading(true)
+    if (pathname !== href)
+      setLoading(true)
   };
 
   return (

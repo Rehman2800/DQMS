@@ -44,7 +44,7 @@ Route::prefix('employee')->group(function () {
     Route::get('/get/employee/{id}', [EmployeeController::class, 'getEmployeeById']);
     Route::get('/assign/branch/{id}/{branchId}', [EmployeeController::class, 'assignBranch']);
     Route::get('/assign/counter/{id}/{branchId}/{counterId}', [EmployeeController::class, 'assignCounter']);
-    Route::get('/get/archived/managers', [EmployeeController::class, 'getArchivedManagers']);
+    Route::get('/get/archived/employees', [EmployeeController::class, 'getArchivedEmployees']);
     Route::get('/archived/agents/{branchId}', [EmployeeController::class, 'getArchivedAgents']);
     Route::middleware(['auth:sanctum','role:admin'])->get('/get/employees',[EmployeeController::class, 'getEmployees']);
 });
@@ -115,6 +115,8 @@ Route::middleware('auth:sanctum')->prefix('dashboard')->group(function () {
     Route::middleware('role:admin')->get('/admin', [Dashboard::class, 'admin']);
     Route::middleware('role:manager')->get('/manager', [Dashboard::class, 'manager']);
     Route::middleware('role:service_agent')->get('/agent', [Dashboard::class, 'agent']);
+    Route::middleware('role:service_agent')->get('/token/data', [Dashboard::class, 'getTokenData']);
+    Route::middleware('role:service_agent')->get('/chart/data', [Dashboard::class, 'chartData']);
 });
 
 Route::prefix('token')->group(function () {

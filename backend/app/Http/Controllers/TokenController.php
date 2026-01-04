@@ -266,7 +266,7 @@ class TokenController extends Controller
     public function getQueue(string $counterId)
     {
         try {
-            $tokens = Token::with('user')->where('counter_id', $counterId)
+            $tokens = Token::with(['user','service'])->where('counter_id', $counterId)
                 ->where('status', 'waiting')
                 ->where('redirected', false)
                 ->get();

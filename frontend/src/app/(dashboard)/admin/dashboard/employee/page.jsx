@@ -26,9 +26,7 @@ import {
   PaginationPrevious
 } from '@components/ui/pagination.jsx'
 import Card from '@mui/material/Card'
-import axios from 'axios'
-import AssignBranch from '@/app/(dashboard)/admin/dialog/AssignBranch.jsx'
-import MakeManager from '@/app/(dashboard)/admin/dialog/MakeManager.jsx'
+import MakeEmployee from '@/app/(dashboard)/admin/dialog/MakeEmployee.jsx'
 import { useLoader } from '@/context/LoaderContext'
 import authAxios from '@/lib/axios.js'
 
@@ -78,12 +76,36 @@ const Page = () => {
     setTriggerRefresh(false)
   }, [triggerRefresh])
 
-  const [totalManagers, setTotalManagers] = useState(0)
-  const [activeManagers, setActiveManagers] = useState(0)
-  const [inActiveManagers, setInActiveManagers] = useState(0)
-  const [archivedManagers, setArchivedManagers] = useState(0)
+  const [totalEmployees, setTotalEmployees] = useState(0)
+  const [activeEmployees, setActiveEmployees] = useState(0)
+  const [inActiveEmployees, setInActiveEmployees] = useState(0)
+  const [archivedEmployees, setArchivedEmployees] = useState(0)
 
+  useEffect(() => {
+    if (!employeeData) return;
 
+    // 1. Set total count
+    setTotalEmployees(employeeData.length);
+
+    // 2. Filter and count online employees
+    const onlineCount = employeeData.filter((emp) =>
+      emp?.user?.status === 'online'
+    ).length;
+
+    const offlineCount = employeeData.filter((emp) => {
+      return (
+        emp?.user?.status === 'offline'
+      );
+
+    }).length;
+
+    setActiveEmployees(onlineCount);
+    setInActiveEmployees(offlineCount)
+  }, [employeeData]);
+
+  useEffect(() => {
+    console.log("Active: ", activeEmployees)
+  }, [activeEmployees])
 
   // Dialog Section
   const [managerId, setManagerId] = useState()
@@ -130,11 +152,10 @@ const Page = () => {
       </div>
 
       {/* === Summary Cards === */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        <CustomCard color="blue" heading="Total Employees" icon={Building2} number={totalManagers} />
-        <CustomCard color="green" heading="Active Employees" icon={Cog} number={activeManagers} />
-        <CustomCard color="red" heading="Inactive Employees" icon={Activity} number={inActiveManagers} />
-        <CustomCard color="gray" heading="Archived Employees" icon={ShieldX} number={archivedManagers} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+        <CustomCard color="blue" heading="Total Employees" icon={Building2} number={totalEmployees} />
+        <CustomCard color="green" heading="Online Employees" icon={Cog} number={activeEmployees} />
+        <CustomCard color="red" heading="Offline Employees" icon={Activity} number={inActiveEmployees} />
       </div>
 
       {/* === Search + Add Admin Section === */}
@@ -196,7 +217,7 @@ const Page = () => {
         </div>
         {
           userDialog &&
-          <MakeManager open={userDialog} onClose={closeSearchUserDialog} />
+          <MakeEmployee open={userDialog} onClose={closeSearchUserDialog} />
         }
 
       </div>
@@ -238,7 +259,9 @@ const Page = () => {
                           className="p-4 text-center text-gray-700 whitespace-nowrap">{`${manager.user.first_name} ${manager.user.last_name}`}</td>
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.email}</td>
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.location}</td>
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap capitalize">{manager.role}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap capitalize">
+                          {manager.role.replace('_', ' ')}
+                        </td>
 
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap">{`${manager.branch?.name}` ? `${manager?.branch?.name}` : 'none'}
                         </td>
@@ -267,17 +290,12 @@ const Page = () => {
                               align="end"
                               className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
                             >
-                              {manager.branch_id ?
-                                <DropdownMenuItem
-                                  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                  <Link href={`/admin/forms/change-branch/${manager.id}`}> View Profile</Link>
-                                </DropdownMenuItem>
-                                :
-                                <DropdownMenuItem
-                                  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                  <Link href={`/admin/forms/assign-branch/${manager.id}`}> Assign Branch</Link>
-                                </DropdownMenuItem>
-                              }
+
+                              <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                <Link href={`/admin/forms/change-branch/${manager.id}`}> View Profile</Link>
+                              </DropdownMenuItem>
+
 
                               <DropdownMenuItem
                                 className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"

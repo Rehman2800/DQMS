@@ -22,9 +22,9 @@ import RestoreService from '@/app/(dashboard)/manager/service/dialog/RestoreServ
 import Cookies from 'js-cookie'
 
 export default function Page() {
-  const [user,setUser] = useState()
+  const [user, setUser] = useState()
 
-  useEffect(()=>{
+  useEffect(() => {
     const userCookie = Cookies.get('user');
     try {
       setUser(JSON.parse(userCookie))
@@ -53,7 +53,7 @@ export default function Page() {
       console.log("Branch ID: ", branchId)
       const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/branch/service/${branchId}`)
       setServices(res.data.services)
-      console.log("Services in Branch: ",res)
+      console.log("Services in Branch: ", res)
     } catch (error) {
       toast.error(error?.response?.data?.message)
     }
@@ -62,6 +62,32 @@ export default function Page() {
   useEffect(() => {
     getServices()
   }, [branchId])
+
+  const [serviceStats, setStats] = useState({});
+  useEffect(() => {
+    const totalServices = services.length;
+    const activeServices = services.filter((service) => {
+      return (
+        service.pivot.status === 'active'
+      )
+    }).length;
+    const inactiveServices = services.filter((service) => {
+      return (
+        service.pivot.status === 'inactive'
+      )
+    }).length;
+
+    setStats({
+      'total': totalServices,
+      'active': activeServices,
+      'inactive': inactiveServices,
+    })
+
+  }, [services])
+
+  useEffect(() => {
+    console.log(serviceStats)
+  }, [serviceStats])
 
   useEffect(() => {
     getServices()
@@ -127,11 +153,11 @@ export default function Page() {
       </div>
 
       {/* === Summary Cards Section === */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        <CustomCard color="blue" heading="Total Services" icon={Cog} number="3" />
-        <CustomCard color="green" heading="Active Services" icon={Activity} number="3" />
-        <CustomCard color="red" heading="Inactive Services" icon={ShieldX} number="3" />
-        <CustomCard color="grey" heading="Archived Services" icon={Archive} number="3" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+        <CustomCard color="blue" heading="Total Services" icon={Cog} number={serviceStats.total} />
+        <CustomCard color="green" heading="Active Services" icon={Activity} number={serviceStats.active} />
+        <CustomCard color="red" heading="Inactive Services" icon={ShieldX} number={serviceStats.inactive} />
+        {/* <CustomCard color="grey" heading="Archived Services" icon={Archive} number="3" /> */}
       </div>
 
       {/* === Search + Add Button Section === */}

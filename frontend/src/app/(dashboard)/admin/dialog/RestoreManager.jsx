@@ -28,7 +28,7 @@ export default function RestoreService({ open, onClose, onSuccess }) {
   const fetchArchivedManagers = async () => {
     setLoading(true)
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/archived/managers`)
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/archived/employees`)
       console.log(res)
       setArchivedManagers(res.data.managers)
     } catch (error) {
@@ -43,13 +43,13 @@ export default function RestoreService({ open, onClose, onSuccess }) {
   }, [])
 
   const restoreManager = async (managerId) => {
-    const confirm = window.confirm('Are you sure you want to restore this manager?')
+    const confirm = window.confirm('Are you sure you want to restore this employee?')
     if (!confirm) return
 
     try {
       const res = await axios.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/restore/${managerId}`)
       if (res.data.status) {
-        toast.success('Manager restored successfully')
+        toast.success(res?.data?.message)
         onSuccess && onSuccess()
         fetchArchivedManagers()
       }

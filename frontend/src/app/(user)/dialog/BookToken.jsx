@@ -21,11 +21,11 @@ import Cookies from 'js-cookie'
 
 export default function BookToken({ open, onClose, counterId }) {
   const userCookie = Cookies.get('user');
-  const [user,setUser] = useState()
+  const [user, setUser] = useState()
   useEffect(() => {
     try {
       setUser(JSON.parse(userCookie))
-    } catch(e) {
+    } catch (e) {
       setUser(null);
     }
   }, [])
@@ -60,7 +60,7 @@ export default function BookToken({ open, onClose, counterId }) {
         className="bg-white p-0 rounded-2xl shadow-xl border border-gray-100 overflow-hidden w-[92%] sm:w-[420px]"
       >
         {/* Top Section */}
-        <div className="relative bg-gradient-to-br from-purple-500 via-purple-600 to-purple-700 p-6 text-white">
+        <div className="relative bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 p-6 text-white">
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}

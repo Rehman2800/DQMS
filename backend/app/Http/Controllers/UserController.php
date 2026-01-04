@@ -113,6 +113,8 @@ class UserController extends Controller
             if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
                 $authUser = Auth::user()->load(['employees.branch','employees.counter']);
                 $employee = $authUser->employees;
+                $authUser->status = 'online';
+                $authUser->save();
 
                 return response()->json([
                     'status' => true,
@@ -145,6 +147,8 @@ class UserController extends Controller
         try {
             $user = Auth::user();
             $user->tokens()->delete();
+             $user->status = 'offline';
+                $user->save();
             return response()->json([
                 'status' => true,
                 'message' => 'User logged out successfully',

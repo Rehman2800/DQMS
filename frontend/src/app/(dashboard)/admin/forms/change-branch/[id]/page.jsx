@@ -124,6 +124,7 @@ const CardUser = () => {
               <Grid item xs={6}>
                 <Autocomplete
                   options={cities}
+                  className='capitalize'
                   getOptionLabel={(option) => option || ""}
                   onChange={(event, newValue) => {
                     setSelectedCity(newValue);

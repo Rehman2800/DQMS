@@ -1,160 +1,274 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import Cookies from 'js-cookie'
 import {
-  Building2,
-  MonitorDot,
-  Layers,
-  Users,
-  Ticket
+  Building2, MonitorDot, Layers, Ticket, TrendingUp,
+  Clock, CheckCircle2, PlayCircle, Activity, ArrowUpRight
 } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+
+// --- CHART.JS IMPORTS ---
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Filler,
+  Legend,
+} from 'chart.js'
+import { Line } from 'react-chartjs-2'
 import { useLoader } from '@/context/LoaderContext'
-import axiosAuth from '@/lib/axios.js'
+import axiosAuth from '@/lib/axios'
+import Cookies from 'js-cookie'
+import axios from 'axios'
 
-const ServiceAgent = () => {
+ChartJS.register(
+  CategoryScale, LinearScale, PointElement, LineElement,
+  Title, Tooltip, Filler, Legend
+)
 
-  const { setLoading } = useLoader()
+const ServiceAgentDashboard = () => {
+  const { setLoading } = useLoader();
 
   const [user, setUser] = useState()
   useEffect(() => {
-    setLoading(true)
-    const userCookie = Cookies.get('user')
+    const userCookies = Cookies.get('user')
+    if (!userCookies)
+      return
     try {
-      setUser(JSON.parse(userCookie))
+      setLoading(true)
+      setUser(JSON.parse(userCookies))
     } catch (e) {
       console.log(e)
+      setUser(null)
     } finally {
       setLoading(false)
     }
   }, [])
 
-  const [data, setData] = useState()
-  const getData = async () => {
-    setLoading(true)
+  const [data, setData] = useState();
+  const getTokensData = async () => {
     try {
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/agent`)
-      console.log(res)
+      setLoading(true)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/agent`);
       setData(res.data.agentData)
-    } catch (e) {
-      console.log(e)
+      console.log(res)
+    } catch (error) {
+      console.log(error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+
+  const [service_token_data, setServiceTokenData] = useState();
+  const [queue, setQueue] = useState();
+  const [chartHourlyData, setChartData] = useState();
+
+  const getServiceTokensData = async () => {
+    try {
+      setLoading(true)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/token/data`);
+      const queueRes = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${user?.employees?.counter_id}`)
+      const chartRes = await axiosAuth.get(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/chart/data`);
+
+      setServiceTokenData(res.data.services)
+      setQueue(queueRes.data.tokens)
+      setChartData(chartRes.data.data);
+      console.log(res)
+      console.log("Queue: ", queueRes);
+      console.log("Chart Data: ", chartRes);
+    } catch (error) {
+      console.log(error)
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    getData()
+    getTokensData()
+    getServiceTokensData()
+  }, [user])
+
+  useEffect(() => {
+    console.log(queue)
+  }, [queue])
+
+  const [mounted, setMounted] = useState(false)
+
+
+  useEffect(() => {
+    setMounted(true)
   }, [])
 
+  // --- CHART CONFIGURATION ---
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1e293b',
+        padding: 12,
+        borderRadius: 10,
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true, // Recommended for token counts
+        grid: { color: '#f1f5f9' },
+        ticks: {
+          color: '#94a3b8',
+          precision: 0, // This removes the decimals (e.g., 1.5 becomes hidden)
+          stepSize: 1   // This ensures increments of 1, 2, 3...
+        }
+      },
+      x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+    }
+  }
 
-  const stats = [
-    { title: 'Total Tokens', value: data?.token?.total, icon: Building2, color: 'from-indigo-500 to-indigo-700' },
-    { title: 'Tokens Served (Today)', value: data?.token?.completed, icon: MonitorDot, color: 'from-blue-500 to-blue-700' },
-    { title: 'Pending in My Queue', value: data?.token?.pending, icon: Layers, color: 'from-green-500 to-green-700' },
-    { title: 'Est. Wait Time (min)', value: '-', icon: Users, color: 'from-orange-500 to-orange-700' },
-    { title: 'No Shows (Today)', value: data?.token?.noshow, icon: Ticket, color: 'from-purple-500 to-purple-700' }
-  ]
+  const chartData = {
+    labels: ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'],
+    datasets: [{
+      fill: true,
+      label: 'Tokens',
+      data: chartHourlyData,
+      borderColor: '#6366f1',
+      backgroundColor: 'rgba(99, 102, 241, 0.1)',
+      borderWidth: 3,
+      tension: 0.3,
+      pointRadius: 4,
+    }]
+  }
 
 
-  const serviceGradients = [
-    'from-teal-500 to-cyan-600',
-    'from-amber-500 to-orange-600',
-    'from-violet-500 to-purple-700'
-  ]
+
+  if (!mounted) return null
 
   return (
-    <div
-      className=" p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-blue-50 to-blue-100 border border-blue-200">
+    <div className="min-h-screen bg-[#f8fafc] p-4 lg:p-8 font-sans antialiased">
+      <div className="max-w-[1500px] mx-auto space-y-8">
 
-      {/* Header */}
-
-      <div
-        className="mb-5 p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-purple-50 to-purple-100 border border-purple-200 bg-white backdrop-blur-md rounded-lg p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="bg-indigo-600 p-3 rounded-xl shadow-lg shadow-indigo-200">
-            <Building2 className="w-8 h-8 text-white" />
+        {/* HEADER */}
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+          <div className="flex items-center gap-5">
+            <div className="h-14 w-14 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-100">
+              <Building2 className="text-white w-7 h-7" />
+            </div>
+            <div>
+              <h1 className="text-xl font-black text-slate-800 tracking-tight">{user?.employees?.branch?.name}</h1>
+              <p className="text-slate-500 text-sm font-medium">Counter {user?.employees?.counter?.number}</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight leading-none">
-              {user?.employees?.branch?.name || 'Main Branch'}
-            </h1>
-            <div className="flex items-center gap-2 mt-2">
-          <span
-            className="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-full border border-indigo-100 uppercase tracking-wider">
-            Counter {user?.employees?.counter?.number || 'N/A'}
-          </span>
+        </header>
+
+        {/* TOP KPI STATS */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[
+            { label: 'Tokens Today', val: data?.token?.total, icon: Ticket, color: 'text-blue-600', bg: 'bg-blue-50' },
+            { label: 'Avg Wait', val: '14m', icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50' },
+            { label: 'Completed', val: data?.token?.completed, icon: CheckCircle2, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+            { label: 'pending', val: data?.token?.pending, icon: Activity, color: 'text-purple-600', bg: 'bg-purple-50' },
+          ].map((stat, i) => (
+            <div key={i} className="bg-white p-5 rounded-3xl border border-slate-200 flex items-center gap-4">
+              <div className={`h-12 w-12 ${stat.bg} ${stat.color} rounded-xl flex items-center justify-center`}>
+                <stat.icon size={24} />
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{stat.label}</p>
+                <p className="text-xl font-black text-slate-800">{stat.val}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* MIDDLE SECTION: QUEUE & CHART */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+          {/* QUEUE VISUALIZER */}
+          <div className="lg:col-span-4 bg-white rounded-[2rem] border border-slate-200 shadow-sm flex flex-col h-[500px]">
+            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
+              <h2 className="font-bold text-slate-800 flex items-center gap-2">
+                <Layers className="text-indigo-600" size={18} /> LIVE QUEUE
+              </h2>
+              <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg">{queue?.length} Total</span>
+            </div>
+            <div className="p-6 overflow-y-auto flex-1 space-y-3">
+              <AnimatePresence mode="popLayout">
+                {queue?.map((ticket, index) => (
+                  <motion.div
+                    key={ticket.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, x: 20 }}
+                    className={`p-4 rounded-2xl border ${index === 0 ? 'bg-indigo-600 text-white shadow-xl shadow-indigo-100' : 'bg-white border-slate-100'}`}
+                  >
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <p className="text-sm font-black">Token # {ticket.number}</p>
+                        <p className={`text-[11px] ${index === 0 ? 'text-indigo-100' : 'text-slate-500'}`}>{ticket.service.name}</p>
+                      </div>
+                      <p className="font-mono font-black text-sm">{ticket.wait}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* HOURLY TRAFFIC CHART */}
+          <div className="lg:col-span-8 bg-white p-8 rounded-4xl border border-slate-200 shadow-sm">
+            <h2 className="font-bold text-slate-800 mb-8 flex items-center gap-2 uppercase tracking-tight">
+              <TrendingUp size={20} className="text-indigo-600" /> Hourly Traffic Analysis
+            </h2>
+            <div className="h-[320px] w-full">
+              <Line options={chartOptions} data={chartData} />
             </div>
           </div>
         </div>
 
+        {/* BOTTOM SECTION: SERVICE PERFORMANCE CARDS */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {service_token_data?.map((s, i) => (
+            <div key={i} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group">
+              <div className="flex justify-between items-start mb-6">
+                <div className="p-3 bg-slate-50 rounded-2xl group-hover:bg-indigo-50 transition-colors">
+                  <MonitorDot className="text-slate-400 group-hover:text-indigo-600" size={20} />
+                </div>
 
-      </div>
+              </div>
+              <h3 className="font-black text-slate-800 text-sm uppercase tracking-tight mb-4">{s.name}</h3>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-10 ">
-        {stats.map((item, i) => {
-          const Icon = item.icon
-          return (
-            <div
-              key={i}
-              className={`p-6 bg-gradient-to-r ${item.color} text-white rounded-2xl shadow-lg hover:scale-[1.02] transition-transform`}
-            >
-              <Icon size={34} className="opacity-90" />
-              <p className="mt-4 text-lg opacity-90">{item.title}</p>
-              <h2 className="text-3xl font-bold">{item.value}</h2>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* Services Offered */}
-      <h1
-        className="text-2xl font-bold text-gray-800 mb-6 p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-purple-50 to-purple-100 border border-purple-200">
-        Services Offered ({data?.service?.totalServices})
-      </h1>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {data?.service?.services.map((service, index) => (
-          <div
-            key={index}
-            className={`p-6 rounded-2xl shadow-xl bg-gradient-to-br ${serviceGradients[index % serviceGradients.length]}
-        text-white hover:scale-[1.03] transition-all duration-300 backdrop-blur-sm`}
-          >
-
-            {/* Title Section */}
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold tracking-wide drop-shadow-sm">
-                {service.name}
-              </h2>
-            </div>
-
-            {/* Stats Block */}
-            <div className="space-y-4 bg-white/10 p-4 rounded-xl shadow-inner backdrop-blur-lg">
-
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium opacity-90">Tokens Today</span>
-                <span className="text-lg font-bold">{service.tokensToday}</span>
+              {/* Progress Bar Visual */}
+              <div className="w-full h-1.5 bg-slate-100 rounded-full mb-6 overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(s.entertained / s.total) * 100}%` }}
+                  className={`h-full bg-purple-500`}
+                />
               </div>
 
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium opacity-90">Average Time</span>
-                <span className="text-lg font-bold">{service.avgTime} min</span>
-              </div>
-
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium opacity-90">Pending</span>
-                <span className="text-lg font-bold">{service.pending}</span>
+              <div className="flex justify-between items-end">
+                <div>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">Avg Process Time</p>
+                  <p className="text-lg font-black text-slate-700">{'-'}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">Tokens</p>
+                  <p className="text-lg font-black text-slate-700">{s.total}</p>
+                </div>
               </div>
             </div>
+          ))}
+        </div>
 
-          </div>
-        ))}
       </div>
-
-
     </div>
   )
 }
 
-export default ServiceAgent
+export default ServiceAgentDashboard

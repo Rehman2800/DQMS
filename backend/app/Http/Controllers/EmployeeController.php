@@ -208,8 +208,8 @@ class EmployeeController extends Controller
         }
     }
 
-    public function getArchivedManagers() {
-        $managers = Employee::with('user')->where('role', 'manager')->onlyTrashed()->get();
+    public function getArchivedEmployees() {
+        $managers = Employee::with('user')->onlyTrashed()->get();
         if (!$managers) {
             return response()->json([
                 'status' => false,
@@ -234,7 +234,8 @@ class EmployeeController extends Controller
                 ], 404);
             }
 
-            $existingManager = Employee::where('role', 'manager')->where('branch_id', $employee->branch_id)->first();
+            if ($employee->role === 'manager') {
+                $existingManager = Employee::where('role', 'manager')->where('branch_id', $employee->branch_id)->first();
 
             if ($existingManager) {
     return response()->json([
@@ -242,6 +243,8 @@ class EmployeeController extends Controller
         'message' => "Failed to restore ". $employee->user->first_name . " " . $employee->user->last_name . " because the branch assigned to him already has a manager.",
     ], 401);
 }
+            }
+            
             // $user = User::find($employee->user_id);
             // $user->is_employee = true;
             // $user->save();
@@ -478,7 +481,7 @@ class EmployeeController extends Controller
     }
 
     public function getEmployees() {
-        $employees = Employee::with(['user','branch'])->get();
+        $employees = Employee::with(['user','branch'])->whereNot('role', 'admin')->get();
 
         if (!$employees) {
             return response()->json([

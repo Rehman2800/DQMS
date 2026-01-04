@@ -28,9 +28,14 @@ class Dashboard
         ];
 
         // ******************************** Employee stats ***************************************************
-        $totalEmployees = Employee::withTrashed()->count();
-        $activeEmployees = Employee::count();
-        $inactiveEmployees = Employee::onlyTrashed()->count();
+        $totalEmployees = Employee::count();
+        $activeEmployees = Employee::whereHas('user',function ($q) {
+            $q->where('status', 'online');
+        })->count();
+        $inactiveEmployees = Employee::whereHas('user',function ($q) {
+            $q->where('status', 'offline');
+        })->count();
+        
         $employees = [
             'total' => $totalEmployees,
             'active' => $activeEmployees,
@@ -160,6 +165,8 @@ class Dashboard
         $counter = Counter::find($user->employees->counter_id);
         $services = $counter->services()->get();
 
+        
+
         $services = [
             'services' => $services,
             'totalServices' =>count($services)
@@ -177,5 +184,57 @@ class Dashboard
     }
 
 
+    //********************** */ Getting Token data of services in counter ************************
+
+    public function getTokenData() {
+        $user = Auth::user()->load('employees');
+        $counterId = $user->employees->counter_id;
+        $today = Carbon::today();
+
+        $counter = Counter::find($counterId);
+        $services = $counter->services()->get();
+
+        $serviceStats = []; // This will now stay a flat list/array
+
+        foreach($services as $service) {
+            $total = Token::where('counter_id', $counterId)
+                       ->where('service_id', $service->id)
+                       ->whereDate('created_at', $today)
+                       ->count();
+        
+            $entertained = Token::where('counter_id', $counterId)
+                       ->where('service_id', $service->id)
+                       ->whereNot('status', 'waiting')
+                       ->whereDate('created_at', $today)
+                       ->count();
+
+        
+            $serviceStats[] = [
+                'name' => $service->name,
+                'total' => $total,
+                'entertained' => $entertained, 
+            ];
+        }
+
+        return response()->json(['services' => $serviceStats]);
+    }
+
+    public function chartData() {
+        $user = Auth::user()->load('employees');
+        $counterId = $user->employees->counter_id;
+        $hourlyCounts = [];
+
+        for ($i = 8; $i < 18; $i++) {
+            $count = Token::where('counter_id', $counterId)->whereDate('created_at', Carbon::today())
+                  ->whereRaw('HOUR(created_at) = ?', [$i])
+                  ->count();
+                  
+            $hourlyCounts[] = $count;
+        }
+
+        return response()->json([
+            'data' => $hourlyCounts
+        ]);
+    }
 
 }

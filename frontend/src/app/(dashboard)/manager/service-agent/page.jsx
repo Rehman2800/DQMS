@@ -34,7 +34,7 @@ export default function Page() {
     }
   })
 
-// Now branchId will have data on the very first render
+  // Now branchId will have data on the very first render
   const [branchId, setBranchId] = useState(user?.employees?.branch_id)
 
   useEffect(() => {
@@ -125,8 +125,9 @@ export default function Page() {
       {/* === Summary Cards === */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
         <CustomCard color="purple" heading="Total Agents" icon={Cog} number="3" />
-        <CustomCard color="green" heading="Active Agents" icon={Cog} number="2" />
-        <CustomCard color="gray" heading="Archived Agents" icon={Activity} number="1" />
+        <CustomCard color="green" heading="Online Agents" icon={Cog} number="2" />
+        <CustomCard color="red" heading="Offline Agents" icon={Cog} number="2" />
+        {/* <CustomCard color="gray" heading="Archived Agents" icon={Activity} number="1" /> */}
       </div>
 
       {/* === Search + Add Button Section === */}
@@ -167,7 +168,7 @@ export default function Page() {
           {/*  Add Agent*/}
           {/*</Button>*/}
 
-          <Button
+          {/* <Button
             variant="contained"
             onClick={() => setRestoreDialog(true)}
             sx={{
@@ -188,7 +189,7 @@ export default function Page() {
             }}
           >
             Restore Agent
-          </Button>
+          </Button> */}
         </div>
       </div>
 
@@ -203,94 +204,94 @@ export default function Page() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
-              <tr>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> email</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
-                  counter
-                </th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
-                </th>
-              </tr>
+                <tr>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> email</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
+                    counter
+                  </th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
+                  </th>
+                </tr>
               </thead>
 
               <tbody>
-              {
-                filteredAgents?.map((agent, index) => {
-                  return (
-                    <tr key={agent?.id || index}
+                {
+                  filteredAgents?.map((agent, index) => {
+                    return (
+                      <tr key={agent?.id || index}
                         className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
-                      <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{`${agent?.user?.first_name} ${agent?.user?.last_name}`}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{agent?.user?.email}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{agent?.user?.location}</td>
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{agent?.counter?.number || 'none'}</td>
-                      <td className="p-4 text-center whitespace-nowrap">
+                        <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
+                        <td
+                          className="p-4 text-center text-gray-700 whitespace-nowrap">{`${agent?.user?.first_name} ${agent?.user?.last_name}`}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{agent?.user?.email}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{agent?.user?.location}</td>
+                        <td
+                          className="p-4 text-center text-gray-700 whitespace-nowrap">{agent?.counter?.number || 'none'}</td>
+                        <td className="p-4 text-center whitespace-nowrap">
                           <span
                             className={`px-3 py-1 text-sm font-semibold rounded-full ${agent?.user?.status === 'online'
                               ? 'text-green-700 bg-green-100'
                               : 'text-red-700 bg-red-100'
-                            }`}
+                              }`}
                           >
                             {agent?.user?.status === 'online' ? 'online' : 'offline'}
                           </span>
-                      </td>
+                        </td>
 
-                      <td className="p-4 text-center">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
-                          >
-                            {agent.counter_id ?
-                              <DropdownMenuItem
-                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                <div
-                                  onClick={() => {
-                                    setLoading(true),
-                                      navigate.push(`/manager/service-agent/form/change-counter/${agent.id}/${agent?.branch_id}/${agent.counter_id}`)
-                                  }}>
-                                  Change Counter
-                                </div>
-                              </DropdownMenuItem>
-                              :
-                              <DropdownMenuItem
-                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                <div onClick={() => {
-                                  setLoading(true),
-                                    navigate.push(`/manager/service-agent/form/assign-counter/${agent.id}/${agent?.branch_id}`)
-                                }}>
-                                  Assign Counter
-                                </div>
-                              </DropdownMenuItem>
-                            }
-
-                            <DropdownMenuItem
-                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                              onClick={
-                                () => {
-                                  setOpenDialog(true)
-                                  setAgentId(agent?.id)
-                                }}
+                        <td className="p-4 text-center">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                                <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                              </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                              align="end"
+                              className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
                             >
-                              Archive Agent
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </td>
-                    </tr>
-                  )
-                })}
+                              {agent.counter_id ?
+                                <DropdownMenuItem
+                                  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                  <div
+                                    onClick={() => {
+                                      setLoading(true),
+                                        navigate.push(`/manager/service-agent/form/change-counter/${agent.id}/${agent?.branch_id}/${agent.counter_id}`)
+                                    }}>
+                                    Change Counter
+                                  </div>
+                                </DropdownMenuItem>
+                                :
+                                <DropdownMenuItem
+                                  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                                  <div onClick={() => {
+                                    setLoading(true),
+                                      navigate.push(`/manager/service-agent/form/assign-counter/${agent.id}/${agent?.branch_id}`)
+                                  }}>
+                                    Assign Counter
+                                  </div>
+                                </DropdownMenuItem>
+                              }
+
+                              {/* <DropdownMenuItem
+                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                                onClick={
+                                  () => {
+                                    setOpenDialog(true)
+                                    setAgentId(agent?.id)
+                                  }}
+                              >
+                                Archive Agent
+                              </DropdownMenuItem> */}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </td>
+                      </tr>
+                    )
+                  })}
 
               </tbody>
             </table>

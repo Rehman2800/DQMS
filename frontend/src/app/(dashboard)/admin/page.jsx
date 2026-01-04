@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { Building2, Users, Layers } from 'lucide-react'
 import axios from 'axios'
+import axiosAuth from '@/lib/axios'
 
 // Sub-component for individual Stat Cards to ensure stability
 const StatCard = ({ item }) => {
@@ -28,7 +29,7 @@ const AdminDashboard = () => {
   const [data, setData] = useState()
   const getData = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/admin`);
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/admin`);
       console.log(res)
       setData(res.data.adminData);
     } catch (e) {
@@ -36,7 +37,7 @@ const AdminDashboard = () => {
     }
   }
 
-  useEffect(()=>{
+  useEffect(() => {
     getData()
   }, [])
 

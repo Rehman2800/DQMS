@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation'
 
 const WorkPanel = () => {
   const navigate = useRouter()
-const {setLoading} = useLoader();
+  const { setLoading } = useLoader();
 
   const [user, setUser] = useState()
   useEffect(() => {
@@ -232,41 +232,32 @@ const {setLoading} = useLoader();
   return (
     <>
       {/* HEADING CARD */}
-      <div className="mb-5 p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-purple-50 to-purple-100 border border-purple-200 bg-white backdrop-blur-md rounded-lg p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="w-full backdrop-blur-md rounded-lg p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="bg-indigo-600 p-3 rounded-xl shadow-lg shadow-indigo-200">
-              <Building2 className="w-8 h-8 text-white" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-black text-gray-900 tracking-tight leading-none">
-                {user?.employees?.branch?.name || 'Main Branch'}
-              </h1>
-              <div className="flex items-center gap-2 mt-2">
-          <span className="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-full border border-indigo-100 uppercase tracking-wider">
-            Counter {user?.employees?.counter?.number || counterId || 'N/A'}
-          </span>
-                <span className="text-gray-400">•</span>
-              </div>
-            </div>
-          </div>
 
-          {/* Dynamic Status Indicator */}
-          <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-2xl border border-gray-100">
-            <div className="relative flex h-3 w-3">
-        <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-          stateStatus === 'running' ? 'bg-green-400' : stateStatus === 'hold' ? 'bg-amber-400' : 'bg-gray-400'
-        }`}></span>
-              <span className={`relative inline-flex rounded-full h-3 w-3 ${
-                stateStatus === 'running' ? 'bg-green-500' : stateStatus === 'hold' ? 'bg-amber-500' : 'bg-gray-500'
-              }`}></span>
-            </div>
-            <span className="text-sm font-bold text-gray-700 uppercase tracking-widest">
-        System: {stateStatus}
-      </span>
+      <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+        <div className="flex items-center gap-5">
+          <div className="h-14 w-14 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-100">
+            <Building2 className="text-white w-7 h-7" />
+          </div>
+          <div>
+            <h1 className="text-xl font-black text-slate-800 tracking-tight">{user?.employees?.branch?.name}</h1>
+            <p className="text-slate-500 text-sm font-medium">Counter {user?.employees?.counter?.number}</p>
           </div>
         </div>
-      </div>
+
+        {/* Dynamic Status Indicator */}
+        <div className="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-2xl border border-gray-100">
+          <div className="relative flex h-3 w-3">
+            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${stateStatus === 'running' ? 'bg-green-400' : stateStatus === 'hold' ? 'bg-amber-400' : 'bg-gray-400'
+              }`}></span>
+            <span className={`relative inline-flex rounded-full h-3 w-3 ${stateStatus === 'running' ? 'bg-green-500' : stateStatus === 'hold' ? 'bg-amber-500' : 'bg-gray-500'
+              }`}></span>
+          </div>
+          <span className="text-sm font-bold text-gray-700 uppercase tracking-widest">
+            System: {stateStatus}
+          </span>
+        </div>
+      </header>
+
       {/* MAIN CARD */}
       <Card
         className="p-6 shadow-2xl rounded-2xl bg-gradient-to-br from-white via-yellow-50 to-yellow-100 border border-yellow-200">
@@ -289,6 +280,7 @@ const {setLoading} = useLoader();
             </div>
           </div>
 
+
           {/* INFO CARDS */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
             {/* Customer Name */}
@@ -299,8 +291,8 @@ const {setLoading} = useLoader();
                 <User2 className="w-8 h-8 text-indigo-700" />
               </div>
               <p
-                className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || ''} ${token?.user?.last_name || ''}`}</p>
-              <p className="text-sm text-gray-600">Customer Name</p>
+                className="text-xl font-semibold text-gray-800">{`${token?.user?.first_name || '-'} ${token?.user?.last_name || ''}`}</p>
+              <p className="text-sm text-gray-600">Client Name</p>
             </div>
 
             {/* Service Type */}
@@ -377,9 +369,9 @@ const {setLoading} = useLoader();
                 )}
 
                 {/* REDIRECT */}
-                <div onClick={()=>{
+                <div onClick={() => {
                   setLoading(true),
-                  navigate.push(`/service-agent/form/redirect/${token?.id}`)
+                    navigate.push(`/service-agent/form/redirect/${token?.id}`)
                 }}>
                   <Button
                     variant="outlined"

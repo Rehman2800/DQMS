@@ -13,7 +13,8 @@ export default function TokenBookingUI() {
 
   const [user, setUser] = useState();
   useEffect(() => {
-    setUser(JSON.parse(Cookies.get('user')));
+    const userData = Cookies.get('user');
+    if (userData) setUser(JSON.parse(userData));
   }, []);
 
   const navigate = useRouter()
@@ -92,10 +93,9 @@ export default function TokenBookingUI() {
     branch: selectedBranch,
   }
 
-
   const Spinner = () => (
     <div className="flex justify-center items-center p-10">
-      <svg className="animate-spin h-8 w-8 text-purple-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <svg className="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
       </svg>
@@ -103,8 +103,8 @@ export default function TokenBookingUI() {
   )
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-gradient-to-tr from-purple-100 via-white to-purple-50">
-      <Card className="w-full max-w-xl p-8 rounded-3xl shadow-2xl border border-purple-300 bg-white/90 backdrop-blur-sm">
+    <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-gradient-to-tr from-blue-100 via-white to-blue-50">
+      <Card className="w-full max-w-xl p-8 rounded-3xl shadow-2xl border border-indigo-300 bg-white/90 backdrop-blur-sm">
         <CardContent className="relative">
 
           {/* Title */}
@@ -112,7 +112,7 @@ export default function TokenBookingUI() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="text-4xl font-extrabold text-center text-purple-700 mb-8 tracking-wide"
+            className="text-4xl font-extrabold text-center text-indigo-600 mb-8 tracking-wide"
           >
             {step === 1 && 'Select Service'}
             {step === 2 && 'Select City'}
@@ -125,7 +125,7 @@ export default function TokenBookingUI() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="grid grid-cols-1 gap-5 max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-purple-400 scrollbar-track-purple-100"
+                className="grid grid-cols-1 gap-5 max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-indigo-400 scrollbar-track-indigo-100"
               >
                 {services?.map(service => (
                   <button
@@ -137,7 +137,7 @@ export default function TokenBookingUI() {
                     className={`p-5 text-xl rounded-2xl border transition-all
                     shadow-sm hover:shadow-md duration-300 text-left font-semibold
                     ${selectedService === service.id
-                        ? 'bg-purple-100 border-purple-500 text-purple-700'
+                        ? 'bg-indigo-100 border-indigo-500 text-indigo-700'
                         : 'bg-white border-gray-300 text-gray-800'
                       }`}
                   >
@@ -152,7 +152,7 @@ export default function TokenBookingUI() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="grid grid-cols-1 gap-5 max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-purple-400 scrollbar-track-purple-100"
+                className="grid grid-cols-1 gap-5 max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-indigo-400 scrollbar-track-indigo-100"
               >
                 {cities.map(city => (
                   <button
@@ -164,7 +164,7 @@ export default function TokenBookingUI() {
                     className={`p-5 text-lg rounded-2xl border transition-all
                     shadow-sm hover:shadow-md duration-300 text-left font-semibold
                     ${selectedCity === city
-                        ? 'bg-purple-100 border-purple-500 text-purple-700'
+                        ? 'bg-indigo-100 border-indigo-500 text-indigo-700'
                         : 'bg-white border-gray-300 text-gray-800'
                       }`}
                   >
@@ -179,7 +179,7 @@ export default function TokenBookingUI() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="grid grid-cols-1 gap-5 max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-purple-400 scrollbar-track-purple-100"
+                className="grid grid-cols-1 gap-5 max-h-72 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-indigo-400 scrollbar-track-indigo-100"
               >
                 {branches.map(branch => (
                   <button
@@ -188,7 +188,7 @@ export default function TokenBookingUI() {
                     className={`p-5 rounded-2xl border transition-all
                     shadow-sm hover:shadow-md duration-300 text-left
                     ${selectedBranch === branch.id
-                        ? 'bg-purple-100 border-purple-500 text-purple-700'
+                        ? 'bg-indigo-100 border-indigo-500 text-indigo-700'
                         : 'bg-white border-gray-300 text-gray-800'
                       }`}
                   >
@@ -205,8 +205,8 @@ export default function TokenBookingUI() {
             {/* Cancel */}
             <Button
               onClick={() => navigate.push('/')}
-              className="flex items-center gap-2 rounded-xl bg-white hover:bg-purple-100
-               text-purple-700 hover:text-purple-900 border border-purple-400 shadow-md transition-all duration-300"
+              className="flex items-center gap-2 rounded-xl bg-white hover:bg-indigo-100
+               text-indigo-700 hover:text-indigo-900 border border-indigo-400 shadow-md transition-all duration-300"
             >
               <X className="w-5 h-5" /> <span className="text-sm font-semibold">Cancel</span>
             </Button>
@@ -217,7 +217,7 @@ export default function TokenBookingUI() {
                 <Button
                   variant="outline"
                   onClick={back}
-                  className="rounded-xl border-purple-400 text-purple-700 flex items-center gap-2 font-semibold"
+                  className="rounded-xl border-indigo-400 text-indigo-700 flex items-center gap-2 font-semibold"
                 >
                   <ArrowLeft className="w-5 h-5" /> Back
                 </Button>
@@ -230,7 +230,7 @@ export default function TokenBookingUI() {
                     (step === 1 && !selectedService) ||
                     (step === 2 && !selectedCity)
                   }
-                  className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-lg disabled:opacity-50 flex items-center gap-2 font-semibold"
+                  className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg disabled:opacity-50 flex items-center gap-2 font-semibold"
                 >
                   Next <ArrowRight className="w-5 h-5" />
                 </Button>
@@ -243,7 +243,7 @@ export default function TokenBookingUI() {
                     sessionStorage.setItem('bookingData', JSON.stringify(data))
                     navigate.push(`/user/available-tokens`)
                   }}
-                  className="rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-lg disabled:opacity-50 flex items-center gap-2 font-semibold"
+                  className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg disabled:opacity-50 flex items-center gap-2 font-semibold"
                 >
                   Confirm <ArrowRight className="w-5 h-5" />
                 </Button>
