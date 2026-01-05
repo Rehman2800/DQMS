@@ -29,12 +29,18 @@ import Card from '@mui/material/Card'
 import axios from 'axios'
 import AssignBranch from '@/app/(dashboard)/admin/dialog/AssignBranch.jsx'
 import MakeManager from '@/app/(dashboard)/admin/dialog/MakeEmployee.jsx'
+import { useLoader } from '@/context/LoaderContext.js'
+import { useRouter } from 'next/navigation'
 
 
 const Page = () => {
 
 
   const [managerData, setManagerData] = useState([])
+  const {setLoading} = useLoader();
+  const navigate = useRouter()
+
+
   const getBranches = async () => {
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/managers`)
@@ -286,7 +292,10 @@ const Page = () => {
                               {manager.branch_id ?
                                 <DropdownMenuItem
                                   className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                  <Link href={`/admin/forms/change-branch/${manager.id}`}> Change Branch</Link>
+                                  <div onClick={()=>{
+                                    setLoading(true),
+                                    navigate.push(`/admin/forms/change-branch/${manager.id}`)
+                                  }} > Change Branch</div>
                                 </DropdownMenuItem>
                                 :
                                 <DropdownMenuItem

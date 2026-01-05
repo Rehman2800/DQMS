@@ -5,7 +5,7 @@ import VerticalLayout from '@layouts/VerticalLayout.jsx'
 // Component Imports
 import Providers from '@components/Providers.jsx'
 import Navigation from '@components/layout/vertical/Navigation.jsx'
-import Navbar from '@/app/(user)/Component/Navbar.jsx'
+import Navbar from '@/app/(dashboard)/(user)/Component/Navbar.jsx'
 import VerticalFooter from '@components/layout/vertical/Footer.jsx'
 
 const Layout = async ({ children }) => {

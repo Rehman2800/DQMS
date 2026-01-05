@@ -9,7 +9,7 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import Divider from '@mui/material/Divider'
 import { Monitor, User2, Building2, MapPin, Layers, Activity } from 'lucide-react'
-import CancelToken from '@/app/(user)/dialog/CancelToken.jsx'
+import CancelToken from '@/app/(dashboard)/(user)/dialog/CancelToken.jsx'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 

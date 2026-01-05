@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\PushController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CounterController;
 use App\Http\Controllers\EmployeeController;
@@ -133,4 +134,11 @@ Route::prefix('token')->group(function () {
 
     Route::get('/get/redirected/{id}', [TokenController::class, 'getRedirectedTokens']);
     Route::get('/get/redirected/token/counters/{branchId}/{tokenId}', [TokenController::class, 'getCountersOfferingServiceOfToken']);
+});
+
+Route::post('/notifications/subscribe', [PushController::class, 'store']);
+Route::get('/test-push/{id}', function($id) {
+    $user = \App\Models\User::find($id);
+    $user->notify(new \App\Notifications\TicketAssignedNotification());
+    return "Notification sent to User " . $id;
 });

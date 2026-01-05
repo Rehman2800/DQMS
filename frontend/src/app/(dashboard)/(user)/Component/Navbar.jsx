@@ -12,7 +12,7 @@ import Tooltip from '@mui/material/Tooltip'
 import { Bell, Menu, X } from 'lucide-react'
 
 // Custom Components
-import UserDropdown from '@components/layout/shared/UserDropdown'
+import UserDropdown from '@components/layout/shared/UserDropdown.jsx'
 import { Button } from '@mui/material'
 import Cookies from 'js-cookie'
 
@@ -35,7 +35,7 @@ const Navbar = () => {
         <div className="flex items-center gap-3">
           {/* Logo / Brand */}
           <Link
-            href="/"
+            href="/public"
             className="flex items-center gap-2 hover:opacity-90 transition-opacity"
           >
             <i className="ri-stack-line text-indigo-600 text-2xl" />
@@ -45,7 +45,7 @@ const Navbar = () => {
 
         {/* Desktop Menu */}
         <ul className="hidden md:flex list-none font-bold text-lg gap-8">
-          <Link href="/">
+          <Link href="/public">
             <li className="cursor-pointer hover:text-indigo-600 transition-colors">
               Home
             </li>
@@ -92,7 +92,7 @@ const Navbar = () => {
       {menuOpen && (
         <div className="md:hidden bg-white border-t border-gray-100 shadow-sm">
           <ul className="flex flex-col items-start px-6 py-4 gap-3 font-semibold text-gray-700">
-            <Link href="/" onClick={() => setMenuOpen(false)}>
+            <Link href="/public" onClick={() => setMenuOpen(false)}>
               <li className="hover:text-indigo-600 transition-colors">Home</li>
             </Link>
             <Link href="/user/my-tokens" onClick={() => setMenuOpen(false)}>

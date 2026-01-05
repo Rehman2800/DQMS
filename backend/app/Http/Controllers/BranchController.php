@@ -650,8 +650,7 @@ class BranchController extends Controller
 
     public function getBranchesInCity($city)
     {
-        $branches = Branch::where('status', 'active')->where('city', $city)->get();
-
+        $branches = Branch::with('employees.user')->where('status', 'active')->where('city', $city)->get();
 
         if (!$branches) {
             return response()->json([

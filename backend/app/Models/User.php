@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Models;
-
+use NotificationChannels\WebPush\HasPushSubscriptions;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Auth\Passwords\CanResetPassword;
 
@@ -16,7 +16,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasFactory, Notifiable, SoftDeletes, HasApiTokens;
+    use HasFactory, Notifiable, SoftDeletes, HasApiTokens, HasPushSubscriptions;
 
     /**
      * The attributes that are mass assignable.

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Button } from '@mui/material'
 import { Building2, Activity, ShieldX, Archive, Search, EllipsisVertical } from 'lucide-react'
 import Link from 'next/link'
@@ -47,7 +47,7 @@ export default function Page() {
 
     try {
       const res = await axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counters/${branchId}`)
-      console.log(res)
+      console.log("Counter Data:", res)
       setCounters(res.data.counter)
     } catch (error) {
       console.error(error.response.data.message)
@@ -57,6 +57,16 @@ export default function Page() {
   useEffect(() => {
     getCounters()
   }, [branchId])
+
+
+  const counterStats = useMemo(() => {
+    const active = counters.filter(a => a.status === 'active').length
+    return {
+      total: counters.length,
+      active: active,
+      inactive: counters.length - active
+    }
+  }, [counters])
 
   const [openDialog, setOpenDialog] = useState(false)
   const [dialogLabel, setDialogLabel] = useState('')
@@ -103,9 +113,9 @@ export default function Page() {
 
       {/* === Summary Cards === */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-        <CustomCard color="blue" heading="Total Counters" icon={Building2} number="15" />
-        <CustomCard color="green" heading="Active Counters" icon={Activity} number="10" />
-        <CustomCard color="red" heading="Inactive Counters" icon={ShieldX} number="3" />
+        <CustomCard color="blue" heading="Total Counters" icon={Building2} number={counterStats.total} />
+        <CustomCard color="green" heading="Active Counters" icon={Activity} number={counterStats.active} />
+        <CustomCard color="red" heading="Inactive Counters" icon={ShieldX} number={counterStats.inactive} />
         {/* <CustomCard color="gray" heading="Archived Counters" icon={Archive} number="2" /> */}
       </div>
 

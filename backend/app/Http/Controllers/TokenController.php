@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Token;
 use App\Models\Counter;
+use App\Models\User;
+use App\Notifications\TicketAssignedNotification;
 use http\Env\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -24,7 +26,7 @@ class TokenController extends Controller
     public function create(int $branch_id, int $counter_id, int $service_id, int $user_id)
     {
         try {
-
+            $user = User::find($user_id);
             $existing_token = Token::where('user_id', $user_id)->where('branch_id', $branch_id)->where('service_id', $service_id)->whereIn('status', ['waiting', 'inprogress'])->exists();
 
             if ($existing_token) {

@@ -50,19 +50,23 @@ const CardUser = () => {
     fetchInitialData();
   }, []);
 
-  const getBranchesByCity = async (cityId) => {
+  const getBranchesByCity = async () => {
     try {
       setLoading(true)
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/${cities}`);
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/${selectedCity}`);
+      console.log("Selected Branch: ", res)
+      console.log("City: ", selectedCity)
       setBranches(res.data.branches);
     } catch (e) {
       console.log(e)
     } finally {
       setLoading(false)
     }
-
   };
 
+  useEffect(() => {
+    getBranchesByCity();
+  }, [selectedCity])
 
   const handleOnSubmit = async (e) => {
     e.preventDefault();
@@ -128,8 +132,6 @@ const CardUser = () => {
                   getOptionLabel={(option) => option || ""}
                   onChange={(event, newValue) => {
                     setSelectedCity(newValue);
-                    setSelectedBranch(null); // Reset branch on city change
-                    if (newValue) getBranchesByCity(newValue.id);
                   }}
                   renderInput={(params) => <TextField {...params} label="Search City" variant="outlined" />}
                 />
@@ -141,7 +143,6 @@ const CardUser = () => {
                   options={branches}
                   getOptionLabel={(option) => option.name || ""}
                   onChange={(event, newValue) => setSelectedBranch(newValue)}
-                  // Custom Rendering for the List Items
                   renderOption={(props, option) => (
                     <li {...props} className="flex justify-between items-center p-2 cursor-pointer hover:bg-gray-50">
                       <span className='font-medium'>{option.name}</span>
