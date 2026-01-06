@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\Api\PushController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\CounterController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\FcmController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\TokenController;
 use App\Utils\Dashboard;
@@ -48,6 +48,8 @@ Route::prefix('employee')->group(function () {
     Route::get('/get/archived/employees', [EmployeeController::class, 'getArchivedEmployees']);
     Route::get('/archived/agents/{branchId}', [EmployeeController::class, 'getArchivedAgents']);
     Route::middleware(['auth:sanctum','role:admin'])->get('/get/employees',[EmployeeController::class, 'getEmployees']);
+
+    Route::post('/alert/{id}', [EmployeeController::class, 'alertEmployee']);
 });
 
 Route::prefix('branch')->group(function () {
@@ -136,9 +138,4 @@ Route::prefix('token')->group(function () {
     Route::get('/get/redirected/token/counters/{branchId}/{tokenId}', [TokenController::class, 'getCountersOfferingServiceOfToken']);
 });
 
-Route::post('/notifications/subscribe', [PushController::class, 'store']);
-Route::get('/test-push/{id}', function($id) {
-    $user = \App\Models\User::find($id);
-    $user->notify(new \App\Notifications\TicketAssignedNotification());
-    return "Notification sent to User " . $id;
-});
+Route::post('/fcm-token', [FcmController::class, 'updateToken']);

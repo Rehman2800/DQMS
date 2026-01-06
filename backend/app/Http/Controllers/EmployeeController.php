@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Counter;
 use App\Models\Employee;
 use App\Models\User;
+use App\Notifications\WebPushNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
@@ -244,7 +245,7 @@ class EmployeeController extends Controller
     ], 401);
 }
             }
-            
+
             // $user = User::find($employee->user_id);
             // $user->is_employee = true;
             // $user->save();
@@ -496,4 +497,15 @@ class EmployeeController extends Controller
         ],200);
     }
 
+    public function alertEmployee($id)
+    {
+        $user = User::find($id);
+
+        // This triggers the logic we wrote in the Notification class
+        $user->notify(new WebPushNotification(
+            $user->first_name,
+            "New Task Assigned!",
+            "Check your dashboard for details."
+        ));
+    }
 }
