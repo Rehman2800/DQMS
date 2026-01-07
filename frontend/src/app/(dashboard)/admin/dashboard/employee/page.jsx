@@ -29,6 +29,7 @@ import Card from '@mui/material/Card'
 import MakeEmployee from '@/app/(dashboard)/admin/dialog/MakeEmployee.jsx'
 import { useLoader } from '@/context/LoaderContext'
 import authAxios from '@/lib/axios.js'
+import axiosAuth from "@/lib/axios.js";
 
 
 const Page = () => {
@@ -39,7 +40,7 @@ const Page = () => {
   const [employeeData, setEmployeeData] = useState([])
   const getEmployees = async () => {
     try {
-      const res = await authAxios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employees`);
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employees`);
       console.log("Full Response Object:", res);
       setEmployeeData(res.data.employees)
     } catch (error) {

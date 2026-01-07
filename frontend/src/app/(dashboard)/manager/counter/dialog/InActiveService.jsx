@@ -13,6 +13,7 @@ import {
 } from '@components/ui/alert-dialog.jsx'
 import { toast } from 'sonner'
 import axios from 'axios'
+import axiosAuth from "@/lib/axios.js";
 
 export default function MarkServiceInactive({ open, onClose, serviceId, counter, onSuccess }) {
 
@@ -20,7 +21,7 @@ export default function MarkServiceInactive({ open, onClose, serviceId, counter,
   const markInActive = async () => {
     try {
 
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/change/service/status/${counter.id}/${serviceId}`, status)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/change/service/status/${counter.id}/${serviceId}`, status)
       console.log(res)
       if (res.data.status === true) {
         toast.success(res.data.message)

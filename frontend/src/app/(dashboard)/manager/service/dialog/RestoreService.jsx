@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner'
 import axios from 'axios'
 import { ShieldX, RefreshCw } from 'lucide-react'
+import axiosAuth from "@/lib/axios.js";
 
 export default function RestoreService({ open, onClose, onSuccess }) {
   const branchId = 1
@@ -28,7 +29,7 @@ export default function RestoreService({ open, onClose, onSuccess }) {
   const fetchArchivedServices = async () => {
     setLoading(true)
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/branch/archived/services/${branchId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/branch/archived/services/${branchId}`)
       console.log(res)
       setArchivedServices(res.data.services)
     } catch (error) {
@@ -47,7 +48,7 @@ export default function RestoreService({ open, onClose, onSuccess }) {
     if (!confirm) return
 
     try {
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/restore/service/${branchId}/${serviceId}`)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/restore/service/${branchId}/${serviceId}`)
       if (res.data.status) {
         toast.success('Service restored successfully')
         onSuccess && onSuccess()

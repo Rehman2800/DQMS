@@ -9,6 +9,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 const CardUser = () => {
   const params = useParams()
@@ -18,7 +19,7 @@ const CardUser = () => {
 
   const [service, setService] = useState({})
   const getService = async () => {
-    const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/getservice/${id}`)
+    const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/getservice/${id}`)
     console.log(res)
     setService(res.data.service)
   }
@@ -54,7 +55,7 @@ const CardUser = () => {
   const handleOnSubmit = async (e) => {
     try {
       e.preventDefault()
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/update/${id}`, updateService)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/update/${id}`, updateService)
       if (res.data.status) {
         toast.success(res.data.message);
         navigate.push('/admin/dashboard/service')

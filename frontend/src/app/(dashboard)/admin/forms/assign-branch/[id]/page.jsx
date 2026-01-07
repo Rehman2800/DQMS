@@ -15,6 +15,7 @@ import { useParams, useRouter } from 'next/navigation'
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 const CardUser = () => {
   const navigate = useRouter()
@@ -23,14 +24,14 @@ const CardUser = () => {
 
   const [manager, setManager] = useState()
   const getManager = async () => {
-    const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${id}`)
+    const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${id}`)
     console.log(res.data.employee)
     setManager(res.data.employee)
   }
 
   const [branches, setBranches] = useState([])
   const getBranches = async () => {
-    const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/without/managers`)
+    const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/without/managers`)
     console.log(res.data.branches)
     setBranches(res.data.branches)
   }
@@ -42,7 +43,7 @@ const CardUser = () => {
   const [branchId, setBranchId] = useState()
   const handleOnSubmit = async (e) => {
     e.preventDefault()
-    const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/branch/${id}/${branchId}`)
+    const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/branch/${id}/${branchId}`)
     if (res.data.status) {
       toast.success(res.data.message)
       navigate.push('/admin/dashboard/manager')

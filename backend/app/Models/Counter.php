@@ -13,7 +13,7 @@ class Counter extends Model
     use SoftDeletes;
 
     public $timestamps = true;
-    protected $guarded = [];
+    protected $fillable = ['number', 'status','location', 'branch_id'];
 
     public function services(): BelongsToMany
     {

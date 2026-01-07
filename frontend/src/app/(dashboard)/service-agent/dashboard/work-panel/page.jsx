@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import Cookies from 'js-cookie'
 import { useLoader } from '@/context/LoaderContext.js'
 import { useRouter } from 'next/navigation'
+import axiosAuth from "@/lib/axios.js";
 
 const WorkPanel = () => {
   const navigate = useRouter()
@@ -95,7 +96,7 @@ const WorkPanel = () => {
 
   const handleComplete = async (tokenId, newStatus) => {
     try {
-      const res = await axios.patch(
+      const res = await axiosAuth.patch(
         `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`,
         { tokenStatus: newStatus }
       )
@@ -123,7 +124,7 @@ const WorkPanel = () => {
 
   const handleNoShow = async (tokenId, newStatus) => {
     try {
-      await axios.patch(
+      await axiosAuth.patch(
         `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`,
         { tokenStatus: newStatus }
       )
@@ -152,7 +153,7 @@ const WorkPanel = () => {
   //********************************************* API CALLS ************************************************
   const getNextToken = async () => {
     try {
-      const res = await axios.get(
+      const res = await axiosAuth.get(
         `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/next/${counterId}`
       )
       if (res.data.status === true) {
@@ -170,7 +171,7 @@ const WorkPanel = () => {
       return
 
     try {
-      const res = await axios.get(
+      const res = await axiosAuth.get(
         `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counterId}`
       )
       setQueue(res.data.tokens || [])

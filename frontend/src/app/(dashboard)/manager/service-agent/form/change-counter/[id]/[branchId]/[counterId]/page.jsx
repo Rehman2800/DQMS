@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useLoader } from '@/context/LoaderContext'
+import axiosAuth from "@/lib/axios.js";
 
 const AssignCounterCard = () => {
   const navigate = useRouter()
@@ -29,10 +30,10 @@ const AssignCounterCard = () => {
     setIsInitialLoading(true)
     try {
       const [branchRes, employeeRes, counterRes, allCountersRes] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${branchId}`),
-        axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${userId}`),
-        axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounter/${counterId}`),
-        axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counters/${branchId}`)
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${branchId}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${userId}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounter/${counterId}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counters/${branchId}`)
       ])
       console.log(allCountersRes)
       setBranchName(branchRes.data.branch.name)
@@ -60,7 +61,7 @@ const AssignCounterCard = () => {
     e.preventDefault()
     setLoading(true)
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/counter/${userId}/${branchId}/${newCounterId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/counter/${userId}/${branchId}/${newCounterId}`)
       if (res.data.status === true) {
         toast.success('Counter changed successfully')
         setLoading(true)

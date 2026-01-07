@@ -32,7 +32,7 @@ export default function AddServiceAgent({ open, onClose }) {
   useEffect(() => {
     const getUsers = async () => {
       try {
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/search`, { params: { search } })
+        const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/search`, { params: { search } })
         setUsers(res.data.users)
       } catch (error) {
         console.error(error)

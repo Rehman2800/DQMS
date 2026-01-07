@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useLoader } from '@/context/LoaderContext.js'
+import axiosAuth from "@/lib/axios.js";
 
 const page = () => {
   const navigate = useRouter()
@@ -23,7 +24,7 @@ const {setLoading} = useLoader()
   const getToken = async () => {
     try {
 
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/${id}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/${id}`)
       console.log(res)
 
       if (res.data.status === true) {
@@ -42,7 +43,7 @@ const {setLoading} = useLoader()
   const handleOnSubmit = async (e) => {
     e.preventDefault()
     try {
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/redirect/${id}`, { redirect_reason })
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/redirect/${id}`, { redirect_reason })
       if (res.data.status === true) {
         toast.success(res.data.message)
         setLoading(true)

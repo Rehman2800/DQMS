@@ -17,6 +17,7 @@ import { motion } from 'framer-motion'
 import axios from 'axios'
 import { toast } from 'sonner'
 import Cookies from 'js-cookie'
+import axiosAuth from "@/lib/axios.js";
 
 
 export default function BookToken({ open, onClose, counterId }) {
@@ -44,7 +45,7 @@ export default function BookToken({ open, onClose, counterId }) {
 
   const bookToken = async () => {
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/create/${stored.branch}/${counterId}/${stored.service}/${user?.id}`)
+      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/create/${stored.branch}/${counterId}/${stored.service}/${user?.id}`)
       if (res.data.status === true) {
         toast.success("Token booked successfully")
       }

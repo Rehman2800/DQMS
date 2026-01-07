@@ -55,12 +55,6 @@ class User extends Authenticatable implements MustVerifyEmail
         );
     }
 
-    protected function address(): Attribute
-    {
-        return Attribute::make(
-            set: fn($value) => ucfirst(strtolower($value)),
-        );
-    }
 
     protected function phoneNumber(): Attribute
     {

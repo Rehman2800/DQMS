@@ -17,6 +17,7 @@ import {
 import { Search, UserPlus } from 'lucide-react'
 import axios from 'axios'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 
 export default function AddServiceAgent({ open, onClose, onSuccess }) {
@@ -26,7 +27,7 @@ export default function AddServiceAgent({ open, onClose, onSuccess }) {
   useEffect(() => {
     const getUsers = async () => {
       try {
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/search`, { params: { search } })
+        const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/search`, { params: { search } })
         setUsers(res.data.users)
       } catch (error) {
         console.error(error)
@@ -45,7 +46,7 @@ export default function AddServiceAgent({ open, onClose, onSuccess }) {
     console.log(decision)
     if (decision) {
       try {
-        const res = await axios.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/agent/${user.id}/1`) //Later branch id will come in place of 1
+        const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/agent/${user.id}/1`) //Later branch id will come in place of 1
         if (res.data.status === true) {
           toast.success(res.data.message)
           onSuccess()

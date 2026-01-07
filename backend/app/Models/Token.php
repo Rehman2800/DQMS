@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Token extends Model
 {
-    protected $guarded = [];
+    protected $fillable = ['number', 'status', 'est_wait_time', 'time_taken', 'redirected', 'redirect_reason', 'n_date', 'user_id', 'service_id', 'counter_id', 'branch_id'];
     public $timestamps = true;
 
 

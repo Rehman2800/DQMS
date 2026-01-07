@@ -4,6 +4,7 @@ import TokenCard from '@/app/(dashboard)/(user)/Component/TokenCard.jsx'
 import axios from 'axios'
 import Cookies from 'js-cookie'
 import { useEffect, useState } from 'react'
+import axiosAuth from "@/lib/axios.js";
 
 export default function BasicCard() {
 
@@ -14,7 +15,7 @@ export default function BasicCard() {
   const [tokens, setTokens] = useState([])
   const getTokens = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/my/tokens/${userId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/my/tokens/${userId}`)
       console.log('Tokens: ', res)
       setTokens(res.data.tokens)
     } catch (error) {

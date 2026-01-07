@@ -18,6 +18,7 @@ import axios from 'axios'
 import Cookies from 'js-cookie'
 import { useLoader } from '@/context/LoaderContext'
 import { useRouter } from 'next/navigation'
+import axiosAuth from "@/lib/axios.js";
 
 export default function Page() {
   const navigate = useRouter();
@@ -46,7 +47,7 @@ export default function Page() {
       return
 
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counters/${branchId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counters/${branchId}`)
       console.log("Counter Data:", res)
       setCounters(res.data.counter)
     } catch (error) {

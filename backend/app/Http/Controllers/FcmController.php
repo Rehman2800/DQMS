@@ -9,74 +9,26 @@ class FcmController extends Controller
 {
     public function updateToken(Request $request)
     {
-        try {
-            $request->validate([
-                'user_id' => 'required|exists:users,id',
-                'token' => 'required|string',
-            ]);
+        $request->validate([
+            'token' => 'required|string',
+        ]);
 
-            // Use updateOrCreate to prevent duplicate tokens for the same device
-            FcmToken::updateOrCreate(
-                ['token' => $request->token],
-                ['user_id' => $request->user_id]
-            );
+        $token = $request->token;
+        $user = auth()->user();
 
-            return response()->json(['message' => 'Token stored successfully.']);
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => "Server Error",
-                'error' => $e->getMessage()
-            ], 500);
-        }
+        // 1. Remove this token from ANY other user first
+        // This prevents User B from receiving User A's notifications
+        FcmToken::where('token', $token)
+            ->where('user_id', '!=', $user->id)
+            ->delete();
 
+        // 2. Update or Create the token for the current user
+        FcmToken::updateOrCreate(
+            ['user_id' => $user->id, 'token' => $token],
+            ['last_used_at' => now()]
+        );
 
+        return response()->json(['message' => 'Token updated successfully']);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-    }
 }

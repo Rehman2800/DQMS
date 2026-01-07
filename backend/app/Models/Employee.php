@@ -12,7 +12,7 @@ class Employee extends Model
 {
     use SoftDeletes;
 
-    protected $guarded = [];
+    protected $fillable = ['role', 'user_id', 'branch_id', 'counter_id'];
     public $timestamps = true;
 
 

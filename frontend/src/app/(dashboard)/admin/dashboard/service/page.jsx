@@ -20,6 +20,7 @@ import InActiveManager from '@/app/(dashboard)/admin/dialog/InactiveManager.jsx'
 import ArchiveManager from '@/app/(dashboard)/admin/dialog/ArchiveManager.jsx'
 import Card from '@mui/material/Card'
 import axios from 'axios'
+import axiosAuth from "@/lib/axios.js";
 
 export default function Page() {
   const [serviceId, setServiceId] = useState()
@@ -34,7 +35,7 @@ export default function Page() {
   const [activeInBranches, setBranches] = useState()
   const activeService = async (serviceId) => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/service/branches/${serviceId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/service/branches/${serviceId}`)
       setBranches(res.data.branches)
     } catch (e) {
       console.log(e)
@@ -42,7 +43,7 @@ export default function Page() {
   }
   const getServices = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/getservices`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/getservices`)
       setServices(res.data.services)
       console.log(res.data)
     } catch (error) {

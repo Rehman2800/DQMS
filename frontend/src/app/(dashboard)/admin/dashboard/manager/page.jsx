@@ -31,6 +31,7 @@ import AssignBranch from '@/app/(dashboard)/admin/dialog/AssignBranch.jsx'
 import MakeManager from '@/app/(dashboard)/admin/dialog/MakeEmployee.jsx'
 import { useLoader } from '@/context/LoaderContext.js'
 import { useRouter } from 'next/navigation'
+import axiosAuth from "@/lib/axios.js";
 
 
 const Page = () => {
@@ -43,7 +44,7 @@ const Page = () => {
 
   const getBranches = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/managers`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/managers`)
       console.log(res.data)
       setManagerData(res.data.managers)
     } catch (error) {

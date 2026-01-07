@@ -13,11 +13,12 @@ import {
 } from '@components/ui/alert-dialog.jsx'
 import axios from 'axios'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 export default function ArchiveBranchDialog({ open, onClose, id }) {
   const handleAction = async () => {
     try {
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/archive/${id}`);
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/archive/${id}`);
       if (res.data.status === true) {
         console.log(res);
         toast.success(res.data.message);

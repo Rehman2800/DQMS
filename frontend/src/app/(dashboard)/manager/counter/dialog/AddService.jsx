@@ -19,6 +19,7 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import { useParams } from 'next/navigation'
 import Cookies from 'js-cookie'
+import axiosAuth from "@/lib/axios.js";
 
 
 export default function AddServiceAgent({ open, onClose, onSuccess }) {
@@ -43,7 +44,7 @@ export default function AddServiceAgent({ open, onClose, onSuccess }) {
   useEffect(() => {
     const getServices = async () => {
       try {
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/missing/services/${branchId}/${counterId}`, { params: { search } })
+        const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/missing/services/${branchId}/${counterId}`, { params: { search } })
        console.log(res)
         setServices(res.data.services)
       } catch (error) {
@@ -63,7 +64,7 @@ export default function AddServiceAgent({ open, onClose, onSuccess }) {
     console.log(decision)
     if (decision) {
       try {
-        const res = await axios.patch(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/add/service/${counterId}/${service.id}`) //Later branch id will come in place of 1
+        const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/add/service/${counterId}/${service.id}`) //Later branch id will come in place of 1
         console.log(res)
         if (res.data.status === true) {
           toast.success(res.data.message)

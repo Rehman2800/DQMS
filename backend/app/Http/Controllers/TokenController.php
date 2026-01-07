@@ -7,213 +7,119 @@ use App\Models\Counter;
 use App\Models\User;
 use App\Notifications\TicketAssignedNotification;
 use http\Env\Response;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class TokenController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+
+    public function show($id) : JsonResponse
     {
-        //
+        $token = Token::with(['user', 'counter'])->find($id);
+
+        return response()->json([
+            'status' => true,
+            'token' => $token
+        ], 200);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create(int $branch_id, int $counter_id, int $service_id, int $user_id)
+
+    public function store(int $branch_id, int $counter_id, int $service_id, int $user_id) : JsonResponse
     {
-        try {
-            $user = User::find($user_id);
-            $existing_token = Token::where('user_id', $user_id)->where('branch_id', $branch_id)->where('service_id', $service_id)->whereIn('status', ['waiting', 'inprogress'])->exists();
 
-            if ($existing_token) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Token already exists for this service',
-                ], 400);
-            }
+        $existing_token = Token::where('user_id', $user_id)->where('branch_id', $branch_id)->where('service_id', $service_id)->whereIn('status', ['waiting', 'inprogress'])->exists();
 
-            $isCounterOfferingService = Counter::whereHas('services', function ($q) use ($service_id) {
-                $q->where('service_id', $service_id);
-            })->find($counter_id);
-
-            if (!$isCounterOfferingService) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Counter does not offer the service'
-                ], 404);
-            }
-
-            $last_token = Token::where('branch_id', $branch_id)->where('ndate', now()->toDateString())->max('number');
-            $new_token = $last_token ? $last_token + 1 : 1;
-
-            $token = Token::create([
-                'number' => $new_token,
-                'branch_id' => $branch_id,
-                'ndate' => now()->toDateString(),
-                'user_id' => $user_id,
-                'service_id' => $service_id,
-                'counter_id' => $counter_id,
-            ]);
-
-            return response()->json([
-                'status' => true,
-                'token' => $token
-            ], 200);
-
-        } catch (\Exception $e) {
+        if ($existing_token) {
             return response()->json([
                 'status' => false,
-                'message' => 'Server error',
-                'error' => $e->getMessage()
-            ], 500);
+                'message' => 'Token already exists for this service',
+            ], 400);
         }
+
+        $isCounterOfferingService = Counter::whereHas('services', function ($q) use ($service_id) {
+            $q->where('service_id', $service_id);
+        })->find($counter_id);
+
+
+        $last_token = Token::where('branch_id', $branch_id)->where('ndate', now()->toDateString())->max('number');
+        $new_token = $last_token ? $last_token + 1 : 1;
+
+        $token = Token::create([
+            'number' => $new_token,
+            'branch_id' => $branch_id,
+            'ndate' => now()->toDateString(),
+            'user_id' => $user_id,
+            'service_id' => $service_id,
+            'counter_id' => $counter_id,
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'token' => $token
+        ], 200);
+
     }
 
-    public function getToken($id)
+    public function update(int $id, Request $request): JsonResponse
     {
-        try {
-            $token = Token::with(['user', 'counter'])->find($id);
 
-            if (!$token) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Token not found'
-                ], 404);
-            }
+        $token = Token::find($id);
 
-            return response()->json([
-                'status' => true,
-                'token' => $token
-            ], 200);
+        $token->status = $request->tokenStatus;
+        $token->save();
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server error',
-                'error' => $e->getMessage()
-            ], 500);
-        }
+        return response()->json([
+            'status' => true,
+            'message' => 'Status updated successfully'
+        ], 200);
+
     }
+
+
+
 
     public function getCurrentToken($counterId)
     {
-        try {
-            $token = Token::where('counter_id', $counterId)->where('status', 'inprogress')->first();
 
-            if (!$token) {
-                return response()->json([
-                    'status' => false,
-                    'token' => null,
-                    'message' => 'No token currently'
-                ], 200);
-            }
+        $token = Token::where('counter_id', $counterId)->where('status', 'inprogress')->first();
 
-            return response()->json([
-                'status' => true,
-                'token' => $token,
-                'token_number' => $token->number,
-            ], 200);
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server error',
-                'error' => $e->getMessage()
-            ], 500);
-        }
+        return response()->json([
+            'status' => true,
+            'token' => $token,
+            'token_number' => $token->number,
+        ], 200);
+
     }
 
 
-    public function updateStatus(int $id, Request $request)
-    {
-        try {
-            $token = Token::find($id);
 
-            if (!$token) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Token does not exist',
-                ], 404);
-            }
-
-            $token->status = $request->tokenStatus;
-            $token->save();
-            return response()->json([
-                'status' => true,
-                'message' => 'Status updated successfully'
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server Error',
-                'error' => $e->getMessage()
-            ], 400);
-        }
-    }
 
     public function redirect(int $id, Request $request)
     {
-        try {
-            $token = Token::find($id);
-            if (!$token) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Token does not exist'
-                ], 404);
-            }
 
-            $flag = in_array($token->status, ['completed', 'cancelled', 'noshow']);
+        $token = Token::find($id);
 
-            if ($flag) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Cannot be redirected',
-                ], 400);
-            }
 
-            $token->redirected = true;
-            $token->status = 'waiting';
-            $token->redirect_reason = $request->redirect_reason;
-            $token->save();
+        $token->redirected = true;
+        $token->status = 'waiting';
+        $token->redirect_reason = $request->redirect_reason;
+        $token->save();
 
-            return response()->json([
-                'status' => true,
-                'message' => 'Token redirected successfully',
-            ], 200);
+        return response()->json([
+            'status' => true,
+            'message' => 'Token redirected successfully',
+        ], 200);
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server Error',
-                'error' => $e->getMessage()
-            ], 400);
-        }
     }
+
 
     public function assignToken($counterId, $tokenId)
     {
-        if (!$counterId || !$tokenId) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Data not provided',
-                'counterID' => $counterId,
-                'tokenId' => $tokenId
-            ], 404);
-        }
 
         $token = Token::find($tokenId);
         $counter = Counter::find($counterId);
-        if (!$counter) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Counter does not exist',
-            ], 404);
-        }
 
         // Assign token
         $token->counter_id = $counterId;
@@ -233,67 +139,53 @@ class TokenController extends Controller
      */
     public function getNextToken(string $counterId)
     {
-        try {
-            $token = Token::with(['user', 'branch', 'counter', 'service'])
-                ->where('counter_id', $counterId)
-                ->where('status', 'waiting')
-                ->where('redirected', false)
-                ->orderBy('number', 'asc')
-                ->first();
+        $token = Token::with(['user', 'branch', 'counter', 'service'])
+            ->where('counter_id', $counterId)
+            ->where('status', 'waiting')
+            ->where('redirected', false)
+            ->orderBy('number', 'asc')
+            ->first();
 
-            if (!$token) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'No token exists'
-                ], 404);
-            }
-
-            $token->status = 'inprogress';
-            $token->save();
-
-            return response()->json([
-                'status' => true,
-                'token' => $token
-            ]);
-
-        } catch (\Exception $e) {
+        if (!$token) {
             return response()->json([
                 'status' => false,
-                'message' => 'Server Error',
-                'error' => $e->getMessage()
-            ], 400);
+                'message' => 'No token exists'
+            ], 404);
         }
+
+        $token->status = 'inprogress';
+        $token->save();
+
+        return response()->json([
+            'status' => true,
+            'token' => $token
+        ]);
+
     }
+
 
     public function getQueue(string $counterId)
     {
-        try {
-            $tokens = Token::with(['user','service'])->where('counter_id', $counterId)
-                ->where('status', 'waiting')
-                ->where('redirected', false)
-                ->get();
-            if ($tokens->isEmpty()) {
-                return response()->json([
-                    'status' => true,
-                    'message' => 'Queue is empty'
-                ], 200);
-            }
 
-            $currentlyServing = Token::where('counter_id', $counterId)->where('status', 'inprogress')->first();
+        $tokens = Token::with(['user', 'service'])->where('counter_id', $counterId)
+            ->where('status', 'waiting')
+            ->where('redirected', false)
+            ->get();
 
+        if ($tokens->isEmpty()) {
             return response()->json([
                 'status' => true,
-                'tokens' => $tokens,
-                'currently_serving' => $currentlyServing
+                'message' => 'Queue is empty'
             ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server Error',
-                'error' => $e->getMessage()
-            ], 400);
         }
+
+        $currentlyServing = Token::where('counter_id', $counterId)->where('status', 'inprogress')->first();
+
+        return response()->json([
+            'status' => true,
+            'tokens' => $tokens,
+            'currently_serving' => $currentlyServing
+        ], 200);
     }
 
     /**
@@ -386,26 +278,19 @@ class TokenController extends Controller
      */
     public function getMyTokens($userId)
     {
-        try {
-            $tokens = Token::with('branch', 'counter', 'service')->where('user_id', $userId)->whereIn('status', ['waiting', 'inprogress'])->get();
-            if (!$tokens) {
-                return response()->json([
-                    'status' => true,
-                    'message' => 'User has currently no token',
-                ], 200);
-            }
 
+        $tokens = Token::with('branch', 'counter', 'service')->where('user_id', $userId)->whereIn('status', ['waiting', 'inprogress'])->get();
+        if (!$tokens) {
             return response()->json([
-                'tokens' => $tokens,
-                'status' => true
+                'status' => true,
+                'message' => 'User has currently no token',
             ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Server Error',
-                'error' => $e->getMessage(),
-                'status' => false
-            ]);
         }
+
+        return response()->json([
+            'tokens' => $tokens,
+            'status' => true
+        ], 200);
+
     }
 }

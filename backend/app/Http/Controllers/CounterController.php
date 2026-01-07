@@ -13,100 +13,50 @@ use Illuminate\Support\Facades\Validator;
 class CounterController extends Controller
 {
 
-    public function create(Request $request, int $branch_id)
+    public function store(Request $request, int $branch_id)
     {
         $last_counter = Counter::where('branch_id', $branch_id)->max('number');
         $new_counter_number = ($last_counter ?? 0) + 1;
 
-        try {
-            $validatedData = $request->validate([
-                'location' => 'nullable|string|max:100'
-            ]);
+        $counter = Counter::create([
+            'number' => $new_counter_number,
+            'status' => 'inactive',
+            // If location is missing, it will default to null
+            'location' => $request->location,
+            'branch_id' => $branch_id,
+        ]);
 
-            $counter = Counter::create([
-                'number' => $new_counter_number,
-                'status' => 'inactive',
-                // If location is missing, it will default to null
-                'location' => $validatedData['location'] ?? null,
-                'branch_id' => $branch_id,
-            ]);
+        return response()->json([
+            'status' => true,
+            'message' => 'Counter created successfully',
+            'counter' => $counter
+        ], 200);
 
-            return response()->json([
-                'status' => true,
-                'message' => 'Counter created successfully',
-                'counter' => $counter
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Failed to create counter',
-                'error' => $e->getMessage()
-            ], 500);
-        }
     }
 
-
-    public function update(Request $request, string $id)
+    public function show(int $id)
     {
-        try {
-            $validator = Validator::make($request->all(), [
-                'status' => 'in:active,inactive',
-                'location' => 'string|max:100'
-            ]);
+        $counter = Counter::with('employees.user')->find($id);
 
-            if ($validator->fails()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Invalid credentials',
-                    'error' => $validator->errors(),
-                ], 400);
-            }
+        return response()->json([
+            'status' => true,
+            'counter' => $counter
+        ], 200);
+    }
 
-            $counter = Counter::find($id);
-
-            if (!$counter) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Counter does not exist',
-                ], 404);
-            }
-
-            if ($request->status) {
-                $counter->status = $request->status;
-            }
-
-            if ($request->location) {
-                $counter->location = $request->location;
-            }
-
+    public function update(string $counterId, Request $request)
+    {
+        $counter = Counter::find($counterId);
+        if ($request->location) {
+            $counter->location = $request->location;
             $counter->save();
 
             return response()->json([
-                'status' => true,
-                'message' => 'Counter updated successfully',
-                'counter' => $counter
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Failed to update counter due to server error',
-                'error' => $e->getMessage(),
+                'message' => 'Location updated successfully',
+                'status' => true
             ]);
         }
-    }
 
-
-    public function updateCounterStatus(string $counterId, Request $request)
-    {
-        $counter = Counter::find($counterId);
-        if (!$counter) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Counter does not exist',
-            ], 404);
-        }
 
         if ($request->status === 'active') {
 
@@ -115,27 +65,23 @@ class CounterController extends Controller
                 return response()->json([
                     'message' => 'Please assign agent',
                     'status' => false
-                ],400);
+                ], 400);
             }
 
-            $service_exists = CounterService::where('counter_id', $counterId)->exists();
-            if (!$service_exists) {
-                return response()->json([
-                    'message' => 'Please assign service to counter',
-                    'status' => false
-                ],400);
-            }
+//            $service_exists = CounterService::where('counter_id', $counterId)->exists();
+//            if (!$service_exists) {
+//                return response()->json([
+//                    'message' => 'Please assign service to counter',
+//                    'status' => false
+//                ], 400);
+//            }
 
             $counter->status = 'active';
             $counter->save();
+
         } else if ($request->status === 'inactive') {
             $counter->status = 'inactive';
             $counter->save();
-        } else {
-            return response()->json([
-                'status' => false,
-                'message' => 'Invalid status data'
-            ], 403);
         }
 
         return response()->json([
@@ -144,153 +90,68 @@ class CounterController extends Controller
         ], 200);
     }
 
-    public function archive(string $id)
+
+    public function destroy(string $id)
     {
-        try {
-            $counter = Counter::find($id);
 
-            if (!$counter) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Counter does not exist',
-                ], 404);
-            }
+        $counter = Counter::find($id);
 
-            $counter->delete();
-            return response()->json([
-                'status' => true,
-                'message' => 'Counter archived successfully',
-                'counter' => $counter
-            ], 200);
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Failed to restore counter due to a server error',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
+        $counter->delete();
+        return response()->json([
+            'status' => true,
+            'message' => 'Counter archived successfully',
+            'counter' => $counter
+        ], 200);
+
     }
+
 
     public function restore(string $id)
     {
-        try {
-            $counter = Counter::withTrashed()->find($id);
+        $counter = Counter::withTrashed()->find($id);
 
-            if (!$counter) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Counter does not exist',
-                ], 404);
-            }
+        $counter->restore();
 
-            if (!$counter->trashed()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Counter is already active',
-                ], 400);
-            }
-
-            $counter->restore();
-
-            return response()->json([
-                'status' => true,
-                'message' => 'Counter restored successfully',
-                'counter' => $counter
-            ], 200);
-
-        } catch (\Exception $e) {
-            // Catch any database or unexpected errors
-            return response()->json([
-                'status' => false,
-                'message' => 'Failed to restore counter due to a server error',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
+        return response()->json([
+            'status' => true,
+            'message' => 'Counter restored successfully',
+            'counter' => $counter
+        ], 200);
     }
+
+
 
     public function getBranchCounters(int $branchId)
     {
-        try {
-            $counterList = Counter::with(['services', 'employees.user'])->where('branch_id', $branchId)->get();
+        $counterList = Counter::with(['services', 'employees.user'])->where('branch_id', $branchId)->get();
 
-            if ($counterList->isEmpty()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'no counter exist'
-                ], 404);
-            }
+        return response()->json([
+            'status' => true,
+            'counter' => $counterList,
 
-            return response()->json([
-                'status' => true,
-                'counter' => $counterList,
+        ], 200);
 
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server error',
-                'error' => $e->getMessage()
-            ], 500);
-        }
     }
+
 
     public function getFreeBranchCounters(int $branchId)
     {
-        try {
 
-            $counterList = Counter::with('services')->where('branch_id', $branchId)
-                ->whereDoesntHave('employees', function ($query) {
-                    $query->where('role', 'service_agent');
-                })->get();
+        $counterList = Counter::with('services')->where('branch_id', $branchId)
+            ->whereDoesntHave('employees', function ($query) {
+                $query->where('role', 'service_agent');
+            })->get();
 
 
-            if ($counterList->isEmpty()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'no counter exist'
-                ], 404);
-            }
+        return response()->json([
+            'status' => true,
+            'counter' => $counterList,
 
-            return response()->json([
-                'status' => true,
-                'counter' => $counterList,
+        ], 200);
 
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server error',
-                'error' => $e->getMessage()
-            ], 500);
-        }
     }
 
-    public function getCounterById(int $id)
-    {
-        try {
-            $counter = Counter::with('employees.user')->find($id);
-            if (!$counter) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Counter not found'
-                ], 404);
-            }
-
-            return response()->json([
-                'status' => true,
-                'counter' => $counter
-            ], 200);
-
-        } catch (\Exception) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server error'
-            ], 500);
-        }
-    }
 
     public function getCounterServices($counterId)
     {

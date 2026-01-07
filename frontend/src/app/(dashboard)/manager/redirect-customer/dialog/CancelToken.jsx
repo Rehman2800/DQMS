@@ -15,13 +15,14 @@ import {
 import { AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
 import axios from 'axios'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 export default function CancelToken({ open, onClose, tokenId, onSuccess }) {
 
   const [token, setToken] = useState()
   const getToken = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/${tokenId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/${tokenId}`)
       setToken(res.data.token)
       console.log(res)
     } catch (error) {
@@ -35,7 +36,7 @@ export default function CancelToken({ open, onClose, tokenId, onSuccess }) {
 
   const handleCancelToken = async () => {
     try {
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`, { tokenStatus: 'cancelled' })
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`, { tokenStatus: 'cancelled' })
       if (res.data.status === true) {
         toast.success("Token cancelled")
         onSuccess();

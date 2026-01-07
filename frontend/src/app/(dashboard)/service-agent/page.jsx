@@ -72,7 +72,7 @@ const ServiceAgentDashboard = () => {
     try {
       setLoading(true)
       const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/token/data`);
-      const queueRes = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${user?.employees?.counter_id}`)
+      const queueRes = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${user?.employees?.counter_id}`)
       const chartRes = await axiosAuth.get(`${process.env.NEXT_PUBLIC_DASHBOARD_ENDPOINT}/chart/data`);
 
       setServiceTokenData(res.data.services)

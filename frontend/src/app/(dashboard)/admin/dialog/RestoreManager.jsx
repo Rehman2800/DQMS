@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner'
 import axios from 'axios'
 import { ShieldX, RefreshCw } from 'lucide-react'
+import axiosAuth from "@/lib/axios.js";
 
 export default function RestoreService({ open, onClose, onSuccess }) {
   const branchId = 1
@@ -28,7 +29,7 @@ export default function RestoreService({ open, onClose, onSuccess }) {
   const fetchArchivedManagers = async () => {
     setLoading(true)
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/archived/employees`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/archived/employees`)
       console.log(res)
       setArchivedManagers(res.data.managers)
     } catch (error) {
@@ -47,7 +48,7 @@ export default function RestoreService({ open, onClose, onSuccess }) {
     if (!confirm) return
 
     try {
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/restore/${managerId}`)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/restore/${managerId}`)
       if (res.data.status) {
         toast.success(res?.data?.message)
         onSuccess && onSuccess()

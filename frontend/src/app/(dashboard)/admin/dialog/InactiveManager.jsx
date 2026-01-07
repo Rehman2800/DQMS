@@ -13,6 +13,7 @@ import {
 } from '@components/ui/alert-dialog.jsx'
 import axios from 'axios'
 import { useParams } from 'next/navigation'
+import axiosAuth from "@/lib/axios.js";
 
 
 
@@ -23,7 +24,7 @@ export default function ArchiveBranchDialog({ open, onClose, id }) {
   const handleAction = async () => {
     try {
       console.log('ID: ', id)
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/change/status/${id}`,changeStatus)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/change/status/${id}`,changeStatus)
       console.log(res)
     } catch (error) {
       console.log(error)

@@ -21,6 +21,7 @@ import RestoreAgent from '@/app/(dashboard)/manager/service-agent/dialog/Restore
 
 // Context
 import { useLoader } from '@/context/LoaderContext'
+import axiosAuth from "@/lib/axios.js";
 
 export default function Page() {
   const navigate = useRouter()
@@ -51,7 +52,7 @@ export default function Page() {
     if (!branchId) return
     try {
       setLoading(true)
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/agents/${branchId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/agents/${branchId}`)
       setAgents(res.data.agents || [])
     } catch (e) {
       console.error('Error fetching agents:', e)

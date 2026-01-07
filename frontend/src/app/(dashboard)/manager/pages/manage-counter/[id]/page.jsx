@@ -42,7 +42,7 @@ const ManageCounterPage = () => {
   const [services, setServices] = useState([])
   const getServices = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counter/services/${counterId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counter/services/${counterId}`)
       console.log(res)
       setServices(res.data.counter.services)
     } catch (error) {

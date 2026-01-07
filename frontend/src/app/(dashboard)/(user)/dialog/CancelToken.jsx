@@ -16,12 +16,13 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import axios from 'axios'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 export default function CancelToken({ open, onClose, token, refresh }) {
 
   const cancelToken = async () => {
     try {
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${token.id}`, { tokenStatus: 'cancelled' })
+      const res = await axiosAuth().patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${token.id}`, { tokenStatus: 'cancelled' })
       if (res.data.status === true) {
         toast.success('Token cancelled successfully')
         refresh(true)

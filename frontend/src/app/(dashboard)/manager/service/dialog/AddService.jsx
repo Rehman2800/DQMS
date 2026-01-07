@@ -19,6 +19,7 @@ import { TbSettingsPlus } from 'react-icons/tb'
 import axios from 'axios'
 import { toast } from 'sonner'
 import Cookies from 'js-cookie'
+import axiosAuth from "@/lib/axios.js";
 
 export default function AddServiceAgent({ open, onClose, onSuccess}) {
   const [user,setUser] = useState()
@@ -40,7 +41,7 @@ export default function AddServiceAgent({ open, onClose, onSuccess}) {
   const [services, setServices] = useState([])
   const getServices = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/branch/noservice/${branchId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/branch/noservice/${branchId}`)
       setServices(res.data.addService)
       console.log(res.data)
     } catch (error) {
@@ -65,7 +66,7 @@ export default function AddServiceAgent({ open, onClose, onSuccess}) {
     if (decision) {
       try {
 
-        const res = await axios.post(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/add/service/${branchId}/${serviceId}`)
+        const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/add/service/${branchId}/${serviceId}`)
         if (res.data.status === true) {
           toast.success('Service added successfully')
           onSuccess()

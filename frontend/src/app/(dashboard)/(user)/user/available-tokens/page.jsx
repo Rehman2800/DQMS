@@ -3,6 +3,7 @@
 import Card from '@/app/(dashboard)/(user)/Component/AvailableTokenCard.jsx'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
+import axiosAuth from "@/lib/axios.js";
 
 export default function BasicCard() {
   const [stored, setStored] = useState(null)
@@ -22,7 +23,7 @@ export default function BasicCard() {
     if (!stored) return
 
     try {
-      const res = await axios.get(
+      const res = await axiosAuth().get(
         `${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/available/counters/${stored.branch}/${stored.service}`
       )
       setCounters(res.data.counters || [])

@@ -14,6 +14,7 @@ import {
 import axios from 'axios'
 import { useParams } from 'next/navigation'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 
 
@@ -24,7 +25,7 @@ export default function ArchiveBranchDialog({ open, onClose, id }) {
   const handleAction = async () => {
     try {
       console.log('ID: ', id)
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/update/status/${id}`,changeStatus)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/update/status/${id}`,changeStatus)
       console.log(res)
       toast.success(res.data.message)
     } catch (error) {

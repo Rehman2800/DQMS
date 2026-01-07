@@ -14,6 +14,7 @@ import {
 import { toast } from 'sonner'
 import axios from 'axios'
 import Cookies from 'js-cookie'
+import axiosAuth from "@/lib/axios.js";
 
 export default function MarkServiceInactive({ open, onClose, serviceId }) {
   const user = JSON.parse(Cookies.get('user'));
@@ -22,7 +23,7 @@ export default function MarkServiceInactive({ open, onClose, serviceId }) {
   const markActive = async () => {
     try {
       console.log("Working")
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/change/service/status/${user?.employees?.branch_id}/${serviceId}`, status)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/change/service/status/${user?.employees?.branch_id}/${serviceId}`, status)
       console.log(res)
       if (res.data.status === true) {
         toast.success(res.data.message)

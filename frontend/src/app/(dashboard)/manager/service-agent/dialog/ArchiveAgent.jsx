@@ -13,13 +13,14 @@ import {
 } from '@components/ui/alert-dialog.jsx'
 import axios from 'axios'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 export default function ArchiveAgent({ open, onClose, agentId }) {
 
   const [employee, setEmployee] = useState()
   const getAgentData = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${agentId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${agentId}`)
       console.log(res)
       if (res.data.status === true) {
         setEmployee(res.data.employee.user)
@@ -35,7 +36,7 @@ export default function ArchiveAgent({ open, onClose, agentId }) {
 
   const handleArchiveAgent = async () => {
     try {
-      const res = await axios.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/archive/${agentId}`)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/archive/${agentId}`)
       if (res?.data?.status === true) {
         toast.success(res?.data?.message)
       }

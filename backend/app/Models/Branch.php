@@ -13,7 +13,7 @@ class Branch extends Model
 {
     use SoftDeletes;
 
-    protected $guarded = [];
+    protected $fillable = ['code', 'name', 'email', 'latitude', 'longitude', 'city', 'address', 'phone_number', 'opening_time', 'closing_time', 'all_time_active', 'status'];
     public $timestamps = true;
 
     public function services() : BelongsToMany
@@ -23,7 +23,6 @@ class Branch extends Model
             ->withPivot('status', 'avg_wait_time', 'deleted_at')
             ->withTimestamps();
     }
-
 
 
     public function tokens(): HasMany

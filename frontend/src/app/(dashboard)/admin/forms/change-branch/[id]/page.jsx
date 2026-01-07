@@ -9,6 +9,7 @@ import axios from 'axios'
 import { useParams, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { useLoader } from '@/context/LoaderContext'
+import axiosAuth from "@/lib/axios.js";
 
 const CardUser = () => {
   const navigate = useRouter();
@@ -31,8 +32,8 @@ const CardUser = () => {
 
       // Promise.all runs both requests in parallel and waits for BOTH to finish
       const [managerRes, citiesRes] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${id}`),
-        axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/cities`)
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${id}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/cities`)
       ]);
 
       setManager(managerRes.data.employee);
@@ -53,7 +54,7 @@ const CardUser = () => {
   const getBranchesByCity = async () => {
     try {
       setLoading(true)
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/${selectedCity}`);
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/${selectedCity}`);
       console.log("Selected Branch: ", res)
       console.log("City: ", selectedCity)
       setBranches(res.data.branches);
@@ -72,7 +73,7 @@ const CardUser = () => {
     e.preventDefault();
     if (!selectedBranch) return;
 
-    const res = await axios.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT} / assign / branch`, {
+    const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT} / assign / branch`, {
       manager_id: id,
       branch_id: selectedBranch.id,
       perform_swap: !!selectedBranch?.active_manager

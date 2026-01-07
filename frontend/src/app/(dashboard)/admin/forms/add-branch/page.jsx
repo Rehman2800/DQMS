@@ -10,6 +10,7 @@ import axios from 'axios'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import { useLoader } from '@/context/LoaderContext.js'
+import axiosAuth from "@/lib/axios.js";
 
 export default function CardUser() {
 
@@ -24,7 +25,7 @@ export default function CardUser() {
     const getNewBranchCode = async () => {
       try {
         setLoading(true)
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/new/branch-code`)
+        const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/new/branch-code`)
         setNewBranchCode(res.data.branchCode)
       } catch (e) {
         console.log(e)
@@ -101,7 +102,7 @@ export default function CardUser() {
     }
 
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/create`, branchData)
+      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/branch`, branchData)
       console.log(res)
       if (res.data.status === true) {
         toast.success('Branch created successfully')

@@ -20,6 +20,7 @@ import {
 import { toast } from 'sonner'
 import RestoreService from '@/app/(dashboard)/manager/service/dialog/RestoreService.jsx'
 import Cookies from 'js-cookie'
+import axiosAuth from "@/lib/axios.js";
 
 export default function Page() {
   const [user, setUser] = useState()
@@ -51,7 +52,7 @@ export default function Page() {
 
     try {
       console.log("Branch ID: ", branchId)
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/branch/service/${branchId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/branch/service/${branchId}`)
       setServices(res.data.services)
       console.log("Services in Branch: ", res)
     } catch (error) {

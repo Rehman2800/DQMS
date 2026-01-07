@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 
 export default function RedirectCard({ counter, tokenId }) {
@@ -15,7 +16,7 @@ export default function RedirectCard({ counter, tokenId }) {
 
   const getQueue = async () => {
     try {
-      const res = await axios(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counter?.id}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counter?.id}`)
       console.log(res)
       setQueue(res.data.tokens)
       setCurrentToken(res.data.currently_serving);
@@ -26,7 +27,7 @@ export default function RedirectCard({ counter, tokenId }) {
 
   const assignToken = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/assign/token/${counter?.id}/${tokenId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/assign/token/${counter?.id}/${tokenId}`)
 
       if (res.data.status === true) {
         toast.success(res.data.message);

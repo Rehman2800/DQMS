@@ -5,6 +5,7 @@ import axios from 'axios';
 import { useParams } from 'next/navigation';
 import RedirectCard from './RedirectCard';
 import Cookies from 'js-cookie'
+import axiosAuth from "@/lib/axios.js";
 
 
 function page() {
@@ -27,7 +28,7 @@ function page() {
         return
       }
         try {
-            const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/redirected/token/counters/${user?.employees?.branch_id}/${tokenId}`);
+            const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/redirected/token/counters/${user?.employees?.branch_id}/${tokenId}`);
             console.log("Response", res);
             setCounters(res.data.counters);
 

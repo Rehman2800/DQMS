@@ -9,6 +9,7 @@ import MapDialog from '@/app/(dashboard)/admin/dialog/MapDialog.jsx'
 import { useParams, useRouter } from 'next/navigation'
 import axios from 'axios'
 import { toast } from 'sonner'
+import axiosAuth from "@/lib/axios.js";
 
 export default function CardUser() {
   const { id } = useParams()
@@ -33,7 +34,7 @@ export default function CardUser() {
     const getBranchData = async () => {
       try {
         console.log("ID: ", id)
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${id}`)
+        const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${id}`)
 
         const b = res.data.branch
         setBranch(b)

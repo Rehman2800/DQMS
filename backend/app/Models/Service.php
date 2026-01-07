@@ -11,7 +11,7 @@ class Service extends Model
 {
     use SoftDeletes;
 
-    protected $guarded = [];
+    protected $fillable = ['code', 'name', 'description'];
     public $timestamps = true;
 
     public function branches(): BelongsToMany

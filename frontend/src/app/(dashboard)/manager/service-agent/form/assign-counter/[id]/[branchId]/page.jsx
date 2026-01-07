@@ -8,7 +8,8 @@ import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { useLoader } from '@/context/LoaderContext' // Import your loader
+import { useLoader } from '@/context/LoaderContext'
+import axiosAuth from "@/lib/axios.js"; // Import your loader
 
 const AssignCounterCard = () => {
   const navigate = useRouter();
@@ -28,9 +29,9 @@ const AssignCounterCard = () => {
     setIsInitialLoading(true)
     try {
       const [countersRes, branchRes, employeeRes] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/free/counters/${branchId}`),
-        axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${branchId}`),
-        axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${userId}`)
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/free/counters/${branchId}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${branchId}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${userId}`)
       ])
 
       setCounters(countersRes.data.counter)
@@ -52,7 +53,7 @@ const AssignCounterCard = () => {
     e.preventDefault()
     setLoading(true)
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/counter/${userId}/${branchId}/${counterId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/counter/${userId}/${branchId}/${counterId}`)
       if (res.data.status === true) {
         toast.success(res.data.message);
         setLoading(true)

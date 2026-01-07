@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BranchStoreRequest;
+use App\Http\Requests\BranchUpdateRequest;
 use App\Models\Branch;
 use App\Models\Counter;
 use App\Models\Employee;
 use App\Models\Service;
 use http\Env\Response;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
@@ -19,118 +22,70 @@ class BranchController extends Controller
      */
     public function index()
     {
-        //
+        $branchList = Branch::with(['employees.user', 'counters'])->get();
+
+        return response()->json([
+            'status' => true,
+            'branches' => $branchList
+        ], 200);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request)
+    public function store(BranchStoreRequest $request)
     {
-        try {
-            $validated = Validator::make($request->all(), [
-                'code' => 'required|string|max:25|unique:branches',
-                'name' => 'required|string|max:100',
-                'email' => 'required|string|email|unique:branches',
-                'latitude' => 'required|numeric',
-                'longitude' => 'required|numeric',
-                'city' => 'required|string',
-                'address' => 'required|string',
-                'phone_number' => 'required|max:25',
-                // For AM/PM format use h:i
-                'opening_time' => $request->all_time_active === false ? 'required|date_format:H:i' : 'date_format:H:i',
-                'closing_time' => $request->all_time_active === false ? 'required|date_format:H:i' : 'date_format:H:i',
-                'all_time_active' => 'boolean',
-            ]);
+        $branch = Branch::create($request->validated());
 
-            if ($validated->fails()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Invalid field',
-                    'error' => $validated->errors(),
-                ]);
-            }
-            $validatedData = $validated->validated();
+        return response()->json([
+            'status' => true,
+            'message' => 'Branch created successfully',
+            'branch' => $branch,
+        ], 200);
+    }
 
-            $branch = Branch::create($validatedData);
-            return response()->json([
-                'status' => true,
-                'message' => 'Branch created successfully',
-                'branch' => $branch,
-            ], 200);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Failed to create branch due to server error',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
+    public function show(string $id)
+    {
+        $branch = Branch::find($id);
+
+        return response()->json([
+            'status' => true,
+            'branch' => $branch
+        ], 200);
+    }
+
+    public function update(BranchUpdateRequest $request, string $id): JsonResponse
+    {
+
+        $branch = Branch::find($id);
+        $branch->update($request->validated());
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Branch updated successfully',
+            'branch' => $branch,
+        ], 200);
+
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Branch $branch, string $id)
+    {
+
+        $branch = Branch::find($id);
+
+        $branch->delete();
+        return response()->json([
+            'status' => true,
+            'message' => "Branch Archived Successfully",
+            'branch' => $branch
+        ], 200);
+
     }
 
 
-    public function update(Request $request, string $id)
-    {
-        try {
-            $validation = Validator::make($request->all(), [
-                'name' => 'string|max:100',
-                'latitude' => 'required|numeric',
-                'longitude' => 'required|numeric',
-                'address' => 'required|string',
-                'phone_number' => 'required|max:25',
-
-            ]);
-
-            if ($validation->fails()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Invalid fields',
-                    'error' => $validation->errors()
-                ], 400);
-            }
-
-            $branch = Branch::find($id);
-
-            if ($request->filled('name')) {
-                $branch->name = $request->name;
-            }
-
-            if ($request->filled('latitude')) {
-                $branch->latitude = $request->latitude;
-            }
-
-            if ($request->filled('longitude')) {
-                $branch->longitude = $request->longitude;
-            }
-
-            if ($request->filled('address')) {
-                $branch->address = $request->address;
-            }
-            if ($request->filled('phone_number')) {
-                $branch->phone_number = $request->phone_number;
-            }
-
-            if ($request->filled('opening_time')) {
-                $branch->opening_time = $request->opening_time;
-            }
-
-            if ($request->filled('closing_time')) {
-                $branch->closing_time = $request->closing_time;
-            }
-            $branch->save();
-
-            return response()->json([
-                'status' => true,
-                'message' => 'User updated successfully',
-                'branch' => $branch,
-            ], 200);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Failed to update branch due to server error',
-                'error' => $e->getMessage(),
-            ], 500);
-        }
-    }
 
     public function updateActiveStatus(string $id, int $status)
     {
@@ -143,12 +98,7 @@ class BranchController extends Controller
             }
 
             $branch = Branch::find($id);
-            if (!$branch) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'No branch found'
-                ], 404);
-            }
+
 
             $branch->all_time_active = $status;
             $branch->save();
@@ -169,94 +119,52 @@ class BranchController extends Controller
 
     public function updateStatus(Request $request, string $id)
     {
-        try {
-            $branch = Branch::find($id);
-            if (!$branch) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'Branch not found'
-                ], 404);
-            }
 
-            if ($request->status === 'active') {
-
-                $manager_check = Employee::where('branch_id', $id)->where('role', 'manager')->exists();
-
-                if (!$manager_check) {
-                    return response()->json([
-                        'message' => 'Please assign manager to branch',
-                        'status' => false
-                    ], 400);
-                }
-
-//                $counter_exists = Counter::where('branch_id',$id)->exists();
-//                if (!$counter_exists) {
-//                    return response()->json([
-//                        'message' => 'Please create counter in branch',
-//                        'status' => false
-//                    ], 400);
-//                }
-
-                $branch->status = $request->status;
-                $branch->save();
-
-                return response()->json([
-                    'status' => true,
-                    'message' => 'Branch Activated'
-                ], 200);
-
-            } else if ($request->status === 'inactive') {
-                $branch->status = $request->status;
-                $branch->save();
-
-                return response()->json([
-                    'status' => true,
-                    'message' => 'Branch Inactivated',
-                    'data' => $request->status
-                ], 200);
-            }
-
-            return response()->json([
-                'message' => 'Bad Request',
-                'status' => false
-            ], 400);
-        } catch (\Exception $e) {
+        $branch = Branch::find($id);
+        if (!$branch) {
             return response()->json([
                 'status' => false,
-                'message' => 'Failed to change branch status due to server error',
-                'error' => $e->getMessage()
-            ], 500);
+                'message' => 'Branch not found'
+            ], 404);
         }
-    }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function archive(Branch $branch, string $id)
-    {
-        try {
-            $branch = Branch::find($id);
-            if (!$branch) {
+        if ($request->status === 'active') {
+
+            $manager_check = Employee::where('branch_id', $id)->where('role', 'manager')->exists();
+
+            if (!$manager_check) {
                 return response()->json([
-                    'status' => false,
-                    'message' => 'Branch not found'
-                ], 404);
+                    'message' => 'Please assign manager to branch',
+                    'status' => false
+                ], 400);
             }
 
-            $branch->delete();
+
+            $branch->status = $request->status;
+            $branch->save();
+
             return response()->json([
                 'status' => true,
-                'message' => "Branch Archived Successfully",
-                'branch' => $branch
+                'message' => 'Branch Activated'
             ], 200);
-        } catch (\Exception $e) {
+
+        } else if ($request->status === 'inactive') {
+            $branch->status = $request->status;
+            $branch->save();
+
             return response()->json([
-                'status' => false,
-                'message' => 'Failed to archive branch due to server error',
-                'error' => $e->getMessage()
-            ], 500);
+                'status' => true,
+                'message' => 'Branch Inactivated',
+                'data' => $request->status
+            ], 200);
         }
+
+        return response()->json([
+            'message' => 'Bad Request',
+            'status' => false
+        ], 400);
     }
+
 
     public function getArchivedBranches()
     {
@@ -301,52 +209,6 @@ class BranchController extends Controller
         }
     }
 
-    public function getBranches()
-    {
-        try {
-            $branchList = Branch::with(['employees.user', 'counters'])->get();
-
-            if ($branchList->isEmpty()) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'no branch exist'
-                ], 404);
-            }
-
-            return response()->json([
-                'status' => true,
-                'branches' => $branchList
-            ], 200);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server error',
-                'output' => $e->getMessage()
-            ], 500);
-        }
-    }
-
-    public function getBranchById(int $id)
-    {
-        try {
-            $branch = Branch::find($id);
-            if (!$branch) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'branch not found'
-                ], 404);
-            }
-            return response()->json([
-                'status' => true,
-                'branch' => $branch
-            ], 200);
-        } catch (\Exception) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server error'
-            ], 500);
-        }
-    }
 
     public function getBranchesWithoutManagers()
     {

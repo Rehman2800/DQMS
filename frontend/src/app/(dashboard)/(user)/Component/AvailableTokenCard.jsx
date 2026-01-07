@@ -13,6 +13,7 @@ import BookToken from '@/app/(dashboard)/(user)/dialog/BookToken.jsx'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import axios from 'axios'
+import axiosAuth from "@/lib/axios.js";
 
 export default function ModernTokenCard(counter) {
 
@@ -26,7 +27,7 @@ export default function ModernTokenCard(counter) {
   const [currentToken, setCurrentToken] = useState()
   const getCurrentToken = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/current/token/${counter?.counter?.id}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/current/token/${counter?.counter?.id}`)
       console.log(res)
       setCurrentToken(res?.data?.token || null)
     } catch (error) {

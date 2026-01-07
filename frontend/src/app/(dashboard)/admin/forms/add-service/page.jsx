@@ -8,6 +8,7 @@ import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
+import axiosAuth from "@/lib/axios.js";
 
 const CardAddService = () => {
   const navigate = useRouter();
@@ -33,7 +34,7 @@ const CardAddService = () => {
     e.preventDefault()
 
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/create`, service)
+      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/create`, service)
       console.log('Response', res)
 
       if (res.data.status === true) {

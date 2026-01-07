@@ -8,6 +8,7 @@ import { ArrowRight, ArrowLeft, X } from 'lucide-react'
 import axios from 'axios'
 import { useRouter } from 'next/navigation'
 import Cookies from 'js-cookie'
+import axiosAuth from "@/lib/axios.js";
 
 export default function TokenBookingUI() {
 
@@ -40,7 +41,7 @@ export default function TokenBookingUI() {
     }
 
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/services/not-booked/${user?.id}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/services/not-booked/${user?.id}`)
       setServices(res.data.remaining_services)
     } catch (error) {
       console.error(error)
@@ -58,7 +59,7 @@ export default function TokenBookingUI() {
     if (!selectedService) return
     setLoadingCities(true)
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/cities/${selectedService}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/cities/${selectedService}`)
       setCities(res.data.cities)
     } catch (error) {
       console.error(error)
@@ -75,7 +76,7 @@ export default function TokenBookingUI() {
     if (!selectedCity) return
     setLoadingBranches(true)
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/${selectedCity}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/${selectedCity}`)
       setBranches(res.data.branches)
     } catch (error) {
       console.error(error)

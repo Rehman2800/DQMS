@@ -9,7 +9,8 @@ import Cookies from 'js-cookie'
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
-import { useLoader } from '@/context/LoaderContext' // Importing your loader
+import { useLoader } from '@/context/LoaderContext'
+import axiosAuth from "@/lib/axios.js"; // Importing your loader
 
 const CardAddCounter = () => {
   const navigate = useRouter()
@@ -34,7 +35,7 @@ const CardAddCounter = () => {
     if (!user?.employees?.branch_id) return
     setIsFetching(true)
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/new/counter/number/${user.employees.branch_id}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/new/counter/number/${user.employees.branch_id}`)
       setCounterNo(res.data.counter_no)
       setBranchData(res.data.branch)
     } catch (e) {
@@ -52,7 +53,7 @@ const CardAddCounter = () => {
     e.preventDefault()
     setLoading(true) // Trigger your full-page loader
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/create/${user?.employees?.branch_id}`, {
+      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/create/${user?.employees?.branch_id}`, {
         location: counterLocation // Assuming your API takes the location
       })
       if (res.data.status === true) {

@@ -52,7 +52,7 @@ export default function Page() {
   const [branchData, setBranchData] = useState([])
   const getBranches = async () => {
     try {
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranches`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/branch`)
       setBranchData(res.data.branches)
       console.log('Data: ', res.data)
     } catch (error) {

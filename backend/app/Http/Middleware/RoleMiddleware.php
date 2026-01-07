@@ -9,27 +9,12 @@ use Illuminate\Support\Facades\Auth; // Required for using Auth::user()
 
 class RoleMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     * @param  string  $role  // <-- This is the crucial fix for the "Target class [role] does not exist" error
-     * @return \Symfony\Component\HttpFoundation\Response
-     */
+
     public function handle(Request $request, Closure $next, $role): Response
     {
         $userRole = '';
 
         $user = Auth::user()->load('employees'); //load will add related employee data.
-
-
-        if (!$user) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Unauthenticated'
-            ], 401);
-        }
 
         if ($user->is_employee == false) {
             $userRole = 'user';
