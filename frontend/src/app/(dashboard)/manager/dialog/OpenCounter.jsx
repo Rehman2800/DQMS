@@ -18,7 +18,7 @@ export default function CloseCounter({ open, onClose, counter, onSuccess }) {
 
   const openCounter = async () => {
     try {
-      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/update/status/${counter.id}`, { status: 'active' })
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/counter/${counter.id}`, { status: 'active' })
       if (res.data.status === true) {
         toast.success('Counter opened')
         onSuccess()

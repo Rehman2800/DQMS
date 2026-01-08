@@ -1,20 +1,20 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import {useEffect, useState} from 'react'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import { Button, TextField, Checkbox, FormControlLabel, Box } from '@mui/material'
-import { Building2, MapPin } from 'lucide-react'
+import {Button, TextField, Checkbox, FormControlLabel, Box} from '@mui/material'
+import {Building2, MapPin} from 'lucide-react'
 import MapDialog from '@/app/(dashboard)/admin/dialog/MapDialog.jsx'
 import axios from 'axios'
-import { toast } from 'sonner'
-import { useRouter } from 'next/navigation'
-import { useLoader } from '@/context/LoaderContext.js'
+import {toast} from 'sonner'
+import {useRouter} from 'next/navigation'
+import {useLoader} from '@/context/LoaderContext.js'
 import axiosAuth from "@/lib/axios.js";
 
 export default function CardUser() {
 
-  const { setLoading } = useLoader()
+  const {setLoading} = useLoader()
   const [allTimeActive, setAllTimeActive] = useState(false)
   const [openDialog, setOpenDialog] = useState(false)
   const [branchPosition, setBranchPosition] = useState([33.5204, 74.3587])
@@ -36,6 +36,8 @@ export default function CardUser() {
 
     getNewBranchCode()
   }, [])
+
+
   const [branchData, setBranchData] = useState({
     code: '',
     name: '',
@@ -52,9 +54,9 @@ export default function CardUser() {
 
   useEffect(() => {
     if (newBranchCode) {
-      setBranchData((prev)=>({
+      setBranchData((prev) => ({
         ...prev,
-         code: newBranchCode
+        code: newBranchCode
       }))
     }
   }, [newBranchCode]);
@@ -91,6 +93,10 @@ export default function CardUser() {
     })
   }
 
+  useEffect(() => {
+    console.log("Backend Errors", backendError)
+  }, [])
+
   const handleOpenDialog = () => setOpenDialog(!openDialog)
 
   const handleOnSubmit = async (e) => {
@@ -103,29 +109,29 @@ export default function CardUser() {
 
     try {
       const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/branch`, branchData)
-      console.log(res)
+      console.log("Response", res)
       if (res.data.status === true) {
         toast.success('Branch created successfully')
         setLoading(true)
         router.push('/admin/dashboard/branch')
       }
 
-      if (res.data.error) {
-        const field = res.data.error
-        setBackendError({
-          code: field.code?.[0] ?? null,
-          name: field.name?.[0] ?? null,
-          email: field.email?.[0] ?? null,
-          phone_number: field.phone_number?.[0] ?? null,
-          city: field.city?.[0] ?? null,
-          opening_time: field.opening_time?.[0] ?? null,
-          closing_time: field.closing_time?.[0] ?? null,
-          address: field.address?.[0] ?? null,
-          location: field.latitude?.[0] ?? null
-        })
-      }
 
     } catch (error) {
+
+      const field = error.response.data.errors
+      setBackendError({
+        code: field.code?.[0] ?? null,
+        name: field.name?.[0] ?? null,
+        email: field.email?.[0] ?? null,
+        phone_number: field.phone_number?.[0] ?? null,
+        city: field.city?.[0] ?? null,
+        opening_time: field.opening_time?.[0] ?? null,
+        closing_time: field.closing_time?.[0] ?? null,
+        address: field.address?.[0] ?? null,
+        location: field.latitude?.[0] ?? null
+      })
+
       toast.error('Error creating branch')
       console.error(error)
     }
@@ -138,7 +144,7 @@ export default function CardUser() {
         <div
           className="h-48 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 flex items-center justify-center px-8 rounded-t-2xl shadow-md">
           <span className="p-3 mr-3 bg-white rounded-xl shadow-lg">
-            <Building2 size={35} className="text-blue-700" />
+            <Building2 size={35} className="text-blue-700"/>
           </span>
           <h1 className="text-white text-3xl font-semibold tracking-wide">Add Branch</h1>
         </div>
@@ -149,7 +155,7 @@ export default function CardUser() {
 
             {/* Branch Code + Name */}
             <Box className="p-4 mb-5 bg-blue-50 border border-blue-100 rounded-xl flex items-center">
-              <Building2 size={32} className="text-blue-600 mr-4" />
+              <Building2 size={32} className="text-blue-600 mr-4"/>
               <div>
                 <p className="text-xs font-bold text-blue-600 uppercase tracking-tighter">Branch Code</p>
                 <p className="text-lg font-bold text-blue-800">{newBranchCode}</p>
@@ -218,7 +224,7 @@ export default function CardUser() {
                     name="all_time_active"
                     sx={{
                       color: '#1e40af',
-                      '&.Mui-checked': { color: '#1e40af' }
+                      '&.Mui-checked': {color: '#1e40af'}
                     }}
                   />
                 }
@@ -235,7 +241,7 @@ export default function CardUser() {
                   name={'opening_time'}
                   onChange={handleOnChange}
                   label="Opening Time"
-                  InputLabelProps={{ shrink: true }}
+                  InputLabelProps={{shrink: true}}
                   error={backendError.opening_time}
                   helperText={backendError.opening_time || ''}
                 />
@@ -245,7 +251,7 @@ export default function CardUser() {
                   name="closing_time"
                   onChange={handleOnChange}
                   label="Closing Time"
-                  InputLabelProps={{ shrink: true }}
+                  InputLabelProps={{shrink: true}}
                   error={backendError.closing_time}
                   helperText={backendError.closing_time || ''}
                 />
@@ -271,12 +277,12 @@ export default function CardUser() {
             {/* Map */}
             <div className="mb-5">
               <h2 className="text-xl font-semibold mb-2 flex items-center gap-2 text-blue-700">
-                <MapPin size={22} /> Branch Location
+                <MapPin size={22}/> Branch Location
               </h2>
               <Button
                 variant="contained"
                 onClick={handleOpenDialog}
-                startIcon={<MapPin size={20} />}
+                startIcon={<MapPin size={20}/>}
                 sx={{
                   background: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)',
                   color: '#fff',
@@ -292,11 +298,15 @@ export default function CardUser() {
                     boxShadow: '0 6px 20px rgba(37, 99, 235, 0.5)',
                     transform: 'translateY(-2px)'
                   },
-                  '&:active': { transform: 'translateY(0)' }
+                  '&:active': {transform: 'translateY(0)'}
                 }}
               >
                 Select Location
               </Button>
+              {backendError?.location && (
+                <span className={'ml-3 text-red-500'}>Location is required.</span>
+              )}
+
 
               {openDialog && (
                 <MapDialog

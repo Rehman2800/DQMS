@@ -8,9 +8,9 @@ import CustomCard from '@views/card-basic/CustomCard.jsx'
 
 import Link from 'next/link'
 import ActiveManager from '@/app/(dashboard)/admin/dialog/ActiveManager.jsx'
-import RestoreManager from '@/app/(dashboard)/admin/dialog/RestoreManager.jsx'
+import RestoreManager from '@/app/(dashboard)/admin/dialog/RestoreEmployee.jsx'
 import InActiveManager from '@/app/(dashboard)/admin/dialog/InactiveManager.jsx'
-import ArchiveManager from '@/app/(dashboard)/admin/dialog/ArchiveManager.jsx'
+import RemoveManager from '@/app/(dashboard)/admin/dialog/RemoveManager.jsx'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -123,9 +123,9 @@ const Page = () => {
     setTriggerRefresh(true)
   }
 
-  const [archiveManagerDialog, setArchiveManagerDialog] = useState(false)
-  const closeArchiveManagerDialog = () => {
-    setArchiveManagerDialog(false)
+  const [removeManagerDialog, setRemoveManagerDialog] = useState(false)
+  const closeRemoveManagerDialog = () => {
+    setRemoveManagerDialog(false)
     setTriggerRefresh(true)
   }
 
@@ -135,11 +135,6 @@ const Page = () => {
     setUserDialog(false)
   }
 
-  const [restoreManagerDialog, setRestoreManagerDialog] = useState()
-  const closeRestoreManagerDialog = () => {
-    setRestoreManagerDialog(false)
-    setTriggerRefresh(true)
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 p-8">
@@ -244,7 +239,7 @@ const Page = () => {
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
                     branch
                   </th>
-                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
+                  {/*<th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>*/}
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
                   </th>
                 </tr>
@@ -267,16 +262,16 @@ const Page = () => {
                         </td>
 
                         {/* status badge */}
-                        <td className="p-4 text-center whitespace-nowrap">
-                          <span
-                            className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'
-                              ? 'text-green-700 bg-green-100'
-                              : 'text-red-700 bg-red-100'
-                              }`}
-                          >
-                            {manager.user.status === 'online' ? 'online' : 'offline'}
-                          </span>
-                        </td>
+                        {/*<td className="p-4 text-center whitespace-nowrap">*/}
+                        {/*  <span*/}
+                        {/*    className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'*/}
+                        {/*      ? 'text-green-700 bg-green-100'*/}
+                        {/*      : 'text-red-700 bg-red-100'*/}
+                        {/*      }`}*/}
+                        {/*  >*/}
+                        {/*    {manager.user.status === 'online' ? 'online' : 'offline'}*/}
+                        {/*  </span>*/}
+                        {/*</td>*/}
 
                         {/* actions */}
                         <td className="p-4 text-center">
@@ -290,30 +285,24 @@ const Page = () => {
                               align="end"
                               className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
                             >
-                              {manager.branch_id ?
+
                                 <DropdownMenuItem
                                   className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
                                   <div onClick={()=>{
                                     setLoading(true),
                                     navigate.push(`/admin/forms/change-branch/${manager.id}`)
-                                  }} > Change Branch</div>
+                                  }} > {manager?.branch_id ? "Change Branch" : "Assign Branch"}</div>
                                 </DropdownMenuItem>
-                                :
-                                <DropdownMenuItem
-                                  className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                  <Link href={`/admin/forms/assign-branch/${manager.id}`}> Assign Branch</Link>
-                                </DropdownMenuItem>
-                              }
 
-                              {/* <DropdownMenuItem
+                              { <DropdownMenuItem
                                 className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
                                 onClick={() => {
-                                  setArchiveManagerDialog(true)
+                                  setRemoveManagerDialog(true)
                                   setManagerId(manager.id)
                                 }}
                               >
-                                Archive Manager
-                              </DropdownMenuItem> */}
+                                Remove Branch
+                              </DropdownMenuItem> }
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </td>
@@ -329,13 +318,11 @@ const Page = () => {
                   <InActiveManager open={inActiveManagerDialog} onClose={closeInActiveManagerDialog} id={managerId} />
                 )}
 
-                {archiveManagerDialog && (
-                  <ArchiveManager open={archiveManagerDialog} onClose={closeArchiveManagerDialog} id={managerId} />
+                {removeManagerDialog && (
+                  <RemoveManager open={removeManagerDialog} onClose={closeRemoveManagerDialog} id={managerId} />
                 )}
 
-                {restoreManagerDialog && (
-                  <RestoreManager open={restoreManagerDialog} onClose={closeRestoreManagerDialog} />
-                )}
+
 
               </tbody>
             </table>

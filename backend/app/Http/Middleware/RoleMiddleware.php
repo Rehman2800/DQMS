@@ -10,32 +10,27 @@ use Illuminate\Support\Facades\Auth; // Required for using Auth::user()
 class RoleMiddleware
 {
 
-    public function handle(Request $request, Closure $next, $role): Response
+    public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        $userRole = '';
+        $user = Auth::user()->load('employees');
 
-        $user = Auth::user()->load('employees'); //load will add related employee data.
 
-        if ($user->is_employee == false) {
-            $userRole = 'user';
-        } else {
-            if ($user->employees->role == 'admin') {
-                $userRole = 'admin';
-            } else if ($user->employees->role == 'manager') {
-                $userRole = 'manager';
-            } else if ($user->employees->role == 'service_agent') {
-                $userRole = 'service_agent';
+        $userRole = 'user';
+
+        if ($user->is_employee) {
+
+            if ($user->employees) {
+                $userRole = $user->employees->role;
             }
         }
 
-
-        if ($role != $userRole) {
+        if (!in_array($userRole, $roles)) {
             return response()->json([
                 'status' => false,
-                'message' => 'Unauthorised'
-            ], 401);
+                'role' => $userRole,
+                'message' => 'Unauthorised.'
+            ], 403);
         }
 
         return $next($request);
-    }
-}
+    }}

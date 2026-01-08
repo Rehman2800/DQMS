@@ -31,11 +31,13 @@ const CardAddCounter = () => {
     }
   }, [])
 
+  const branchId = user?.employees?.branch_id;
+
   const getCounterNumber = async () => {
     if (!user?.employees?.branch_id) return
     setIsFetching(true)
     try {
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/new/counter/number/${user.employees.branch_id}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/new/counter/number/${branchId}`)
       setCounterNo(res.data.counter_no)
       setBranchData(res.data.branch)
     } catch (e) {
@@ -47,13 +49,14 @@ const CardAddCounter = () => {
 
   useEffect(() => {
     getCounterNumber()
-  }, [user])
+  }, [user, branchId])
 
   const handleOnSubmit = async (e) => {
     e.preventDefault()
     setLoading(true) // Trigger your full-page loader
     try {
-      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/create/${user?.employees?.branch_id}`, {
+      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/counter`, {
+        branchId: branchId,
         location: counterLocation // Assuming your API takes the location
       })
       if (res.data.status === true) {

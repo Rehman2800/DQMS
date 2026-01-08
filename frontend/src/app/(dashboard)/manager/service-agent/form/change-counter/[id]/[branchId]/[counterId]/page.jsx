@@ -30,16 +30,18 @@ const AssignCounterCard = () => {
     setIsInitialLoading(true)
     try {
       const [branchRes, employeeRes, counterRes, allCountersRes] = await Promise.all([
-        axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${branchId}`),
-        axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${userId}`),
-        axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounter/${counterId}`),
-        axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counters/${branchId}`)
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/branch/${branchId}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/employee/${userId}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/counter/${counterId}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/free/counters/${branchId}`)
       ])
+
       console.log(allCountersRes)
       setBranchName(branchRes.data.branch.name)
       setEmployeeName(`${employeeRes.data.employee.user.first_name} ${employeeRes.data.employee.user.last_name}`)
       setPrevCounter(counterRes.data.counter.number)
       setCounters(allCountersRes.data.counter)
+
     } catch (error) {
       console.error(error)
       toast.error('Failed to load counter details')
@@ -62,6 +64,7 @@ const AssignCounterCard = () => {
     setLoading(true)
     try {
       const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/counter/${userId}/${branchId}/${newCounterId}`)
+      console.log("Response", res)
       if (res.data.status === true) {
         toast.success('Counter changed successfully')
         setLoading(true)
@@ -69,6 +72,7 @@ const AssignCounterCard = () => {
       }
     } catch (error) {
       setLoading(false)
+      console.log(error)
       toast.error(error.response?.data?.message || 'Something went wrong')
     }
   }
@@ -155,10 +159,10 @@ const AssignCounterCard = () => {
                     disabled={isInitialLoading}
                     sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
                   >
-                    <MenuItem value="" disabled>-- Select New Counter --</MenuItem>
+                    <MenuItem value="" disabled>-- Available Counters --</MenuItem>
                     {filterCounter.map((counter) => (
                       <MenuItem key={counter.id} value={counter.id}>
-                        Counter {counter.number} {counter.location ? `(${counter.location})` : ''} {counter.employees[0] ? `(${counter.employees[0].user.first_name} ${counter.employees[0].user.last_name})` : '(Vacant)'}
+                        Counter {counter.number}
                       </MenuItem>
                     ))}
                   </TextField>

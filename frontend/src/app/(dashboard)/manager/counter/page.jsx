@@ -19,25 +19,19 @@ import Cookies from 'js-cookie'
 import { useLoader } from '@/context/LoaderContext'
 import { useRouter } from 'next/navigation'
 import axiosAuth from "@/lib/axios.js";
+import {useAuth} from "@/hooks/useAuth.js";
 
 export default function Page() {
   const navigate = useRouter();
   const { setLoading } = useLoader()
 
 
-  const [user, setUser] = useState(() => {
-    const userCookie = Cookies.get('user');
-    try {
-      return userCookie ? JSON.parse(userCookie) : null;
-    } catch (e) {
-      return null;
-    }
-  });
+  const user = useAuth();
 
 
   const [branchId, setBranchId] = useState()
   useEffect(() => {
-    setBranchId(user.employees.branch_id)
+    setBranchId(user?.employees?.branch_id)
   }, [user])
 
 

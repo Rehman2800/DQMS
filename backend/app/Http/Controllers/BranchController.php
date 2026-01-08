@@ -46,7 +46,7 @@ class BranchController extends Controller
 
     public function show(string $id)
     {
-        $branch = Branch::find($id);
+        $branch = Branch::with('employees.user')->find($id);
 
         return response()->json([
             'status' => true,
@@ -84,7 +84,6 @@ class BranchController extends Controller
         ], 200);
 
     }
-
 
 
     public function updateActiveStatus(string $id, int $status)
@@ -212,38 +211,32 @@ class BranchController extends Controller
 
     public function getBranchesWithoutManagers()
     {
-        try {
 
-            $branches = Branch::get();
-            $managers = Employee::where('role', 'manager')->get();
 
-            $branchesWithoutManager = [];
+        $branches = Branch::get();
+        $managers = Employee::where('role', 'manager')->get();
 
-            foreach ($branches as $branch) {
-                $hasManager = false;
+        $branchesWithoutManager = [];
 
-                foreach ($managers as $manager) {
-                    if ($manager->branch_id === $branch->id) {
-                        $hasManager = true;
-                        break;
-                    }
-                }
+        foreach ($branches as $branch) {
+            $hasManager = false;
 
-                if (!$hasManager) {
-                    $branchesWithoutManager[] = ($branch);
+            foreach ($managers as $manager) {
+                if ($manager->branch_id === $branch->id) {
+                    $hasManager = true;
+                    break;
                 }
             }
 
-            return response()->json([
-                'branches' => $branchesWithoutManager
-            ], 200);
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Server Error',
-                'status' => false,
-                'error' => $e->getMessage()
-            ]);
+            if (!$hasManager) {
+                $branchesWithoutManager[] = ($branch);
+            }
         }
+
+        return response()->json([
+            'branches' => $branchesWithoutManager
+        ], 200);
+
     }
 
     public function addService(string $branchId, string $serviceId)
@@ -527,6 +520,35 @@ class BranchController extends Controller
         ]);
     }
 
+    public function getBranchesInCityWithoutManagers($city)
+    {
+
+        $branches = Branch::with('employees.user')->where('city', $city)->get();
+
+        $managers = Employee::where('role', 'manager')->get();
+
+        $branchesWithoutManager = [];
+
+        foreach ($branches as $branch) {
+            $hasManager = false;
+
+            foreach ($managers as $manager) {
+                if ($manager->branch_id === $branch->id) {
+                    $hasManager = true;
+                    break;
+                }
+            }
+
+            if (!$hasManager) {
+                $branchesWithoutManager[] = ($branch);
+            }
+        }
+
+        return response()->json([
+            'branches' => $branchesWithoutManager
+        ], 200);
+    }
+
     public function getNewBranchCode()
     {
 
@@ -540,10 +562,10 @@ class BranchController extends Controller
                 ], 200);
             }
 
-            $string = "B-101";
+            $string = $lastBranch->code;
 // Split the string into an array using the hyphen as a separator
             $parts = explode('-', $string);
-            $newCode = ++$parts[1];
+            $newCode = $parts[1] + 1;
 
             return response()->json([
                 'status' => true,

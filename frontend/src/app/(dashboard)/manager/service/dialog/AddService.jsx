@@ -77,6 +77,10 @@ export default function AddServiceAgent({ open, onClose, onSuccess}) {
     }
   }
 
+  // useEffect(() => {
+  //   console.log(filteredServices);
+  // }, [filteredServices]);
+
 
   return (
     <Dialog

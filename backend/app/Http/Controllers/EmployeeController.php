@@ -18,7 +18,7 @@ class EmployeeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index() : JsonResponse
+    public function index(): JsonResponse
     {
         $employees = Employee::with(['user', 'branch'])->whereNot('role', 'admin')->get();
 
@@ -28,12 +28,12 @@ class EmployeeController extends Controller
         ], 200);
     }
 
-    public function store (Request $request) : JsonResponse
+    public function store(Request $request): JsonResponse
     {
-        $id = $request->id;
+        $id = $request->userId;
         $branchId = $request->branchId;
 
-        $user = User::findOrFail($request->id);
+        $user = User::findOrFail($id);
 
         try {
             $employee = DB::transaction(function () use ($user, $id, $branchId, $request) {
@@ -63,7 +63,7 @@ class EmployeeController extends Controller
     }
 
 
-    public function show(string $id) : JsonResponse
+    public function show(string $id): JsonResponse
     {
         $employee = Employee::with(['user', 'branch'])->find($id);
 
@@ -81,7 +81,7 @@ class EmployeeController extends Controller
     }
 
 
-    public function destroy(string $id) : JsonResponse
+    public function destroy(string $id): JsonResponse
     {
         try {
             $employee = Employee::find($id);
@@ -102,36 +102,6 @@ class EmployeeController extends Controller
     }
 
 
-
-
-
-
-    public function changeBranch(string $id, string $branchId)
-    {
-        $manager = Employee::where('user_id', $id)->first();
-
-        $branchManagerExist = Employee::where('branch_id', $branchId)->first();
-        if ($branchManagerExist) {
-            return response()->json([
-                'message' => 'Manager exist for this branch',
-                'status' => false
-            ]);
-        }
-
-        $manager->branch_id = $branchId;
-        $manager->save();
-
-        return response()->json([
-            'message' => 'Branch changed successfully',
-            'status' => true
-        ]);
-
-
-    }
-
-
-
-
     public function getArchivedEmployees()
     {
         $managers = Employee::with('user')->onlyTrashed()->get();
@@ -148,40 +118,35 @@ class EmployeeController extends Controller
         ], 200);
     }
 
+
     public function restore(string $id)
     {
-        try {
-            $employee = Employee::with('user')->withTrashed()->find($id);
+
+        $employee = Employee::with('user')->withTrashed()->find($id);
 
 
-            if ($employee->role === 'manager') {
-                $existingManager = Employee::where('role', 'manager')->where('branch_id', $employee->branch_id)->first();
+        if ($employee->role === 'manager') {
+            $existingManager = Employee::where('role', 'manager')->where('branch_id', $employee->branch_id)->first();
 
-                if ($existingManager) {
-                    return response()->json([
-                        'status' => false,
-                        'message' => "Failed to restore {$employee->user->first_name} {$employee->user->last_name} because the branch assigned to him already has a manager.",
-                    ], 401);
-                }
+            if ($existingManager) {
+                return response()->json([
+                    'status' => false,
+                    'message' => "Failed to restore {$employee->user->first_name} {$employee->user->last_name} because the branch assigned to him already has a manager.",
+                ], 401);
             }
-
-            // $user = User::find($employee->user_id);
-            // $user->is_employee = true;
-            // $user->save();
-
-            $employee->restore();
-            return response()->json([
-                'status' => true,
-                'message' => 'Employee restored successfully'
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Failed to restore employee due to server error',
-                'error' => $e->getMessage()
-            ], 500);
         }
+
+        // $user = User::find($employee->user_id);
+        // $user->is_employee = true;
+        // $user->save();
+
+        $employee->restore();
+        return response()->json([
+            'status' => true,
+            'message' => 'Employee restored successfully'
+        ], 200);
+
+
     }
 
     public function getManagers()
@@ -227,44 +192,42 @@ class EmployeeController extends Controller
     }
 
 
-
-
     public function assignBranch(string $id, string $branchId)
     {
-        try {
-            $manager = Employee::find($id);
-            $branch = Branch::find($branchId);
+        $manager = Employee::find($id);
+        $branch = Branch::find($branchId);
 
-            if (!$manager) {
-                return response()->json([
-                    'message' => 'manager not found',
-                    'status' => false
-                ], 404);
-            }
+        $manager->branch_id = $branchId;
+        $manager->save();
 
-            if (!$branch) {
-                return response()->json([
-                    'message' => 'Branch not found',
-                    'status' => false
-                ], 404);
-            }
+        return response()->json([
+            'message' => 'Branch Assigned successfully',
+            'status' => true
+        ]);
 
-            $manager->branch_id = $branchId;
-            $manager->save();
-
-            return response()->json([
-                'message' => 'Branch Assigned successfully',
-                'status' => true
-            ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Server Error',
-                'error' => $e->getMessage(),
-                'status' => false
-            ]);
-        }
     }
+
+    public function removeBranch(string $id): JsonResponse
+    {
+
+        $employee = Employee::find($id);
+        $branch = Branch::find($employee->branch_id);
+
+        $result = DB::transaction(function () use ($employee, $branch) {
+            $employee->branch_id = null;
+            $employee->save();
+
+            $branch->status = 'inactive';
+            $branch->save();
+        });
+
+
+        return response()->json([
+            'status' => true,
+            'message' => "Branch removed successfully"
+        ]);
+    }
+
 
     public function assignCounter(string $id, string $branchId, string $counterId)
     {

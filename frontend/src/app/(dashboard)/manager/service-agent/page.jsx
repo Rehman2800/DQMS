@@ -1,11 +1,11 @@
 'use client'
 
-import React, { useEffect, useState, useMemo, useCallback } from 'react'
-import { Search, Cog, EllipsisVertical } from 'lucide-react'
-import { Button, Card } from '@mui/material'
+import React, {useEffect, useState, useMemo, useCallback} from 'react'
+import {Search, Cog, EllipsisVertical} from 'lucide-react'
+import {Button, Card} from '@mui/material'
 import axios from 'axios'
 import Cookies from 'js-cookie'
-import { useRouter } from 'next/navigation'
+import {useRouter} from 'next/navigation'
 
 // Components
 import CustomCard from '@views/card-basic/CustomCard.jsx'
@@ -15,17 +15,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@components/ui/dropdown-menu.jsx'
-import ArchiveAgent from '@/app/(dashboard)/manager/service-agent/dialog/ArchiveAgent.jsx'
-import AddServiceAgent from '@/app/(dashboard)/manager/service-agent/dialog/AddServiceAgent.jsx'
-import RestoreAgent from '@/app/(dashboard)/manager/service-agent/dialog/RestoreAgent.jsx'
+
 
 // Context
-import { useLoader } from '@/context/LoaderContext'
+import {useLoader} from '@/context/LoaderContext'
 import axiosAuth from "@/lib/axios.js";
 
 export default function Page() {
   const navigate = useRouter()
-  const { setLoading } = useLoader()
+  const {setLoading} = useLoader()
 
   // --- State ---
   const [agents, setAgents] = useState([])
@@ -105,15 +103,16 @@ export default function Page() {
 
       {/* === Summary Cards === */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-        <CustomCard color="purple" heading="Total Agents" icon={Cog} number={agentStats.total} />
-        <CustomCard color="green" heading="Online Agents" icon={Cog} number={agentStats.online} />
-        <CustomCard color="red" heading="Offline Agents" icon={Cog} number={agentStats.offline} />
+        <CustomCard color="purple" heading="Total Agents" icon={Cog} number={agentStats.total}/>
+        <CustomCard color="green" heading="Online Agents" icon={Cog} number={agentStats.online}/>
+        <CustomCard color="red" heading="Offline Agents" icon={Cog} number={agentStats.offline}/>
       </div>
 
       {/* === Search Section === */}
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white rounded-2xl shadow-md p-5 border border-gray-100 mb-10">
+      <div
+        className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white rounded-2xl shadow-md p-5 border border-gray-100 mb-10">
         <div className="relative w-full sm:w-1/2">
-          <Search className="absolute left-3 top-2.5 text-gray-400" size={20} />
+          <Search className="absolute left-3 top-2.5 text-gray-400" size={20}/>
           <input
             type="text"
             placeholder="Search by name, email or city..."
@@ -127,7 +126,7 @@ export default function Page() {
       {/* === Table Section === */}
       <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
         <h2 className="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
-          <Cog size={22} className="text-blue-600" /> List of Service Agents
+          <Cog size={22} className="text-blue-600"/> List of Service Agents
         </h2>
 
         <Card className="w-full rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
@@ -166,7 +165,7 @@ export default function Page() {
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <button className="p-2 hover:bg-blue-100 rounded-full transition-all">
-                          <EllipsisVertical className="h-5 w-5 text-gray-600" />
+                          <EllipsisVertical className="h-5 w-5 text-gray-600"/>
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 bg-white shadow-xl rounded-xl border">
@@ -191,21 +190,6 @@ export default function Page() {
           </div>
         </Card>
       </div>
-
-      {/* --- Dialogs --- */}
-      <AddServiceAgent
-        open={searchUserDialog}
-        onClose={() => setSearchUserDialog(false)}
-        onSuccess={() => { setSearchUserDialog(false); handleReload(); }}
-      />
-      <RestoreAgent
-        open={restoreDialog}
-        onClose={() => setRestoreDialog(false)}
-        onSuccess={() => { setRestoreDialog(false); handleReload(); }}
-      />
-      {openDialog && (
-        <ArchiveAgent open={openDialog} onClose={() => { setOpenDialog(false); handleReload(); }} agentId={agentId} />
-      )}
     </div>
   )
 }

@@ -13,8 +13,9 @@ use Illuminate\Support\Facades\Validator;
 class CounterController extends Controller
 {
 
-    public function store(Request $request, int $branch_id)
+    public function store(Request $request)
     {
+        $branch_id = $request->branchId;
         $last_counter = Counter::where('branch_id', $branch_id)->max('number');
         $new_counter_number = ($last_counter ?? 0) + 1;
 

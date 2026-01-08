@@ -14,17 +14,20 @@ import {
 import axios from 'axios'
 import { useParams } from 'next/navigation'
 import axiosAuth from "@/lib/axios.js";
+import {toast} from "sonner";
 
 
-export default function ArchiveBranchDialog({ open, onClose, id }) {
+export default function ArchiveEmployeeDialog({ open, onClose, id }) {
 
   const handleAction = async () => {
+    console.log("employee Id", id)
     try {
-      console.log('ID: ', id)
-      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/archive/${id}`)
-      console.log(res)
+      const res = await axiosAuth.delete(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/employee/${id}`)
+      toast.success('Employee archived successfully')
+      console.log("Response:",  res)
     } catch (error) {
       console.log(error)
+      toast.error("Error Archiving Employee")
     }
   }
 
@@ -34,7 +37,7 @@ export default function ArchiveBranchDialog({ open, onClose, id }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Archive Branch</AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to archive this manager?
+            Are you sure you want to archive employee?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

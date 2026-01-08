@@ -4,7 +4,7 @@ import { BeatLoader } from 'react-spinners'
 import Box from '@mui/material/Box'
 import { keyframes } from '@mui/system'
 
-// Define the animation for the overlay
+
 const fadeIn = keyframes`
   from { opacity: 0; }
   to { opacity: 1; }
@@ -19,7 +19,6 @@ export function LoaderProvider({ children }) {
     <LoaderContext.Provider value={{ loading, setLoading }}>
       {children}
 
-      {/* Your integrated animated loader */}
       {loading && (
         <Box
           sx={{

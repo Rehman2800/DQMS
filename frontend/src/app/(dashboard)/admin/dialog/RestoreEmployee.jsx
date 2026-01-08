@@ -20,58 +20,58 @@ import axios from 'axios'
 import { ShieldX, RefreshCw } from 'lucide-react'
 import axiosAuth from "@/lib/axios.js";
 
-export default function RestoreService({ open, onClose, onSuccess }) {
+export default function RestoreEmployee({ open, onClose, onSuccess }) {
   const branchId = 1
 
-  const [archivedAgents, setArchivedAgents] = useState([])
+  const [archivedEmployees, setArchivedEmployees] = useState([])
   const [loading, setLoading] = useState(false)
 
-  const fetchArchivedAgents = async () => {
+  const fetchArchivedEmployees = async () => {
     setLoading(true)
     try {
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/archived/agents/${branchId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/archived/employees`)
       console.log(res)
-      setArchivedAgents(res.data.agents)
+      setArchivedEmployees(res.data.managers)
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to fetch archived services')
+      toast.error(error.response?.data?.message || 'Failed to fetch archived branches')
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchArchivedAgents()
+    fetchArchivedEmployees()
   }, [])
 
-  const restoreAgent = async (agentId) => {
-    const confirm = window.confirm('Are you sure you want to restore this agent?')
+  const restoreEmployee = async (employeeId) => {
+    const confirm = window.confirm('Are you sure you want to restore this employee?')
     if (!confirm) return
 
     try {
-      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/restore/${agentId}`)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/restore/${employeeId}`)
       if (res.data.status) {
-        toast.success('Service restored successfully')
+        toast.success(res?.data?.message)
         onSuccess && onSuccess()
-        fetchArchivedAgents()
+        fetchArchivedEmployees()
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to restore service')
+      toast.error(error.response?.data?.message || 'Failed to restore manager')
     }
   }
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>Archived Services</DialogTitle>
+      <DialogTitle>Archived Employees</DialogTitle>
 
       <DialogContent dividers>
         {loading ? (
           <Box className="flex justify-center items-center p-4">
             <RefreshCw className="animate-spin" size={24} />
           </Box>
-        ) : archivedAgents?.length === 0 ? (
+        ) : archivedEmployees.length === 0 ? (
           <Box className="flex flex-col items-center p-4">
             <ShieldX size={40} className="text-gray-400 mb-2" />
-            <Typography>No archived agents</Typography>
+            <Typography>No archived employees</Typography>
           </Box>
         ) : (
           <Table>
@@ -80,21 +80,21 @@ export default function RestoreService({ open, onClose, onSuccess }) {
                 <TableCell align="center">#</TableCell>
                 <TableCell align="center">Name</TableCell>
                 <TableCell align="left">Email</TableCell>
-                <TableCell align="left">Actions</TableCell>
+                <TableCell align="center">Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {archivedAgents?.map((agent, index) => (
-                <TableRow key={agent.id}>
+              {archivedEmployees.map((employee, index) => (
+                <TableRow key={employee.id}>
                   <TableCell align="center">{index + 1}</TableCell>
-                  <TableCell align="center">{`${agent.user.first_name} ${agent.user.last_name}`}</TableCell>
-                  <TableCell align="left">{agent.user.email}</TableCell>
+                  <TableCell align="center">{`${employee.user.first_name} ${employee.user.last_name}`}</TableCell>
+                  <TableCell align="left">{employee.user.email}</TableCell>
                   <TableCell align="center">
                     <Button
                       variant="contained"
                       color="primary"
                       size="small"
-                      onClick={() => restoreAgent(agent.id)}
+                      onClick={() => restoreEmployee(employee.id)}
                     >
                       Restore
                     </Button>

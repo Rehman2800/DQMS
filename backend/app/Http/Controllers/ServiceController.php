@@ -64,7 +64,7 @@ class ServiceController extends Controller
     }
 
 
-    public function destory(string $id): JsonResponse
+    public function destroy(string $id): JsonResponse
     {
 
         $service = Service::find($id);

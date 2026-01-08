@@ -1,13 +1,13 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, {useEffect, useState} from 'react'
 import CustomCard from '@views/card-basic/CustomCard.jsx'
 import Table from '@views/dashboard/Table.jsx'
 import ArchiveService from '@/app/(dashboard)/admin/dialog/ArchiveService.jsx'
 import RestoreService from '@/app/(dashboard)/admin/dialog/RestoreService.jsx'
 
-import { Button } from '@mui/material'
-import { Cog, Activity, Archive, ShieldX, Search, EllipsisVertical } from 'lucide-react'
+import {Button} from '@mui/material'
+import {Cog, Activity, Archive, ShieldX, Search, EllipsisVertical} from 'lucide-react'
 import Link from 'next/link'
 import {
   DropdownMenu,
@@ -17,12 +17,17 @@ import {
 } from '@components/ui/dropdown-menu.jsx'
 import ActiveManager from '@/app/(dashboard)/admin/dialog/ActiveManager.jsx'
 import InActiveManager from '@/app/(dashboard)/admin/dialog/InactiveManager.jsx'
-import ArchiveManager from '@/app/(dashboard)/admin/dialog/ArchiveManager.jsx'
+import ArchiveManager from '@/app/(dashboard)/admin/dialog/RemoveManager.jsx'
 import Card from '@mui/material/Card'
 import axios from 'axios'
 import axiosAuth from "@/lib/axios.js";
+import {useLoader} from "@/context/LoaderContext.js";
+import {useRouter} from "next/navigation";
 
 export default function Page() {
+  const navigate = useRouter()
+  const {setLoading} = useLoader();
+
   const [serviceId, setServiceId] = useState()
   const [openArchiveDialog, setOpenArchiveDialog] = useState(false)
   const closeArchiveDialog = () => {
@@ -34,20 +39,33 @@ export default function Page() {
   const [totalArchivedServices, setTotalArchivedServices] = useState()
   const [activeInBranches, setBranches] = useState()
   const activeService = async (serviceId) => {
+
     try {
+
+      setLoading(true)
       const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/service/branches/${serviceId}`)
       setBranches(res.data.branches)
+
     } catch (e) {
+
       console.log(e)
+
+    } finally {
+      setLoading(false)
     }
   }
+
+
   const getServices = async () => {
     try {
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/getservices`)
+      setLoading(true)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/service`)
       setServices(res.data.services)
       console.log(res.data)
     } catch (error) {
       console.log(error)
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -91,7 +109,7 @@ export default function Page() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-        <CustomCard color="blue" heading="Total Services" icon={Cog} number={services?.length} />
+        <CustomCard color="blue" heading="Total Services" icon={Cog} number={services?.length}/>
         {/*<CustomCard color="gray" heading="Archived Services" icon={Archive} number={0} />*/}
       </div>
 
@@ -99,7 +117,7 @@ export default function Page() {
       <div
         className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white rounded-2xl shadow-md p-5 border border-gray-100 mb-10">
         <div className="relative w-full sm:w-1/2">
-          <Search className="absolute left-3 top-2.5 text-gray-400" size={20} />
+          <Search className="absolute left-3 top-2.5 text-gray-400" size={20}/>
           <input
             name={'search'}
             onChange={(e) => setSearch(e.target.value)}
@@ -110,7 +128,10 @@ export default function Page() {
         </div>
 
         <div className={'flex'}>
-          <Link href={'/admin/forms/add-service'} passHref>
+          <div onClick={() => {
+            setLoading(true),
+              navigate.push('/admin/forms/add-service')
+          }}>
             <Button
               variant="contained"
               color="primary"
@@ -130,7 +151,7 @@ export default function Page() {
             >
               + Add Service
             </Button>
-          </Link>
+          </div>
 
           <Button
             onClick={() => setRestoreServiceDialog(true)}
@@ -157,7 +178,7 @@ export default function Page() {
       {/* Table Section */}
       <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
         <h2 className="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
-          <Cog size={22} className="text-blue-600" /> List of Services
+          <Cog size={22} className="text-blue-600"/> List of Services
         </h2>
 
         <Card
@@ -192,7 +213,7 @@ export default function Page() {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600"/>
                             </button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent
@@ -201,7 +222,11 @@ export default function Page() {
                           >
                             <DropdownMenuItem
                               className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                              <Link href={`/admin/forms/update-service/${service.id}`}>Edit Service</Link>
+                              <div onClick={() => {
+                                setLoading(true),
+                                  navigate.push(`/admin/forms/update-service/${service.id}`)
+                              }}>Edit Service
+                              </div>
                             </DropdownMenuItem>
 
                             <DropdownMenuItem
@@ -221,7 +246,7 @@ export default function Page() {
                 })}
 
               {restoreServiceDialog && (
-                <RestoreService open={restoreServiceDialog} onClose={closeRestoreServiceDialog} />
+                <RestoreService open={restoreServiceDialog} onClose={closeRestoreServiceDialog}/>
               )
 
               }
@@ -273,7 +298,7 @@ export default function Page() {
 
 
         {openArchiveDialog && (
-          <ArchiveService open={openArchiveDialog} onClose={closeArchiveDialog} id={serviceId} />
+          <ArchiveService open={openArchiveDialog} onClose={closeArchiveDialog} id={serviceId}/>
         )}
       </div>
     </div>

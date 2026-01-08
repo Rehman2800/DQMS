@@ -28,7 +28,7 @@ const ManageCounterPage = () => {
   const [counter, setCounter] = useState()
   const getCounter = async () => {
     try {
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/getcounter/${counterId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/counter/${counterId}`)
       setCounter(res.data.counter)
     } catch (error) {
       console.log(error)

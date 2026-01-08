@@ -19,7 +19,7 @@ const CardUser = () => {
 
   const [service, setService] = useState({})
   const getService = async () => {
-    const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/getservice/${id}`)
+    const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/service/${id}`)
     console.log(res)
     setService(res.data.service)
   }
@@ -55,7 +55,7 @@ const CardUser = () => {
   const handleOnSubmit = async (e) => {
     try {
       e.preventDefault()
-      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/update/${id}`, updateService)
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/service/${id}`, updateService)
       if (res.data.status) {
         toast.success(res.data.message);
         navigate.push('/admin/dashboard/service')
@@ -117,7 +117,7 @@ const CardUser = () => {
             </div>
 
             <div className="flex justify-center gap-3 mt-6">
-              <Button variant="outlined" color="secondary">
+              <Button onClick={()=>navigate.back()} variant="outlined" color="secondary">
                 Cancel
               </Button>
               <Button type={'submit'} disabled={!flag} variant="contained"

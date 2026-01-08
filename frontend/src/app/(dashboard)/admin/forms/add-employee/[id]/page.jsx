@@ -1,9 +1,9 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import {useParams, useRouter} from 'next/navigation'
+import {useEffect, useState} from 'react'
 import axios from 'axios'
-import { toast } from 'sonner'
+import {toast} from 'sonner'
 import {
   Card, CardContent, Button, TextField, Box,
   Typography, Skeleton, MenuItem, Avatar
@@ -12,13 +12,13 @@ import {
   User, Mail, Phone, MapPin,
   ShieldCheck, Landmark, Save, ArrowLeft
 } from 'lucide-react'
-import { useLoader } from '@/context/LoaderContext'
+import {useLoader} from '@/context/LoaderContext'
 import axiosAuth from '@/lib/axios.js'
 
 const Page = () => {
   const params = useParams()
   const navigate = useRouter()
-  const { setLoading } = useLoader()
+  const {setLoading} = useLoader()
   setLoading(false)
 
   const userId = params.id
@@ -34,7 +34,7 @@ const Page = () => {
     const getUserData = async () => {
       setIsFetching(true)
       try {
-        const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/getuser/${userId}`)
+        const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/user/${userId}`)
         console.log('UserData: ', res.data)
         setUserData(res.data.users)
       } catch (e) {
@@ -52,23 +52,18 @@ const Page = () => {
 
     setLoading(true)
     try {
-      if (role === 'service_agent') {
-        const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/agent/${userId}/${branchId}`)
+      {
+        const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/employee`, {
+          userId, branchId, role
+        });
+        console.log("Response: ", res)
         if (res.data.status) {
           toast.success('Employee created successfully')
-          navigate.push('/admin/dashboard/employee')
-        }
-      } else if (role === 'manager') {
-        const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/create/manager/${userId}/${branchId}`)
-        if (res.data.status) {
-          toast.success('Employee created successfully')
-          setLoading(true)
           navigate.push('/admin/dashboard/employee')
         }
       }
 
-
-    } catch (e) {
+      } catch (e) {
       toast.error('Promotion failed')
     } finally {
       setLoading(false)
@@ -76,17 +71,17 @@ const Page = () => {
   }
 
   // Your Reusable Info Card Component
-  const InfoDisplay = ({ icon: Icon, label, value, bgColor, loading }) => (
+  const InfoDisplay = ({icon: Icon, label, value, bgColor, loading}) => (
     <Box className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 shadow-sm"
-      sx={{ backgroundColor: '#f9fafb' }}>
+         sx={{backgroundColor: '#f9fafb'}}>
       <div className={`p-3 ${bgColor} rounded-lg shadow-sm`}>
-        <Icon size={20} color="white" />
+        <Icon size={20} color="white"/>
       </div>
       <div className="flex flex-col">
         <Typography variant="caption" className="text-gray-500 font-medium uppercase tracking-wider">
           {label}
         </Typography>
-        {loading ? <Skeleton width={140} height={24} /> : (
+        {loading ? <Skeleton width={140} height={24}/> : (
           <Typography variant="body1" className="text-gray-800 mt-2 font-bold truncate max-w-[180px]">
             {value || 'N/A'}
           </Typography>
@@ -101,7 +96,7 @@ const Page = () => {
       if (role === 'manager') {
         try {
           setLoading(true)
-          const res = await axios.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/without/managers`)
+          const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/without/managers`)
           setBranches(res.data.branches)
           console.log('Branch Data: ', res)
         } catch (e) {
@@ -113,7 +108,7 @@ const Page = () => {
       } else if (role === 'service_agent') {
         try {
           setLoading(true)
-          const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranches`)
+          const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/branch`)
           setBranches(res.data.branches)
         } catch (e) {
           console.log(e)
@@ -143,7 +138,7 @@ const Page = () => {
           <div className="p-1 bg-white/20 backdrop-blur-md rounded-full">
             <Avatar
               // src={user?.profile_pic}
-              sx={{ width: 90, height: 90, border: '4px solid white', boxShadow: 3 }}
+              sx={{width: 90, height: 90, border: '4px solid white', boxShadow: 3}}
             />
           </div>
           <h1 className="text-white text-3xl font-bold tracking-tight">Employee Creation</h1>
@@ -158,13 +153,13 @@ const Page = () => {
             </Typography>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
               <InfoDisplay icon={User} label="Full Name" value={`${userData?.first_name} ${userData?.last_name}`}
-                bgColor="bg-blue-600" loading={isFetching} />
+                           bgColor="bg-blue-600" loading={isFetching}/>
               <InfoDisplay icon={Mail} label="Email Address" value={userData?.email} bgColor="bg-emerald-600"
-                loading={isFetching} />
+                           loading={isFetching}/>
               <InfoDisplay icon={Phone} label="Contact Number" value={userData?.phone_number} bgColor="bg-orange-500"
-                loading={isFetching} />
+                           loading={isFetching}/>
               <InfoDisplay icon={MapPin} label="Home Address" value={userData?.address} bgColor="bg-purple-600"
-                loading={isFetching} />
+                           loading={isFetching}/>
             </div>
 
             {/* Assignment Section */}
@@ -177,7 +172,7 @@ const Page = () => {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-3">
                   <div className="p-3 bg-indigo-600 rounded-lg shadow-md shrink-0">
-                    <ShieldCheck size={22} color="white" />
+                    <ShieldCheck size={22} color="white"/>
                   </div>
                   <TextField
                     select
@@ -188,7 +183,7 @@ const Page = () => {
                       setRole(e.target.value)
                       setIsDisabled(false)
                     }}
-                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+                    sx={{'& .MuiOutlinedInput-root': {borderRadius: '12px'}}}
                   >
                     <MenuItem value="manager">Branch Manager</MenuItem>
                     <MenuItem value="service_agent">Service Agent</MenuItem>
@@ -203,7 +198,7 @@ const Page = () => {
                 <div className="flex items-start gap-3">
                   {/* Added mt-1.5 to align the icon visually with the input text */}
                   <div className="p-3 bg-rose-500 rounded-lg shadow-md shrink-0 mt-1.5">
-                    <Landmark size={22} color="white" />
+                    <Landmark size={22} color="white"/>
                   </div>
                   <TextField
                     // Disable if:
@@ -244,7 +239,7 @@ const Page = () => {
                 disabled={isFetching || !userData}
                 sx={{
                   backgroundColor: '#1d4ed8',
-                  '&:hover': { backgroundColor: '#1e40af' },
+                  '&:hover': {backgroundColor: '#1e40af'},
                   borderRadius: '12px',
                   px: 8,
                   py: 1.8,
@@ -253,7 +248,7 @@ const Page = () => {
                   textTransform: 'none',
                   boxShadow: '0 4px 14px 0 rgba(29, 78, 216, 0.39)'
                 }}
-                startIcon={<Save size={20} />}
+                startIcon={<Save size={20}/>}
               >
                 Promote to Employee
               </Button>

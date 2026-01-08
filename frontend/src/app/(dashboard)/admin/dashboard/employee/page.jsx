@@ -7,10 +7,9 @@ import { Cog, Activity, Building2, ShieldX, Search, EllipsisVertical } from 'luc
 import CustomCard from '@views/card-basic/CustomCard.jsx'
 
 import Link from 'next/link'
-import ActiveManager from '@/app/(dashboard)/admin/dialog/ActiveManager.jsx'
-import RestoreManager from '@/app/(dashboard)/admin/dialog/RestoreManager.jsx'
-import InActiveManager from '@/app/(dashboard)/admin/dialog/InactiveManager.jsx'
-import ArchiveManager from '@/app/(dashboard)/admin/dialog/ArchiveManager.jsx'
+
+import RestoreEmployee from '@/app/(dashboard)/admin/dialog/RestoreEmployee.jsx'
+import ArchiveEmployee from '@/app/(dashboard)/admin/dialog/ArchiveEmployee.jsx'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,7 +39,7 @@ const Page = () => {
   const [employeeData, setEmployeeData] = useState([])
   const getEmployees = async () => {
     try {
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employees`);
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/employee`);
       console.log("Full Response Object:", res);
       setEmployeeData(res.data.employees)
     } catch (error) {
@@ -53,7 +52,7 @@ const Page = () => {
 
 
   const [search, setSearch] = useState('')
-  const [filteredManagers, setFilter] = useState([])
+  const [filteredEmployees, setFilter] = useState([])
 
   useEffect(() => {
     if (!search) {
@@ -80,7 +79,7 @@ const Page = () => {
   const [totalEmployees, setTotalEmployees] = useState(0)
   const [activeEmployees, setActiveEmployees] = useState(0)
   const [inActiveEmployees, setInActiveEmployees] = useState(0)
-  const [archivedEmployees, setArchivedEmployees] = useState(0)
+
 
   useEffect(() => {
     if (!employeeData) return;
@@ -104,27 +103,13 @@ const Page = () => {
     setInActiveEmployees(offlineCount)
   }, [employeeData]);
 
-  useEffect(() => {
-    console.log("Active: ", activeEmployees)
-  }, [activeEmployees])
 
   // Dialog Section
-  const [managerId, setManagerId] = useState()
-  const [activeManagerDialog, setActiveManagerDialog] = useState(false)
-  const closeActiveManagerDialog = () => {
-    setActiveManagerDialog(false)
-    setTriggerRefresh(true)
-  }
+  const [employeeId, setEmployeeId] = useState()
 
-  const [inActiveManagerDialog, setInActiveManagerDialog] = useState(false)
-  const closeInActiveManagerDialog = () => {
-    setInActiveManagerDialog(false)
-    setTriggerRefresh(true)
-  }
-
-  const [archiveManagerDialog, setArchiveManagerDialog] = useState(false)
-  const closeArchiveManagerDialog = () => {
-    setArchiveManagerDialog(false)
+  const [archiveEmployeeDialog, setArchiveEmployeeDialog] = useState(false)
+  const closeArchiveEmployeeDialog = () => {
+    setArchiveEmployeeDialog(false)
     setTriggerRefresh(true)
   }
 
@@ -134,9 +119,9 @@ const Page = () => {
     setUserDialog(false)
   }
 
-  const [restoreManagerDialog, setRestoreManagerDialog] = useState()
-  const closeRestoreManagerDialog = () => {
-    setRestoreManagerDialog(false)
+  const [restoreEmployeeDialog, setRestoreEmployeeDialog] = useState()
+  const closeRestoreEmployeeDialog = () => {
+    setRestoreEmployeeDialog(false)
     setTriggerRefresh(true)
   }
 
@@ -197,7 +182,7 @@ const Page = () => {
           </Button>
 
           <Button
-            onClick={() => setRestoreManagerDialog(true)}
+            onClick={() => setRestoreEmployeeDialog(true)}
             variant="contained"
             color="info"
             sx={{
@@ -243,7 +228,7 @@ const Page = () => {
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
                     branch
                   </th>
-                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
+                  {/*<th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>*/}
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
                   </th>
                 </tr>
@@ -251,33 +236,33 @@ const Page = () => {
 
               <tbody>
                 {
-                  filteredManagers.map((manager, index) => {
+                  filteredEmployees.map((employee, index) => {
                     return (
-                      <tr key={manager.id || index}
+                      <tr key={employee.id || index}
                         className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
                         <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
                         <td
-                          className="p-4 text-center text-gray-700 whitespace-nowrap">{`${manager.user.first_name} ${manager.user.last_name}`}</td>
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.email}</td>
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.location}</td>
+                          className="p-4 text-center text-gray-700 whitespace-nowrap">{`${employee.user.first_name} ${employee.user.last_name}`}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee.user.email}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee.user.location}</td>
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap capitalize">
-                          {manager.role.replace('_', ' ')}
+                          {employee.role.replace('_', ' ')}
                         </td>
 
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{`${manager.branch?.name}` ? `${manager?.branch?.name}` : 'none'}
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{`${employee.branch?.name}` ? `${employee?.branch?.name}` : 'none'}
                         </td>
 
                         {/* status badge */}
-                        <td className="p-4 text-center whitespace-nowrap">
-                          <span
-                            className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'
-                              ? 'text-green-700 bg-green-100'
-                              : 'text-red-700 bg-red-100'
-                              }`}
-                          >
-                            {manager.user.status === 'online' ? 'online' : 'offline'}
-                          </span>
-                        </td>
+                        {/*<td className="p-4 text-center whitespace-nowrap">*/}
+                        {/*  <span*/}
+                        {/*    className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'*/}
+                        {/*      ? 'text-green-700 bg-green-100'*/}
+                        {/*      : 'text-red-700 bg-red-100'*/}
+                        {/*      }`}*/}
+                        {/*  >*/}
+                        {/*    {manager.user.status === 'online' ? 'online' : 'offline'}*/}
+                        {/*  </span>*/}
+                        {/*</td>*/}
 
                         {/* actions */}
                         <td className="p-4 text-center">
@@ -294,15 +279,15 @@ const Page = () => {
 
                               <DropdownMenuItem
                                 className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                <Link href={`/admin/forms/change-branch/${manager.id}`}> View Profile</Link>
+                                <Link href={`/admin/forms/change-branch/${employee.id}`}> View Profile</Link>
                               </DropdownMenuItem>
 
 
                               <DropdownMenuItem
                                 className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
                                 onClick={() => {
-                                  setArchiveManagerDialog(true)
-                                  setManagerId(manager.id)
+                                  setArchiveEmployeeDialog(true)
+                                  setEmployeeId(employee.id)
                                 }}
                               >
                                 Archive Employee
@@ -314,20 +299,13 @@ const Page = () => {
                     )
                   })}
 
-                {activeManagerDialog && (
-                  <ActiveManager open={activeManagerDialog} onClose={closeActiveManagerDialog} id={managerId} />
+
+                {archiveEmployeeDialog && (
+                  <ArchiveEmployee open={archiveEmployeeDialog} onClose={closeArchiveEmployeeDialog} id={employeeId} />
                 )}
 
-                {inActiveManagerDialog && (
-                  <InActiveManager open={inActiveManagerDialog} onClose={closeInActiveManagerDialog} id={managerId} />
-                )}
-
-                {archiveManagerDialog && (
-                  <ArchiveManager open={archiveManagerDialog} onClose={closeArchiveManagerDialog} id={managerId} />
-                )}
-
-                {restoreManagerDialog && (
-                  <RestoreManager open={restoreManagerDialog} onClose={closeRestoreManagerDialog} />
+                {restoreEmployeeDialog && (
+                  <RestoreEmployee open={restoreEmployeeDialog} onClose={closeRestoreEmployeeDialog} />
                 )}
 
               </tbody>

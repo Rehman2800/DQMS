@@ -32,7 +32,7 @@ const CardUser = () => {
 
       // Promise.all runs both requests in parallel and waits for BOTH to finish
       const [managerRes, citiesRes] = await Promise.all([
-        axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${id}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/employee/${id}`),
         axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/cities`)
       ]);
 
@@ -53,10 +53,11 @@ const CardUser = () => {
 
   const getBranchesByCity = async () => {
     try {
-      setLoading(true)
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/${selectedCity}`);
-      console.log("Selected Branch: ", res)
       console.log("City: ", selectedCity)
+      setLoading(true)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/without/managers/${selectedCity}`);
+      console.log("Selected Branch: ", res)
+
       setBranches(res.data.branches);
     } catch (e) {
       console.log(e)
@@ -73,11 +74,8 @@ const CardUser = () => {
     e.preventDefault();
     if (!selectedBranch) return;
 
-    const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT} / assign / branch`, {
-      manager_id: id,
-      branch_id: selectedBranch.id,
-      perform_swap: !!selectedBranch?.active_manager
-    });
+    const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/assign/branch/${id}/${selectedBranch}`)
+
 
     if (res.data.status) {
       toast.success(res.data.message);
@@ -94,8 +92,8 @@ const CardUser = () => {
             <ArrowRightLeft size={30} />
           </div>
           <div>
-            <h1 className='text-2xl font-bold text-white'>Branch Transfer</h1>
-            <p className='text-white'>Transfer or swap managers</p>
+            <h1 className='text-2xl font-bold text-white'>{manager?.branch_id ? 'Branch Transfer' : 'Assign Branch'} </h1>
+            <p className='text-white'>Assign or transfer managers</p>
           </div>
         </div>
 
@@ -118,7 +116,7 @@ const CardUser = () => {
                   <Building2 size={32} className='text-purple-600 mr-4' />
                   <div>
                     <p className='text-xs font-bold text-purple-600 uppercase tracking-tighter'>Current Branch</p>
-                    <p className='text-lg font-bold text-gray-800'>{manager?.branch?.name || 'Unassigned'}</p>
+                    <p className='text-lg font-bold text-gray-800'>{manager?.branch?.name || 'Not Assigned'}</p>
                   </div>
                 </Box>
               </Grid>
@@ -143,17 +141,7 @@ const CardUser = () => {
                   disabled={!selectedCity}
                   options={branches}
                   getOptionLabel={(option) => option.name || ""}
-                  onChange={(event, newValue) => setSelectedBranch(newValue)}
-                  renderOption={(props, option) => (
-                    <li {...props} className="flex justify-between items-center p-2 cursor-pointer hover:bg-gray-50">
-                      <span className='font-medium'>{option.name}</span>
-                      {option.active_manager ? (
-                        <Chip label="Occupied" size="small" color="warning" variant="outlined" sx={{ fontSize: '10px' }} />
-                      ) : (
-                        <Chip label="Vacant" size="small" color="success" variant="outlined" sx={{ fontSize: '10px' }} />
-                      )}
-                    </li>
-                  )}
+                  onChange={(event, newValue) => setSelectedBranch(newValue.id)}
                   renderInput={(params) => <TextField {...params} label="Search Target Branch" variant="outlined" />}
                 />
               </Grid>
@@ -180,7 +168,7 @@ const CardUser = () => {
                 disabled={!selectedBranch}
                 sx={{ px: 6, py: 1.5, fontWeight: 'bold' }}
               >
-                {selectedBranch?.active_manager ? 'Confirm Swap & Transfer' : 'Complete Transfer'}
+                {manager?.branch_id ? 'Complete Transfer' : 'Assign Branch'}
               </Button>
             </div>
           </form>
