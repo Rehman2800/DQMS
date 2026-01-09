@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Validator;
 class TokenController extends Controller
 {
 
-    public function show($id) : JsonResponse
+    public function show($id): JsonResponse
     {
         $token = Token::with(['user', 'counter'])->find($id);
 
@@ -25,7 +25,7 @@ class TokenController extends Controller
     }
 
 
-    public function store(int $branch_id, int $counter_id, int $service_id, int $user_id) : JsonResponse
+    public function store(int $branch_id, int $counter_id, int $service_id, int $user_id): JsonResponse
     {
 
         $existing_token = Token::where('user_id', $user_id)->where('branch_id', $branch_id)->where('service_id', $service_id)->whereIn('status', ['waiting', 'inprogress'])->exists();
@@ -77,8 +77,6 @@ class TokenController extends Controller
     }
 
 
-
-
     public function getCurrentToken($counterId)
     {
 
@@ -92,8 +90,6 @@ class TokenController extends Controller
         ], 200);
 
     }
-
-
 
 
     public function redirect(int $id, Request $request)
@@ -141,9 +137,10 @@ class TokenController extends Controller
     {
         $token = Token::with(['user', 'branch', 'counter', 'service'])
             ->where('counter_id', $counterId)
-            ->where('status', 'waiting')
+            ->whereIn('status', ['inprogress', 'waiting'])
             ->where('redirected', false)
-            ->orderBy('number', 'asc')
+            ->orderByRaw("FIELD(status, 'inprogress', 'waiting') ASC") // Force 'inprogress' to the top
+            ->orderBy('number', 'asc') // Then sort by token number
             ->first();
 
         if (!$token) {

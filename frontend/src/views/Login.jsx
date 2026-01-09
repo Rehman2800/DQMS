@@ -170,7 +170,7 @@ const Login = ({ mode }) => {
               />
               <div className="flex justify-between items-center gap-x-3 gap-y-1 flex-wrap">
                 {/*<FormControlLabel control={<Checkbox />} label="Remember me" />*/}
-                <Typography className="text-end" color="primary" component={Link} href="/forgot-password">
+                <Typography className="text-end" color="primary" component={Link} href="/forgot-password" onClick={()=>setLoading(true)}>
                   Forgot password?
                 </Typography>
               </div>
@@ -179,7 +179,7 @@ const Login = ({ mode }) => {
               </Button>
               <div className="flex justify-center items-center flex-wrap gap-2">
                 <Typography>New on our platform?</Typography>
-                <Typography component={Link} href="/register" color="primary">
+                <Typography component={Link} href="/register" onClick={()=>setLoading(true)} color="primary">
                   Create an account
                 </Typography>
               </div>

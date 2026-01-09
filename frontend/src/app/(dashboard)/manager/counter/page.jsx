@@ -31,7 +31,7 @@ export default function Page() {
 
   const [branchId, setBranchId] = useState()
   useEffect(() => {
-    setBranchId(user?.employees?.branch_id)
+    setBranchId(user?.user?.employees?.branch_id)
   }, [user])
 
 
@@ -50,11 +50,13 @@ export default function Page() {
   }
 
   useEffect(() => {
+    console.log("BranchId: ", branchId)
     getCounters()
   }, [branchId])
 
 
   const counterStats = useMemo(() => {
+    console.log(counters)
     const active = counters.filter(a => a.status === 'active').length
     return {
       total: counters.length,
@@ -63,18 +65,7 @@ export default function Page() {
     }
   }, [counters])
 
-  const [openDialog, setOpenDialog] = useState(false)
-  const [dialogLabel, setDialogLabel] = useState('')
 
-  const handleDialog = (open, label) => {
-    setOpenDialog(open)
-    setDialogLabel(label)
-  }
-
-  const closeDialog = () => {
-    setOpenDialog(false)
-    setDialogLabel('')
-  }
 
   const [counter, setCounter] = useState()
   const [openArchiveDialog, setOpenArchiveDialog] = useState(false)

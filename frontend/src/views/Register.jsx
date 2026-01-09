@@ -1,7 +1,7 @@
 'use client'
 
 // React Imports
-import { useEffect, useState } from 'react'
+import {useEffect, useState} from 'react'
 
 // Next Imports
 import Link from 'next/link'
@@ -27,7 +27,7 @@ import Illustrations from '@components/Illustrations'
 import Logo from '@components/layout/shared/Logo'
 
 // Hook Imports
-import { useImageVariant } from '@core/hooks/useImageVariant'
+import {useImageVariant} from '@core/hooks/useImageVariant'
 
 // Location & Phone Inputs
 import {
@@ -37,17 +37,29 @@ import {
 } from 'react-country-state-city'
 import 'react-country-state-city/dist/react-country-state-city.css'
 
-import { PhoneInput } from 'react-international-phone'
+import {PhoneInput} from 'react-international-phone'
 import 'react-international-phone/style.css'
 import axios from 'axios'
-import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
-import { useLoader } from '@/context/LoaderContext.js'
+import {useRouter} from 'next/navigation'
+import {toast} from 'sonner'
+import {useLoader} from '@/context/LoaderContext.js'
 import Cookies from 'js-cookie'
+import {useAuth} from "@/hooks/useAuth.js";
 
-const Register = ({ mode }) => {
+const Register = ({mode}) => {
   const navigate = useRouter()
   const {setLoading} = useLoader();
+
+  const authUser = useAuth();
+  const [isAdmin, setAdmin] = useState(false);
+
+  useEffect(() => {
+    if (authUser?.employees?.role === 'admin') {
+      setAdmin(true)
+    }
+  }, [authUser]);
+
+
   // States
   const [isPasswordShown, setIsPasswordShown] = useState(false)
 
@@ -59,8 +71,9 @@ const Register = ({ mode }) => {
     password_confirmation: '',
     date_of_birth: '',
     gender: '',
-    address: ''
-  })
+    address: '',
+    is_employee: isAdmin ? true : false
+  });
 
   const [country, setCountry] = useState(null)
   const [currentState, setCurrentState] = useState(null)
@@ -98,12 +111,12 @@ const Register = ({ mode }) => {
 
     const finalPayload = {
       ...formData,
-      ...(location && { 'location': location }),
-      ...(phone_number && { 'phone_number': phone_number })
+      ...(location && {'location': location}),
+      ...(phone_number && {'phone_number': phone_number})
     }
 
     try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/create`, finalPayload)
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_USER_ENDPOINT}/user`, finalPayload)
       console.log(res)
 
       if (res.data.status === true) {
@@ -111,13 +124,17 @@ const Register = ({ mode }) => {
         setUser(res.data.user)
         setToken(res.data.token)
         setLoading(true)
+
+        if (isAdmin)
+          navigate.push(`/admin/forms/add-employee/${res.data.user.id}`)
+      } else {
         navigate.push('/')
       }
 
     } catch (error) {
       console.log(error)
       const backendErrors = error?.response?.data?.errors || {}
-      setErrMsg(prev => ({ ...prev, ...backendErrors }))
+      setErrMsg(prev => ({...prev, ...backendErrors}))
     } finally {
       const locationErrs = {}
 
@@ -125,22 +142,18 @@ const Register = ({ mode }) => {
       if (!currentState) locationErrs.state = 'State is required'
       if (!currentCity) locationErrs.city = 'City is required'
 
-      setErrMsg(prev => ({ ...prev, ...locationErrs }))
+      setErrMsg(prev => ({...prev, ...locationErrs}))
     }
   }
 
+
   useEffect(() => {
-    if (user) {
-      Cookies.set('user', JSON.stringify(user), {expires:1});
-    } else {
-      Cookies.remove('user')
+    if (!isAdmin && user && token) {
+      Cookies.set('user', JSON.stringify(user), { expires: 1 })
+      Cookies.set('token', token, { expires: 1 })
     }
-    if (token) {
-      Cookies.set('token', token, { expires: 1 });
-    } else {
-      Cookies.remove('token')
-    }
-  }, [user])
+  }, [user, token, isAdmin])
+
 
   return (
     <div className="flex flex-col justify-center items-center w-full min-bs-[100dvh] relative p-4 sm:p-6">
@@ -149,7 +162,7 @@ const Register = ({ mode }) => {
 
           <div className="flex justify-center items-center gap-3">
             <div className="flex items-center gap-2 hover:opacity-90 transition-opacity">
-              <i className="ri-stack-line text-indigo-600 text-4xl" />
+              <i className="ri-stack-line text-indigo-600 text-4xl"/>
               <span className="font-bold text-gray-800 text-2xl">DQMS</span>
             </div>
           </div>
@@ -222,7 +235,7 @@ const Register = ({ mode }) => {
                           onClick={handleClickShowPassword}
                           onMouseDown={e => e.preventDefault()}
                         >
-                          <i className={isPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'} />
+                          <i className={isPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'}/>
                         </IconButton>
                       </InputAdornment>
                     )
@@ -254,7 +267,7 @@ const Register = ({ mode }) => {
                   value={formData.date_of_birth}
                   onChange={handleChange}
                   required
-                  InputLabelProps={{ shrink: true }}
+                  InputLabelProps={{shrink: true}}
                 />
               </Grid>
 
@@ -289,7 +302,7 @@ const Register = ({ mode }) => {
                   placeHolder="Select Country"
                 />
                 {errMsg?.country && (
-                  <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+                  <Typography color="error" variant="caption" sx={{ml: 1}}>
                     {errMsg.country}
                   </Typography>
                 )}
@@ -308,7 +321,7 @@ const Register = ({ mode }) => {
                   placeHolder="Select State"
                 />
                 {errMsg?.state && (
-                  <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+                  <Typography color="error" variant="caption" sx={{ml: 1}}>
                     {errMsg.state}
                   </Typography>
                 )}
@@ -328,7 +341,7 @@ const Register = ({ mode }) => {
                   placeHolder="Select City"
                 />
                 {errMsg?.city && (
-                  <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+                  <Typography color="error" variant="caption" sx={{ml: 1}}>
                     {errMsg.city}
                   </Typography>
                 )}
@@ -356,7 +369,7 @@ const Register = ({ mode }) => {
                   }}
                 />
                 {errMsg?.phone_number && (
-                  <Typography color="error" variant="caption" sx={{ ml: 1 }}>
+                  <Typography color="error" variant="caption" sx={{ml: 1}}>
                     {errMsg.phone_number}
                   </Typography>
                 )}
@@ -375,31 +388,32 @@ const Register = ({ mode }) => {
                   multiline
                   rows={2}
                   required
+                  className={'mb-4'}
                 />
               </Grid>
             </Grid>
 
             {/* Agreement */}
-            <FormControlLabel
-              control={<Checkbox />}
-              label={
-                <>
-                  I agree to{' '}
-                  <Link className="text-primary" href="/" onClick={e => e.preventDefault()}>
-                    privacy policy & terms
-                  </Link>
-                </>
-              }
-              sx={{ mt: 2 }}
-            />
+            {/*<FormControlLabel*/}
+            {/*  control={<Checkbox/>}*/}
+            {/*  label={*/}
+            {/*    <>*/}
+            {/*      I agree to{' '}*/}
+            {/*      <Link className="text-primary" href="/" onClick={e => e.preventDefault()}>*/}
+            {/*        privacy policy & terms*/}
+            {/*      </Link>*/}
+            {/*    </>*/}
+            {/*  }*/}
+            {/*  sx={{mt: 2}}*/}
+            {/*/>*/}
 
             {/* Submit Button */}
-            <Button fullWidth variant="contained" type="submit" sx={{ mt: 2 }}>
+            <Button fullWidth variant="contained" type="submit" sx={{mt: 2}}>
               Sign Up
             </Button>
 
             {/* Links */}
-            <Typography align="center" sx={{ mt: 2 }}>
+            <Typography align="center" sx={{mt: 2}}>
               Already have an account?{' '}
               <Link href="/login" className="text-primary">
                 Sign in instead
@@ -409,9 +423,9 @@ const Register = ({ mode }) => {
         </CardContent>
       </Card>
 
-      <Illustrations maskImg={{ src: authBackground }} />
+      <Illustrations maskImg={{src: authBackground}}/>
     </div>
   )
 }
 
-export default Register
+export default Register;

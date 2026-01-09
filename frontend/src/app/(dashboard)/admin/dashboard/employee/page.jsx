@@ -1,8 +1,8 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
-import { Button } from '@mui/material'
-import { Cog, Activity, Building2, ShieldX, Search, EllipsisVertical } from 'lucide-react'
+import React, {useEffect, useState} from 'react'
+import {Button} from '@mui/material'
+import {Cog, Activity, Building2, ShieldX, Search, EllipsisVertical} from 'lucide-react'
 
 import CustomCard from '@views/card-basic/CustomCard.jsx'
 
@@ -26,15 +26,17 @@ import {
 } from '@components/ui/pagination.jsx'
 import Card from '@mui/material/Card'
 import MakeEmployee from '@/app/(dashboard)/admin/dialog/MakeEmployee.jsx'
-import { useLoader } from '@/context/LoaderContext'
+import {useLoader} from '@/context/LoaderContext'
 import authAxios from '@/lib/axios.js'
 import axiosAuth from "@/lib/axios.js";
+import {useRouter} from "next/navigation";
 
 
 const Page = () => {
 
-  const { setLoading } = useLoader();
+  const {setLoading} = useLoader();
   setLoading(false)
+  const navigate = useRouter();
 
   const [employeeData, setEmployeeData] = useState([])
   const getEmployees = async () => {
@@ -139,16 +141,16 @@ const Page = () => {
 
       {/* === Summary Cards === */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-        <CustomCard color="blue" heading="Total Employees" icon={Building2} number={totalEmployees} />
-        <CustomCard color="green" heading="Online Employees" icon={Cog} number={activeEmployees} />
-        <CustomCard color="red" heading="Offline Employees" icon={Activity} number={inActiveEmployees} />
+        <CustomCard color="blue" heading="Total Employees" icon={Building2} number={totalEmployees}/>
+        <CustomCard color="green" heading="Online Employees" icon={Cog} number={activeEmployees}/>
+        <CustomCard color="red" heading="Offline Employees" icon={Activity} number={inActiveEmployees}/>
       </div>
 
       {/* === Search + Add Admin Section === */}
       <div
         className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white rounded-2xl shadow-md p-5 border border-gray-100 mb-10">
         <div className="relative w-full sm:w-1/2">
-          <Search className="absolute left-3 top-2.5 text-gray-400" size={20} />
+          <Search className="absolute left-3 top-2.5 text-gray-400" size={20}/>
           <input
             name="search"
             value={search}
@@ -161,7 +163,10 @@ const Page = () => {
         <div className={'flex'}>
 
           <Button
-            onClick={() => setUserDialog(true)}
+            onClick={() => {
+              setLoading(true),
+                navigate.push('/register')
+            }}
             variant="contained"
             color="info"
             sx={{
@@ -203,7 +208,7 @@ const Page = () => {
         </div>
         {
           userDialog &&
-          <MakeEmployee open={userDialog} onClose={closeSearchUserDialog} />
+          <MakeEmployee open={userDialog} onClose={closeSearchUserDialog}/>
         }
 
       </div>
@@ -211,7 +216,7 @@ const Page = () => {
       {/* === Table Section === */}
       <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
         <h2 className="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
-          <Cog size={22} className="text-blue-600" /> List of Employees </h2>
+          <Cog size={22} className="text-blue-600"/> List of Employees </h2>
 
         <Card
           className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300"
@@ -219,94 +224,95 @@ const Page = () => {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse">
               <thead className="bg-gradient-to-r from-blue-50 to-indigo-100 border-b border-gray-200">
-                <tr>
-                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
-                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
-                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> email</th>
-                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
-                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> role</th>
-                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
-                    branch
-                  </th>
-                  {/*<th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>*/}
-                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
-                  </th>
-                </tr>
+              <tr>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> #</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> email</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> role</th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
+                  branch
+                </th>
+                {/*<th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>*/}
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
+                </th>
+              </tr>
               </thead>
 
               <tbody>
-                {
-                  filteredEmployees.map((employee, index) => {
-                    return (
-                      <tr key={employee.id || index}
+              {
+                filteredEmployees.map((employee, index) => {
+                  return (
+                    <tr key={employee.id || index}
                         className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
-                        <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
-                        <td
-                          className="p-4 text-center text-gray-700 whitespace-nowrap">{`${employee.user.first_name} ${employee.user.last_name}`}</td>
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee.user.email}</td>
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee.user.location}</td>
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap capitalize">
-                          {employee.role.replace('_', ' ')}
-                        </td>
+                      <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
+                      <td
+                        className="p-4 text-center text-gray-700 whitespace-nowrap">{`${employee.user.first_name} ${employee.user.last_name}`}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee.user.email}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee.user.location}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap capitalize">
+                        {employee.role.replace('_', ' ')}
+                      </td>
 
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{`${employee.branch?.name}` ? `${employee?.branch?.name}` : 'none'}
-                        </td>
+                      <td
+                        className="p-4 text-center text-gray-700 whitespace-nowrap">{`${employee.branch?.name}` ? `${employee?.branch?.name}` : 'none'}
+                      </td>
 
-                        {/* status badge */}
-                        {/*<td className="p-4 text-center whitespace-nowrap">*/}
-                        {/*  <span*/}
-                        {/*    className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'*/}
-                        {/*      ? 'text-green-700 bg-green-100'*/}
-                        {/*      : 'text-red-700 bg-red-100'*/}
-                        {/*      }`}*/}
-                        {/*  >*/}
-                        {/*    {manager.user.status === 'online' ? 'online' : 'offline'}*/}
-                        {/*  </span>*/}
-                        {/*</td>*/}
+                      {/* status badge */}
+                      {/*<td className="p-4 text-center whitespace-nowrap">*/}
+                      {/*  <span*/}
+                      {/*    className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'*/}
+                      {/*      ? 'text-green-700 bg-green-100'*/}
+                      {/*      : 'text-red-700 bg-red-100'*/}
+                      {/*      }`}*/}
+                      {/*  >*/}
+                      {/*    {manager.user.status === 'online' ? 'online' : 'offline'}*/}
+                      {/*  </span>*/}
+                      {/*</td>*/}
 
-                        {/* actions */}
-                        <td className="p-4 text-center">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
-                                <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600" />
-                              </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                              align="end"
-                              className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                      {/* actions */}
+                      <td className="p-4 text-center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button className="p-2 hover:bg-blue-50 rounded-full transition-all duration-200">
+                              <EllipsisVertical className="h-5 w-5 text-gray-600 hover:text-blue-600"/>
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="w-44 shadow-lg rounded-xl border border-gray-100 bg-white/90 backdrop-blur-sm"
+                          >
+
+                            <DropdownMenuItem
+                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
+                              <Link href={`/admin/forms/change-branch/${employee.id}`}> View Profile</Link>
+                            </DropdownMenuItem>
+
+
+                            <DropdownMenuItem
+                              className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
+                              onClick={() => {
+                                setArchiveEmployeeDialog(true)
+                                setEmployeeId(employee.id)
+                              }}
                             >
-
-                              <DropdownMenuItem
-                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer">
-                                <Link href={`/admin/forms/change-branch/${employee.id}`}> View Profile</Link>
-                              </DropdownMenuItem>
-
-
-                              <DropdownMenuItem
-                                className="hover:bg-blue-50 hover:text-blue-700 rounded-lg px-3 py-2 text-sm cursor-pointer"
-                                onClick={() => {
-                                  setArchiveEmployeeDialog(true)
-                                  setEmployeeId(employee.id)
-                                }}
-                              >
-                                Archive Employee
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </td>
-                      </tr>
-                    )
-                  })}
+                              Archive Employee
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    </tr>
+                  )
+                })}
 
 
-                {archiveEmployeeDialog && (
-                  <ArchiveEmployee open={archiveEmployeeDialog} onClose={closeArchiveEmployeeDialog} id={employeeId} />
-                )}
+              {archiveEmployeeDialog && (
+                <ArchiveEmployee open={archiveEmployeeDialog} onClose={closeArchiveEmployeeDialog} id={employeeId}/>
+              )}
 
-                {restoreEmployeeDialog && (
-                  <RestoreEmployee open={restoreEmployeeDialog} onClose={closeRestoreEmployeeDialog} />
-                )}
+              {restoreEmployeeDialog && (
+                <RestoreEmployee open={restoreEmployeeDialog} onClose={closeRestoreEmployeeDialog}/>
+              )}
 
               </tbody>
             </table>
@@ -352,8 +358,6 @@ const Page = () => {
           {/*  </div>*/}
           {/*)}*/}
         </Card>
-
-
 
 
       </div>

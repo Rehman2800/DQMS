@@ -24,30 +24,20 @@ import { useLoader } from '@/context/LoaderContext'
 import axiosAuth from '@/lib/axios'
 import Cookies from 'js-cookie'
 import axios from 'axios'
+import {useAuth} from "@/hooks/useAuth.js";
 
 ChartJS.register(
   CategoryScale, LinearScale, PointElement, LineElement,
   Title, Tooltip, Filler, Legend
 )
 
+
 const ServiceAgentDashboard = () => {
+
   const { setLoading } = useLoader();
 
-  const [user, setUser] = useState()
-  useEffect(() => {
-    const userCookies = Cookies.get('user')
-    if (!userCookies)
-      return
-    try {
-      setLoading(true)
-      setUser(JSON.parse(userCookies))
-    } catch (e) {
-      console.log(e)
-      setUser(null)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+  const user = useAuth()
+
 
   const [data, setData] = useState();
   const getTokensData = async () => {
@@ -91,7 +81,7 @@ const ServiceAgentDashboard = () => {
   useEffect(() => {
     getTokensData()
     getServiceTokensData()
-  }, [user])
+  }, [user.id])
 
   useEffect(() => {
     console.log(queue)

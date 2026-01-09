@@ -47,7 +47,7 @@ Route::prefix('users')->middleware('auth:sanctum')->group(function () {
 Route::middleware('auth:sanctum')->prefix('employees')->group(function () {
 
     Route::middleware('role:admin')->group(function () {
-        Route::apiResource('employee', EmployeeController::class)->only(['index','store','update','destroy']);
+        Route::apiResource('employee', EmployeeController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::patch('/restore/{id}', [EmployeeController::class, 'restore']);
         Route::get('/get/managers', [EmployeeController::class, 'getManagers']);
@@ -57,15 +57,17 @@ Route::middleware('auth:sanctum')->prefix('employees')->group(function () {
         Route::get('/archived/agents/{branchId}', [EmployeeController::class, 'getArchivedAgents']);
         Route::post('/alert/{id}', [EmployeeController::class, 'alertEmployee']);
         Route::patch('/remove/branch/{id}', [EmployeeController::class, 'removeBranch']);
+
     });
 
     Route::middleware('role:manager')->group(function () {
         Route::get('/get/agents/{branchId}', [EmployeeController::class, 'getAgents']);
         Route::get('/assign/counter/{id}/{branchId}/{counterId}', [EmployeeController::class, 'assignCounter']);
+        Route::patch('/remove/counter/{id}', [EmployeeController::class, 'removeCounter']);
     });
 
     Route::middleware('role:admin,manager')->group(function () {
-       Route::apiResource('employee', EmployeeController::class)->only('show');
+        Route::apiResource('employee', EmployeeController::class)->only('show');
     });
 
 });
@@ -97,7 +99,7 @@ Route::middleware('auth:sanctum')->prefix('branches')->group(function () {
     });
 
     Route::middleware(['role:admin,manager'])->group(function () {
-       Route::apiResource('branch', BranchController::class)->only('show');
+        Route::apiResource('branch', BranchController::class)->only('show');
     });
 });
 
@@ -147,7 +149,7 @@ Route::middleware('auth:sanctum')->prefix('counters')->group(function () {
 });
 
 
-Route::middleware('auth:sanctum')->prefix('dashboard')->group(function () {
+Route::middleware('auth:sanctum')->prefix('dashboards')->group(function () {
     Route::middleware('role:admin')->get('/admin', [Dashboard::class, 'admin']);
     Route::middleware('role:manager')->get('/manager', [Dashboard::class, 'manager']);
     Route::middleware('role:service_agent')->get('/agent', [Dashboard::class, 'agent']);
@@ -156,22 +158,26 @@ Route::middleware('auth:sanctum')->prefix('dashboard')->group(function () {
 });
 
 
-Route::middleware('auth:sanctum')->prefix('token')->group(function () {
+Route::middleware('auth:sanctum')->prefix('tokens')->group(function () {
 
+    Route::apiResource('token', TokenController::class)->only(['index', 'show']);
 
     Route::post('/create/{branch_id}/{counter_id}/{service_id}/{user_id}', [TokenController::class, 'create']);
-    Route::patch('/update/status/{id}', [TokenController::class, 'updateStatus']);
     Route::patch('/redirect/{id}', [TokenController::class, 'redirect']);
-
-    Route::get('/get/next/{counterId}', [TokenController::class, 'getNextToken']);
-    Route::get('/get/queue/{counterId}', [TokenController::class, 'getQueue']);
-    Route::get('/get/{id}', [TokenController::class, 'getToken']);
     Route::get('/current/token/{counterId}', [TokenController::class, 'getCurrentToken']);
     Route::get('/assign/token/{counterId}/{tokenId}', [TokenController::class, 'assignToken']);
     Route::get('/my/tokens/{userId}', [TokenController::class, 'getMyTokens']);
 
-    Route::get('/get/redirected/{id}', [TokenController::class, 'getRedirectedTokens']);
-    Route::get('/get/redirected/token/counters/{branchId}/{tokenId}', [TokenController::class, 'getCountersOfferingServiceOfToken']);
+    Route::middleware('role:service_agent')->group(function () {
+        Route::apiResource('token', TokenController::class)->only('update');
+        Route::get('/get/next/{counterId}', [TokenController::class, 'getNextToken']);
+        Route::get('/get/queue/{counterId}', [TokenController::class, 'getQueue']);
+    });
+
+    Route::middleware('role:manager')->group(function () {
+        Route::get('/get/redirected/{id}', [TokenController::class, 'getRedirectedTokens']);
+        Route::get('/get/redirected/token/counters/{branchId}/{tokenId}', [TokenController::class, 'getCountersOfferingServiceOfToken']);
+    });
 
 });
 

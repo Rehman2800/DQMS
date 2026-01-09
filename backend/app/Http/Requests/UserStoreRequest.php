@@ -40,6 +40,7 @@ class UserStoreRequest extends FormRequest
     public function messages()
     {
         return [
+            'password.confirmed'=> 'Password and Confirm Password does not match',
             'phone_number.required' => 'Please enter phone number',
             'phone_number.phone' => 'Invalid format'
         ];

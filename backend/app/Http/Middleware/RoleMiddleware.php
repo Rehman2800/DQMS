@@ -14,7 +14,6 @@ class RoleMiddleware
     {
         $user = Auth::user()->load('employees');
 
-
         $userRole = 'user';
 
         if ($user->is_employee) {

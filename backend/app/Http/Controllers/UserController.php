@@ -61,6 +61,7 @@ class UserController extends Controller
             'phone_number' => $request->phone_number,
             'location' => $request->location,
             'address' => $request->address,
+            'is_employee' => $request->is_employee,
             'profile_pic' => $path ?? null,
         ]);
 

@@ -1,6 +1,6 @@
 'use client'
 
-import TokenCard from '@/app/(dashboard)/(user)/Component/TokenCard.jsx'
+import TokenCard from '@/app/(user)/Component/TokenCard.jsx'
 import axios from 'axios'
 import Cookies from 'js-cookie'
 import { useEffect, useState } from 'react'

@@ -7,7 +7,7 @@ import axios from 'axios'
 import Cookies from 'js-cookie'
 import {useRouter} from 'next/navigation'
 
-// Components
+
 import CustomCard from '@views/card-basic/CustomCard.jsx'
 import {
   DropdownMenu,
@@ -15,9 +15,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@components/ui/dropdown-menu.jsx'
+import RemoveCounter from '@/app/(dashboard)/manager/service-agent/dialog/RemoveCounter.jsx'
 
-
-// Context
 import {useLoader} from '@/context/LoaderContext'
 import axiosAuth from "@/lib/axios.js";
 
@@ -27,13 +26,20 @@ export default function Page() {
 
   // --- State ---
   const [agents, setAgents] = useState([])
-  const [search, setSearch] = useState('')
-  const [openDialog, setOpenDialog] = useState(false)
-  const [agentId, setAgentId] = useState(null)
-  const [searchUserDialog, setSearchUserDialog] = useState(false)
-  const [restoreDialog, setRestoreDialog] = useState(false)
 
-  // Memoize user data from cookies to prevent re-parsing on every render
+  const [agentId, setAgentId] = useState();
+  const [search, setSearch] = useState('')
+  const [removeCounterDialog, setRemoveCounterDialog] = useState(false)
+  const closeRemoveCounterDialog = () => {
+    setRemoveCounterDialog(false)
+    setRefresh(false)
+  }
+
+  const [refresh, setRefresh] = useState()
+  const onSuccess = () => {
+    setRefresh(true)
+  }
+
   const user = useMemo(() => {
     const userCookie = Cookies.get('user')
     try {
@@ -45,7 +51,6 @@ export default function Page() {
 
   const branchId = user?.employees?.branch_id
 
-  // --- Data Fetching ---
   const getAgents = useCallback(async () => {
     if (!branchId) return
     try {
@@ -61,7 +66,8 @@ export default function Page() {
 
   useEffect(() => {
     getAgents()
-  }, [getAgents])
+  }, [refresh])
+
 
   // --- Optimized Derived State (useMemo) ---
 
@@ -180,11 +186,26 @@ export default function Page() {
                         >
                           {agent.counter_id ? 'Change Counter' : 'Assign Counter'}
                         </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => {
+                            setRemoveCounterDialog(true)
+                            setAgentId(agent.id)
+                          }}
+                          className="cursor-pointer"
+                        >
+                          Remove Counter
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </td>
                 </tr>
               ))}
+
+              {removeCounterDialog && (
+                <RemoveCounter open={removeCounterDialog} onClose={closeRemoveCounterDialog} id={agentId} onSuccess={onSuccess}/>
+              )}
+
+
               </tbody>
             </table>
           </div>

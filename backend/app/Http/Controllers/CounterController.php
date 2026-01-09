@@ -7,13 +7,15 @@ use App\Models\Counter;
 use App\Models\CounterService;
 use App\Models\Employee;
 use App\Models\Service;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Js;
 
 class CounterController extends Controller
 {
 
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $branch_id = $request->branchId;
         $last_counter = Counter::where('branch_id', $branch_id)->max('number');
@@ -35,7 +37,7 @@ class CounterController extends Controller
 
     }
 
-    public function show(int $id)
+    public function show(int $id): JsonResponse
     {
         $counter = Counter::with('employees.user')->find($id);
 
@@ -45,7 +47,7 @@ class CounterController extends Controller
         ], 200);
     }
 
-    public function update(string $counterId, Request $request)
+    public function update(string $counterId, Request $request): JsonResponse
     {
         $counter = Counter::find($counterId);
         if ($request->location) {
@@ -92,7 +94,7 @@ class CounterController extends Controller
     }
 
 
-    public function destroy(string $id)
+    public function destroy(string $id): JsonResponse
     {
 
         $counter = Counter::find($id);
@@ -108,7 +110,7 @@ class CounterController extends Controller
     }
 
 
-    public function restore(string $id)
+    public function restore(string $id): JsonResponse
     {
         $counter = Counter::withTrashed()->find($id);
 
@@ -122,8 +124,7 @@ class CounterController extends Controller
     }
 
 
-
-    public function getBranchCounters(int $branchId)
+    public function getBranchCounters(int $branchId): JsonResponse
     {
         $counterList = Counter::with(['services', 'employees.user'])->where('branch_id', $branchId)->get();
 
@@ -136,7 +137,7 @@ class CounterController extends Controller
     }
 
 
-    public function getFreeBranchCounters(int $branchId)
+    public function getFreeBranchCounters(int $branchId): JsonResponse
     {
 
         $counterList = Counter::with('services')->where('branch_id', $branchId)
@@ -154,7 +155,7 @@ class CounterController extends Controller
     }
 
 
-    public function getCounterServices($counterId)
+    public function getCounterServices($counterId): JsonResponse
     {
         $counter = Counter::with('services')->find($counterId);
 
@@ -170,7 +171,7 @@ class CounterController extends Controller
         ], 200);
     }
 
-    public function getServicesNotInCounter($branchId, $counterId)
+    public function getServicesNotInCounter($branchId, $counterId): JsonResponse
     {
         try {
             $branch = Branch::with('services')->find($branchId);

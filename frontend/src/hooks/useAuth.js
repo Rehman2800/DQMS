@@ -1,11 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import {useState, useEffect} from 'react'
 import Cookies from 'js-cookie'
 
 export const useAuth = () => {
   const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const userData = Cookies.get('user')
@@ -15,16 +14,16 @@ export const useAuth = () => {
 
         const parsedUser = JSON.parse(userData)
         setUser(parsedUser)
+
       } catch (error) {
         console.error("Failed to parse user data", error)
       }
     }
 
-    setLoading(false)
   }, [])
 
   return {
-    user,
+    ...user,
     userId: user?.id || null
   }
 }

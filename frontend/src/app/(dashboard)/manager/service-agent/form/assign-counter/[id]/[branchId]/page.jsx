@@ -30,8 +30,8 @@ const AssignCounterCard = () => {
     try {
       const [countersRes, branchRes, employeeRes] = await Promise.all([
         axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/free/counters/${branchId}`),
-        axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/getbranch/${branchId}`),
-        axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/get/employee/${userId}`)
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/branch/${branchId}`),
+        axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/employee/${userId}`)
       ])
 
       setCounters(countersRes.data.counter)

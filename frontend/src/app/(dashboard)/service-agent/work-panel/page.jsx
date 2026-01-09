@@ -11,35 +11,22 @@ import Cookies from 'js-cookie'
 import { useLoader } from '@/context/LoaderContext.js'
 import { useRouter } from 'next/navigation'
 import axiosAuth from "@/lib/axios.js";
+import {useAuth} from "@/hooks/useAuth.js";
 
 const WorkPanel = () => {
   const navigate = useRouter()
   const { setLoading } = useLoader();
 
-  const [user, setUser] = useState()
-  useEffect(() => {
-    const userCookies = Cookies.get('user')
-    if (!userCookies)
-      return
-    try {
-      setLoading(true)
-      setUser(JSON.parse(userCookies))
-    } catch (e) {
-      console.log(e)
-      setUser(null)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
+ const user = useAuth();
 
   const [counterId, setCounterId] = useState()
   useEffect(() => {
-    if (user?.employees) {
+
       console.log('User Data: ', user)
-      setCounterId(user.employees.counter_id)
-    }
+      setCounterId(user?.employees?.counter_id)
+
   }, [user])
+
 
   const [stateStatus, setStateStatus] = useState('idle') // idle | running | hold
   const [token, setToken] = useState(null)
@@ -96,10 +83,10 @@ const WorkPanel = () => {
 
   const handleComplete = async (tokenId, newStatus) => {
     try {
-      const res = await axiosAuth.patch(
-        `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`,
-        { tokenStatus: newStatus }
-      )
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/token/${tokenId}`, { tokenStatus: newStatus });
+
+      console.log("Token Id: ",tokenId)
+      console.log("Status: " ,newStatus )
     } catch (error) {
       console.error(error)
     }
@@ -125,7 +112,7 @@ const WorkPanel = () => {
   const handleNoShow = async (tokenId, newStatus) => {
     try {
       await axiosAuth.patch(
-        `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`,
+        `${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/token/${tokenId}`,
         { tokenStatus: newStatus }
       )
 
@@ -182,6 +169,7 @@ const WorkPanel = () => {
   }
 
   useEffect(() => {
+    console.log("CounterId: ", counterId)
     getQueue()
   }, [counterId])
 

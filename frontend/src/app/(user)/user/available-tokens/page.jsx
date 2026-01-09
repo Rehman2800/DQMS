@@ -1,6 +1,6 @@
 'use client'
 
-import Card from '@/app/(dashboard)/(user)/Component/AvailableTokenCard.jsx'
+import Card from '@/app/(user)/Component/AvailableTokenCard.jsx'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import axiosAuth from "@/lib/axios.js";

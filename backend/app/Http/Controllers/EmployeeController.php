@@ -231,63 +231,45 @@ class EmployeeController extends Controller
 
     public function assignCounter(string $id, string $branchId, string $counterId)
     {
-        try {
+        $agent = Employee::find($id);
+        $agent->counter_id = $counterId;
+        $agent->save();
+
+        return response()->json([
+            'message' => 'Counter Assigned successfully',
+            'status' => true
+        ]);
+    }
+
+
+    public function removeCounter(string $id): JsonResponse
+    {
+        return DB::transaction(function () use ($id) {
+
             $agent = Employee::find($id);
-            $branch = Branch::find($branchId);
-            $counter = Counter::find($counterId);
-//            return response()->json([
-//                'branchID' => $branchId,
-//                'agent' => $agent
-//            ]);
-            if (!$agent) {
-                return response()->json([
-                    'message' => 'Agent not found',
-                    'status' => false
-                ], 404);
-            }
+            $counterId = $agent->counter_id;
 
-            if ((int)$agent->branch_id !== (int)$branchId) {
-                return response()->json([
-                    'message' => 'Cannot assign counter of different branch',
-                    'status' => false
-                ], 401);
-            }
-//            dd($agent->branch_id, $branchId, (int)$agent->branch_id, (int)$branchId);
-
-            if (!$branch) {
-                return response()->json([
-                    'message' => 'Branch not found',
-                    'status' => false
-                ], 404);
-            }
-
-            if (!$counter) {
-                return response()->json([
-                    'message' => 'Counter not found',
-                    'status' => false
-                ], 404);
-            }
-
-            $agent->counter_id = $counterId;
+            $agent->counter_id = null;
             $agent->save();
 
+            $counter = Counter::find($counterId);
+
+            $counter->status = 'inactive';
+            $counter->save();
+
+
             return response()->json([
-                'message' => 'Counter Assigned successfully',
+                'message' => 'Counter Removed successfully',
                 'status' => true
             ]);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Server Error',
-                'error' => $e->getMessage(),
-                'status' => false
-            ]);
-        }
+        });
     }
 
     /**
      * Remove the specified resource from storage.
      */
+
+
     public function getArchivedAgents(string $branchId)
     {
         $employee = Employee::onlyTrashed()->with('user')->where('branch_id', $branchId)->where('role', 'service_agent')->get();
@@ -305,7 +287,8 @@ class EmployeeController extends Controller
     }
 
 
-    public function alertEmployee($id)
+    public
+    function alertEmployee($id)
     {
         $user = User::find($id);
 

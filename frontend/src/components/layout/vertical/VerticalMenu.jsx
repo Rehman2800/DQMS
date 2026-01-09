@@ -37,6 +37,7 @@ import {
   PanelBottom
 } from 'lucide-react'
 import { useLoader } from '@/context/LoaderContext'
+import {useAuth} from "@/hooks/useAuth.js";
 
 
 /* ===== Design Tokens ===== */
@@ -67,15 +68,7 @@ export default function Sidebar() {
     setOpenSections(prev => ({ ...prev, [section]: !prev[section] }))
 
 
-  const userCookie = Cookies.get('user');
-  const [user, setUser] = useState()
-  useEffect(() => {
-    try {
-      setUser(userCookie ? JSON.parse(userCookie) : null)
-    } catch (e) {
-      setUser(null)
-    }
-  }, [])
+  const user = useAuth()
 
 
   return (
@@ -281,8 +274,8 @@ export default function Sidebar() {
                 <SubItem
                   icon={<PanelBottom size={16} />}
                   text="Work Panel"
-                  href="/service-agent/dashboard/work-panel"
-                  active={pathname === '/service-agent/dashboard/work-panel'}
+                  href="/service-agent/work-panel"
+                  active={pathname === '/service-agent/work-panel'}
                 />
               </CollapsibleSection>
 

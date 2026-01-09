@@ -14,13 +14,12 @@ import {
 import Link from 'next/link.js'
 import Card from '@mui/material/Card'
 import Cookies from 'js-cookie'
+import {useAuth} from "@/hooks/useAuth.js";
+import axiosAuth from "@/lib/axios.js";
 
 
 const Page = () => {
-  const [user,setUser] = useState()
-  useEffect(() => {
-    setUser(JSON.parse(Cookies.get('user')))
-  }, [])
+  const user = useAuth()
 
   const [clients, setClients] = useState([])
 
@@ -29,7 +28,7 @@ const Page = () => {
       return
 
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/redirected/${user?.employees?.branch_id}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/redirected/${user?.employees?.branch_id}`)
       console.log(res)
       if (res.data.status === true) {
         setClients(res.data.token)
