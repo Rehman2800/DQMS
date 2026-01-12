@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UserStoreRequest;
+use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -61,9 +62,10 @@ class UserController extends Controller
             'phone_number' => $request->phone_number,
             'location' => $request->location,
             'address' => $request->address,
-            'is_employee' => $request->is_employee,
+            'is_employee' => $request->boolean('is_employee'),
             'profile_pic' => $path ?? null,
         ]);
+
 
         return response()->json([
             'status' => true,

@@ -4,33 +4,34 @@ import Card from '@/app/(user)/Component/AvailableTokenCard.jsx'
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import axiosAuth from "@/lib/axios.js";
+import {useLoader} from "@/context/LoaderContext.js";
 
 export default function BasicCard() {
+  const {setLoading} = useLoader();
   const [stored, setStored] = useState(null)
   const [counters, setCounters] = useState([])
 
   // Load booking data from sessionStorage
   useEffect(() => {
     const data = sessionStorage.getItem('bookingData')
-    console.log('Data: ', data)
     if (data) {
       setStored(JSON.parse(data))
     }
   }, [])
 
-  // Fetch available counters
+
   const getCounters = async () => {
     if (!stored) return
 
     try {
-      const res = await axiosAuth().get(
-        `${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/available/counters/${stored.branch}/${stored.service}`
-      )
+      setLoading(true);
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/available/counters/${stored.branch}/${stored.service}`)
       setCounters(res.data.counters || [])
-      console.log('Available Counters: ', res.data.counters)
     } catch (error) {
       console.error(error)
       setCounters([])
+    } finally {
+      setLoading(false)
     }
   }
 

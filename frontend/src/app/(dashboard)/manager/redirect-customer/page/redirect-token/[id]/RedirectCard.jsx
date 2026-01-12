@@ -71,7 +71,7 @@ export default function RedirectCard({ counter, tokenId }) {
             <ListOrdered size={18} className="text-gray-500" />
             <span className="text-sm text-gray-600"> Queue Length</span>
           </div>
-          <span className="text-sm font-medium text-gray-800">{queue?.length}</span>
+          <span className="text-sm font-medium text-gray-800">{queue?.length ?? 0}</span>
         </div>
 
         {/* Current Token */}
@@ -80,7 +80,7 @@ export default function RedirectCard({ counter, tokenId }) {
             <Hash size={18} className="text-gray-500" />
             <span className="text-sm text-gray-600">Current Token</span>
           </div>
-          <span className="text-sm font-medium text-gray-800">{currentToken?.number}</span>
+          <span className="text-sm font-medium text-gray-800">{currentToken?.number ?? '-'}</span>
         </div>
 
         {/* Total Wait Time */}

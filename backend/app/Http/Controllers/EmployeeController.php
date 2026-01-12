@@ -28,23 +28,21 @@ class EmployeeController extends Controller
         ], 200);
     }
 
+
     public function store(Request $request): JsonResponse
     {
         $id = $request->userId;
-        $branchId = $request->branchId;
-
         $user = User::findOrFail($id);
 
         try {
-            $employee = DB::transaction(function () use ($user, $id, $branchId, $request) {
+            $employee = DB::transaction(function () use ($user, $id, $request) {
 
                 $user->update(['is_employee' => true]);
-
 
                 Employee::create([
                     'role' => $request->role,
                     'user_id' => $id,
-                    'branch_id' => $branchId
+                    'branch_id' => $branchId ?? null
                 ]);
             });
 
@@ -166,15 +164,18 @@ class EmployeeController extends Controller
         ], 200);
     }
 
-    public function getAgents(string $branchId)
+    public function getAgents()
     {
-        $branch = Branch::find($branchId);
-        if (!$branch) {
-            return response()->json([
-                'message' => 'Branch does not exist',
-                'status' => false
-            ]);
-        }
+        $agents = Employee::with(['user', 'branch'])->where('role', 'service_agent')->get();
+        return response()->json([
+            'status' => true,
+            'agents' => $agents,
+        ], 200);
+    }
+
+
+    public function getBranchAgents(string $branchId)
+    {
 
         $agents = Employee::where('role', 'service_agent')->where('branch_id', $branchId)->with(['user', 'branch', 'counter'])->get();
 
@@ -232,8 +233,19 @@ class EmployeeController extends Controller
     public function assignCounter(string $id, string $branchId, string $counterId)
     {
         $agent = Employee::find($id);
-        $agent->counter_id = $counterId;
-        $agent->save();
+        $counter = Counter::find($agent->counter_id);
+
+        DB::transaction(function () use ($agent, $counter, $counterId) {
+            if ($counter) {
+                $counter->status = 'inactive';
+                $counter->save();
+            }
+
+
+            $agent->counter_id = $counterId;
+            $agent->save();
+        });
+
 
         return response()->json([
             'message' => 'Counter Assigned successfully',

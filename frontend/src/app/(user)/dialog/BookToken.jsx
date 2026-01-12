@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, {useEffect, useState} from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,25 +11,23 @@ import {
   AlertDialogHeader,
   AlertDialogTitle
 } from '@components/ui/alert-dialog.jsx'
-import { CheckCircle, Ticket, ArrowRight } from 'lucide-react'
+import {CheckCircle, Ticket, ArrowRight} from 'lucide-react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import {motion} from 'framer-motion'
 import axios from 'axios'
-import { toast } from 'sonner'
+import {toast} from 'sonner'
 import Cookies from 'js-cookie'
 import axiosAuth from "@/lib/axios.js";
+import {useAuth} from "@/hooks/useAuth.js";
+import {useLoader} from "@/context/LoaderContext.js";
+import {useRouter} from "next/navigation";
 
 
-export default function BookToken({ open, onClose, counterId }) {
-  const userCookie = Cookies.get('user');
-  const [user, setUser] = useState()
-  useEffect(() => {
-    try {
-      setUser(JSON.parse(userCookie))
-    } catch (e) {
-      setUser(null);
-    }
-  }, [])
+export default function BookToken({open, onClose, counterId}) {
+
+  const navigate = useRouter();
+  const {setLoading} = useLoader();
+  const user = useAuth();
 
 
   const [stored, setStored] = useState(null)
@@ -45,9 +43,17 @@ export default function BookToken({ open, onClose, counterId }) {
 
   const bookToken = async () => {
     try {
-      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/create/${stored.branch}/${counterId}/${stored.service}/${user?.id}`)
+      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/token`, {
+        branch_id: stored.branch,
+        counter_id: counterId,
+        service_id: stored.service,
+        user_id: user?.id
+      });
+
       if (res.data.status === true) {
-        toast.success("Token booked successfully")
+        toast.success("Token booked successfully");
+        setLoading(true);
+        navigate.push('/user/my-tokens')
       }
     } catch (error) {
       toast.error(error?.response?.data?.message || 'Error booking token, please try again later')
@@ -63,23 +69,23 @@ export default function BookToken({ open, onClose, counterId }) {
         {/* Top Section */}
         <div className="relative bg-gradient-to-br from-blue-500 via-blue-600 to-blue-700 p-6 text-white">
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
+            initial={{opacity: 0, y: -10}}
+            animate={{opacity: 1, y: 0}}
+            transition={{duration: 0.4}}
             className="flex items-center gap-3"
           >
-            <Ticket className="w-8 h-8 text-purple-200" />
+            <Ticket className="w-8 h-8 text-purple-200"/>
             <h2 className="text-xl font-bold tracking-wide">Book Your Token</h2>
           </motion.div>
 
-          <div className="absolute inset-0 opacity-20 bg-[url('/grid.svg')] bg-cover" />
+          <div className="absolute inset-0 opacity-20 bg-[url('/grid.svg')] bg-cover"/>
         </div>
 
         {/* Content Section */}
         <div className="p-6">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <CheckCircle className="w-5 h-5 text-purple-600" />
+              <CheckCircle className="w-5 h-5 text-purple-600"/>
               Confirm Booking
             </AlertDialogTitle>
 
@@ -87,12 +93,12 @@ export default function BookToken({ open, onClose, counterId }) {
               You are about to book token for the
               <span className="font-semibold text-purple-600"> Cash Withdrawal </span>
               service.
-              <br />
+              <br/>
               Please confirm to continue.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
-          <div className="mt-6" />
+          <div className="mt-6"/>
 
           <AlertDialogFooter className="flex flex-col gap-3 sm:flex-row sm:justify-end">
             <AlertDialogCancel
@@ -102,7 +108,7 @@ export default function BookToken({ open, onClose, counterId }) {
               Cancel
             </AlertDialogCancel>
 
-            <Link href="/user/my-tokens" className="w-full sm:w-auto">
+            <div className="w-full sm:w-auto">
               <AlertDialogAction
                 onClick={async () => {
                   onClose()
@@ -111,9 +117,9 @@ export default function BookToken({ open, onClose, counterId }) {
                 className="w-full sm:w-auto rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition p-2 flex items-center justify-center gap-2 shadow-md"
               >
                 Confirm
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4"/>
               </AlertDialogAction>
-            </Link>
+            </div>
           </AlertDialogFooter>
         </div>
       </AlertDialogContent>

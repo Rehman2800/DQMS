@@ -31,9 +31,7 @@ import {useImageVariant} from '@core/hooks/useImageVariant'
 
 // Location & Phone Inputs
 import {
-  CitySelect,
-  CountrySelect,
-  StateSelect
+  CitySelect, CountrySelect, StateSelect
 } from 'react-country-state-city'
 import 'react-country-state-city/dist/react-country-state-city.css'
 
@@ -72,8 +70,9 @@ const Register = ({mode}) => {
     date_of_birth: '',
     gender: '',
     address: '',
-    is_employee: isAdmin ? true : false
+    is_employee: false
   });
+
 
   const [country, setCountry] = useState(null)
   const [currentState, setCurrentState] = useState(null)
@@ -89,16 +88,12 @@ const Register = ({mode}) => {
   const handleClickShowPassword = () => setIsPasswordShown(show => !show)
 
 
-  const handleChange = (e) => (
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    }),
-      setErrMsg({
-        ...errMsg,
-        [e.target.name]: null
-      })
-  )
+  const handleChange = (e) => (setFormData({
+      ...formData, [e.target.name]: e.target.value
+    }), setErrMsg({
+      ...errMsg, [e.target.name]: null
+    }))
+
 
   const [errMsg, setErrMsg] = useState({})
   const [user, setUser] = useState()
@@ -110,9 +105,7 @@ const Register = ({mode}) => {
     const location = `${currentCity?.name || ''}, ${currentState?.name || ''}, ${country?.name || ''}`
 
     const finalPayload = {
-      ...formData,
-      ...(location && {'location': location}),
-      ...(phone_number && {'phone_number': phone_number})
+      ...formData, ...(location && {'location': location}), ...(phone_number && {'phone_number': phone_number})
     }
 
     try {
@@ -125,11 +118,13 @@ const Register = ({mode}) => {
         setToken(res.data.token)
         setLoading(true)
 
-        if (isAdmin)
-          navigate.push(`/admin/forms/add-employee/${res.data.user.id}`)
-      } else {
+        if (isAdmin) navigate.push(`/admin/forms/add-employee/${res.data.user.id}`)
+
+        else
         navigate.push('/')
       }
+
+
 
     } catch (error) {
       console.log(error)
@@ -149,14 +144,13 @@ const Register = ({mode}) => {
 
   useEffect(() => {
     if (!isAdmin && user && token) {
-      Cookies.set('user', JSON.stringify(user), { expires: 1 })
-      Cookies.set('token', token, { expires: 1 })
+      Cookies.set('user', JSON.stringify(user), {expires: 1})
+      Cookies.set('token', token, {expires: 1})
     }
   }, [user, token, isAdmin])
 
 
-  return (
-    <div className="flex flex-col justify-center items-center w-full min-bs-[100dvh] relative p-4 sm:p-6">
+  return (<div className="flex flex-col justify-center items-center w-full min-bs-[100dvh] relative p-4 sm:p-6">
       <Card className="flex flex-col w-full sm:w-[600px]">
         <CardContent className="p-6 sm:p-10">
 
@@ -227,8 +221,7 @@ const Register = ({mode}) => {
                   onChange={handleChange}
                   required
                   InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
+                    endAdornment: (<InputAdornment position="end">
                         <IconButton
                           size="small"
                           edge="end"
@@ -237,8 +230,7 @@ const Register = ({mode}) => {
                         >
                           <i className={isPasswordShown ? 'ri-eye-off-line' : 'ri-eye-line'}/>
                         </IconButton>
-                      </InputAdornment>
-                    )
+                      </InputAdornment>)
                   }}
                 />
               </Grid>
@@ -295,17 +287,14 @@ const Register = ({mode}) => {
                   onChange={(_country) => {
                     setCountry(_country)
                     setErrMsg({
-                      ...errMsg,
-                      country: null
+                      ...errMsg, country: null
                     })
                   }}
                   placeHolder="Select Country"
                 />
-                {errMsg?.country && (
-                  <Typography color="error" variant="caption" sx={{ml: 1}}>
+                {errMsg?.country && (<Typography color="error" variant="caption" sx={{ml: 1}}>
                     {errMsg.country}
-                  </Typography>
-                )}
+                  </Typography>)}
               </Grid>
 
               <Grid item xs={12} sm={6} className={'my-3'}>
@@ -314,17 +303,14 @@ const Register = ({mode}) => {
                   onChange={(_state) => {
                     setCurrentState(_state)
                     setErrMsg({
-                      ...errMsg,
-                      state: null
+                      ...errMsg, state: null
                     })
                   }}
                   placeHolder="Select State"
                 />
-                {errMsg?.state && (
-                  <Typography color="error" variant="caption" sx={{ml: 1}}>
+                {errMsg?.state && (<Typography color="error" variant="caption" sx={{ml: 1}}>
                     {errMsg.state}
-                  </Typography>
-                )}
+                  </Typography>)}
               </Grid>
 
               <Grid item xs={12} className={'my-3'}>
@@ -334,17 +320,14 @@ const Register = ({mode}) => {
                   onChange={(_city) => {
                     setCurrentCity(_city)
                     setErrMsg({
-                      ...errMsg,
-                      city: null
+                      ...errMsg, city: null
                     })
                   }}
                   placeHolder="Select City"
                 />
-                {errMsg?.city && (
-                  <Typography color="error" variant="caption" sx={{ml: 1}}>
+                {errMsg?.city && (<Typography color="error" variant="caption" sx={{ml: 1}}>
                     {errMsg.city}
-                  </Typography>
-                )}
+                  </Typography>)}
               </Grid>
 
               {/* Phone */}
@@ -356,23 +339,17 @@ const Register = ({mode}) => {
                   onChange={(phoneValue) => {
                     setPhone(phoneValue)
                     setErrMsg({
-                      ...errMsg,
-                      phone_number: null
+                      ...errMsg, phone_number: null
                     })
                   }}
                   placeholder="Enter phone number"
                   style={{
-                    width: '100%',
-                    padding: '12px 14px',
-                    borderRadius: '8px',
-                    border: '1px solid #c4c4c4'
+                    width: '100%', padding: '12px 14px', borderRadius: '8px', border: '1px solid #c4c4c4'
                   }}
                 />
-                {errMsg?.phone_number && (
-                  <Typography color="error" variant="caption" sx={{ml: 1}}>
+                {errMsg?.phone_number && (<Typography color="error" variant="caption" sx={{ml: 1}}>
                     {errMsg.phone_number}
-                  </Typography>
-                )}
+                  </Typography>)}
               </Grid>
 
               {/* Address */}
@@ -424,8 +401,7 @@ const Register = ({mode}) => {
       </Card>
 
       <Illustrations maskImg={{src: authBackground}}/>
-    </div>
-  )
+    </div>)
 }
 
 export default Register;

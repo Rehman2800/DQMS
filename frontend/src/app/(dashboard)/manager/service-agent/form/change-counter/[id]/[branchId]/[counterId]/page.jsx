@@ -36,7 +36,6 @@ const AssignCounterCard = () => {
         axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/free/counters/${branchId}`)
       ])
 
-      console.log(allCountersRes)
       setBranchName(branchRes.data.branch.name)
       setEmployeeName(`${employeeRes.data.employee.user.first_name} ${employeeRes.data.employee.user.last_name}`)
       setPrevCounter(counterRes.data.counter.number)

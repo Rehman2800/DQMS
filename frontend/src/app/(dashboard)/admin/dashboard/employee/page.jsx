@@ -86,10 +86,8 @@ const Page = () => {
   useEffect(() => {
     if (!employeeData) return;
 
-    // 1. Set total count
     setTotalEmployees(employeeData.length);
 
-    // 2. Filter and count online employees
     const onlineCount = employeeData.filter((emp) =>
       emp?.user?.status === 'online'
     ).length;
@@ -233,7 +231,7 @@ const Page = () => {
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
                   branch
                 </th>
-                {/*<th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>*/}
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
                 </th>
               </tr>
@@ -247,28 +245,28 @@ const Page = () => {
                         className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-200 border-b border-gray-100">
                       <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
                       <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{`${employee.user.first_name} ${employee.user.last_name}`}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee.user.email}</td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee.user.location}</td>
+                        className="p-4 text-center text-gray-700 whitespace-nowrap">{`${employee?.user?.first_name} ${employee?.user?.last_name}`}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee?.user?.email}</td>
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{employee?.user?.location.split(',')[0].trim()}</td>
                       <td className="p-4 text-center text-gray-700 whitespace-nowrap capitalize">
                         {employee.role.replace('_', ' ')}
                       </td>
 
-                      <td
-                        className="p-4 text-center text-gray-700 whitespace-nowrap">{`${employee.branch?.name}` ? `${employee?.branch?.name}` : 'none'}
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">
+                        {employee?.branch?.name ?? '-'}
                       </td>
 
                       {/* status badge */}
-                      {/*<td className="p-4 text-center whitespace-nowrap">*/}
-                      {/*  <span*/}
-                      {/*    className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'*/}
-                      {/*      ? 'text-green-700 bg-green-100'*/}
-                      {/*      : 'text-red-700 bg-red-100'*/}
-                      {/*      }`}*/}
-                      {/*  >*/}
-                      {/*    {manager.user.status === 'online' ? 'online' : 'offline'}*/}
-                      {/*  </span>*/}
-                      {/*</td>*/}
+                      <td className="p-4 text-center whitespace-nowrap">
+                        <span
+                          className={`px-3 py-1 text-sm font-semibold rounded-full ${employee?.user?.status === 'online'
+                            ? 'text-green-700 bg-green-100'
+                            : 'text-red-700 bg-red-100'
+                            }`}
+                        >
+                          {employee?.user?.status === 'online' ? 'online' : 'offline'}
+                        </span>
+                      </td>
 
                       {/* actions */}
                       <td className="p-4 text-center">

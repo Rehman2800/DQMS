@@ -24,6 +24,5 @@ export const useAuth = () => {
 
   return {
     ...user,
-    userId: user?.id || null
   }
 }

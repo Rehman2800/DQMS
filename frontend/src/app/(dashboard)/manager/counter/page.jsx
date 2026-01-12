@@ -31,7 +31,7 @@ export default function Page() {
 
   const [branchId, setBranchId] = useState()
   useEffect(() => {
-    setBranchId(user?.user?.employees?.branch_id)
+    setBranchId(user?.employees?.branch_id)
   }, [user])
 
 
@@ -42,7 +42,6 @@ export default function Page() {
 
     try {
       const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/get/counters/${branchId}`)
-      console.log("Counter Data:", res)
       setCounters(res.data.counter)
     } catch (error) {
       console.error(error.response.data.message)
@@ -50,13 +49,11 @@ export default function Page() {
   }
 
   useEffect(() => {
-    console.log("BranchId: ", branchId)
     getCounters()
   }, [branchId])
 
 
   const counterStats = useMemo(() => {
-    console.log(counters)
     const active = counters.filter(a => a.status === 'active').length
     return {
       total: counters.length,
@@ -192,7 +189,7 @@ export default function Page() {
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap">
                           {counter?.employees[0]?.user
                             ? `${counter.employees[0].user.first_name} ${counter.employees[0].user.last_name}`
-                            : 'none'}
+                            : '-'}
                         </td>
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap">{counter?.services?.length}</td>
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap">{50}</td>

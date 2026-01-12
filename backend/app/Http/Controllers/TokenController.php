@@ -25,10 +25,10 @@ class TokenController extends Controller
     }
 
 
-    public function store(int $branch_id, int $counter_id, int $service_id, int $user_id): JsonResponse
+    public function store(Request $request): JsonResponse
     {
 
-        $existing_token = Token::where('user_id', $user_id)->where('branch_id', $branch_id)->where('service_id', $service_id)->whereIn('status', ['waiting', 'inprogress'])->exists();
+        $existing_token = Token::where('user_id', $request->user_id)->where('branch_id', $request->branch_id)->where('service_id', $request->service_id)->whereIn('status', ['waiting', 'inprogress'])->exists();
 
         if ($existing_token) {
             return response()->json([
@@ -37,21 +37,21 @@ class TokenController extends Controller
             ], 400);
         }
 
-        $isCounterOfferingService = Counter::whereHas('services', function ($q) use ($service_id) {
-            $q->where('service_id', $service_id);
-        })->find($counter_id);
 
 
-        $last_token = Token::where('branch_id', $branch_id)->where('ndate', now()->toDateString())->max('number');
+        $last_token = Token::where('branch_id', $request->branch_id)
+            ->whereDate('ndate', now('Asia/Karachi')->toDateString())
+            ->max('number');
+
         $new_token = $last_token ? $last_token + 1 : 1;
 
         $token = Token::create([
             'number' => $new_token,
-            'branch_id' => $branch_id,
+            'branch_id' => $request->branch_id,
             'ndate' => now()->toDateString(),
-            'user_id' => $user_id,
-            'service_id' => $service_id,
-            'counter_id' => $counter_id,
+            'user_id' => $request->user_id,
+            'service_id' => $request->service_id,
+            'counter_id' => $request->counter_id,
         ]);
 
         return response()->json([
@@ -80,7 +80,9 @@ class TokenController extends Controller
     public function getCurrentToken($counterId)
     {
 
-        $token = Token::where('counter_id', $counterId)->where('status', 'inprogress')->first();
+        $token = Token::where('counter_id', $counterId)
+            ->whereIn('status', ['inprogress', 'waiting'])
+            ->first();
 
 
         return response()->json([

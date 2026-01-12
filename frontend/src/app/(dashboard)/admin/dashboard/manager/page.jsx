@@ -239,7 +239,7 @@ const Page = () => {
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> assigned
                     branch
                   </th>
-                  {/*<th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>*/}
+                  <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> status</th>
                   <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> actions
                   </th>
                 </tr>
@@ -256,22 +256,22 @@ const Page = () => {
                           className="p-4 text-center text-gray-700 whitespace-nowrap">{`${manager.user.first_name} ${manager.user.last_name}`}</td>
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.email}</td>
                         <td
-                          className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.location}</td>
+                          className="p-4 text-center text-gray-700 whitespace-nowrap">{manager.user.location.split(',')[0].trim()}</td>
 
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager?.branch?.name}
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{manager?.branch?.name ?? '-'}
                         </td>
 
                         {/* status badge */}
-                        {/*<td className="p-4 text-center whitespace-nowrap">*/}
-                        {/*  <span*/}
-                        {/*    className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'*/}
-                        {/*      ? 'text-green-700 bg-green-100'*/}
-                        {/*      : 'text-red-700 bg-red-100'*/}
-                        {/*      }`}*/}
-                        {/*  >*/}
-                        {/*    {manager.user.status === 'online' ? 'online' : 'offline'}*/}
-                        {/*  </span>*/}
-                        {/*</td>*/}
+                        <td className="p-4 text-center whitespace-nowrap">
+                          <span
+                            className={`px-3 py-1 text-sm font-semibold rounded-full ${manager.user.status === 'online'
+                              ? 'text-green-700 bg-green-100'
+                              : 'text-red-700 bg-red-100'
+                              }`}
+                          >
+                            {manager.user.status === 'online' ? 'online' : 'offline'}
+                          </span>
+                        </td>
 
                         {/* actions */}
                         <td className="p-4 text-center">

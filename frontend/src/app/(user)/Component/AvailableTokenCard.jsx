@@ -28,7 +28,7 @@ export default function ModernTokenCard(counter) {
   const getCurrentToken = async () => {
     try {
       const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/current/token/${counter?.counter?.id}`)
-      console.log(res)
+      console.log("Current Token: ",res)
       setCurrentToken(res?.data?.token || null)
     } catch (error) {
       console.error(error)
@@ -39,7 +39,7 @@ export default function ModernTokenCard(counter) {
   const [queue, setQueue] = useState()
   const getQueue = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counter?.counter?.id}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${counter?.counter?.id}`)
       console.log(res)
       setQueue(res.data.tokens.length)
     } catch (error) {

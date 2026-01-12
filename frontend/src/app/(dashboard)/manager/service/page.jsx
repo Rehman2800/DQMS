@@ -233,9 +233,9 @@ export default function Page() {
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">#</th>
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Code</th>
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Name</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Assigned
-                  Counters
-                </th>
+                {/*<th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Assigned*/}
+                {/*  Counters*/}
+                {/*</th>*/}
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Status</th>
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm">Actions</th>
               </tr>
@@ -263,7 +263,7 @@ export default function Page() {
                       <td className="p-4 text-center text-gray-600 font-medium">{index + 1}</td>
                       <td className="p-4 text-center text-gray-700">{service?.code}</td>
                       <td className="p-4 text-center text-gray-700">{service?.name}</td>
-                      <td className="p-4 text-center text-gray-700">{2}</td>
+                      {/*<td className="p-4 text-center text-gray-700"></td>*/}
                       <td className="p-4 text-center whitespace-nowrap">
                         <span
                           className={`px-3 py-1 text-sm font-semibold rounded-full ${service?.pivot?.status === 'active'

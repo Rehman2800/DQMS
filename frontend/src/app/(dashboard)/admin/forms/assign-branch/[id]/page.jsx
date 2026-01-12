@@ -29,6 +29,7 @@ const CardUser = () => {
     try {
       setLoading(true)
       const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_EMPLOYEE_ENDPOINT}/employee/${id}`)
+      console.log("Employee Data: ", res)
       setManager(res.data.employee)
     } catch (e) {
       toast.error("Server Error")
@@ -44,9 +45,16 @@ const CardUser = () => {
     try {
 
       setLoading(true)
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/without/managers`)
-      console.log("Respo",res)
-      setBranches(res.data.branches)
+      if (manager.role === 'manager') {
+        const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/get/branches/without/managers`)
+        console.log("Respo",res)
+        setBranches(res.data.branches)
+      } else {
+        const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_BRANCH_ENDPOINT}/branch`)
+        console.log("Respo",res)
+        setBranches(res.data.branches)
+      }
+
 
     } catch (e) {
       toast.error('Server Error')

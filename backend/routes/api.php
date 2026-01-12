@@ -51,6 +51,7 @@ Route::middleware('auth:sanctum')->prefix('employees')->group(function () {
 
         Route::patch('/restore/{id}', [EmployeeController::class, 'restore']);
         Route::get('/get/managers', [EmployeeController::class, 'getManagers']);
+        Route::get('/get/agents', [EmployeeController::class, 'getAgents']);
         Route::get('/assign/branch/{id}/{branchId}', [EmployeeController::class, 'assignBranch']);
 
         Route::get('/get/archived/employees', [EmployeeController::class, 'getArchivedEmployees']);
@@ -61,7 +62,7 @@ Route::middleware('auth:sanctum')->prefix('employees')->group(function () {
     });
 
     Route::middleware('role:manager')->group(function () {
-        Route::get('/get/agents/{branchId}', [EmployeeController::class, 'getAgents']);
+        Route::get('/get/agents/{branchId}', [EmployeeController::class, 'getBranchAgents']);
         Route::get('/assign/counter/{id}/{branchId}/{counterId}', [EmployeeController::class, 'assignCounter']);
         Route::patch('/remove/counter/{id}', [EmployeeController::class, 'removeCounter']);
     });
@@ -74,9 +75,11 @@ Route::middleware('auth:sanctum')->prefix('employees')->group(function () {
 
 
 Route::middleware('auth:sanctum')->prefix('branches')->group(function () {
+    Route::get('/{city}', [BranchController::class, 'getBranchesInCity']);
 
     Route::middleware('role:admin')->group(function () {
-        Route::apiResource('branch', BranchController::class)->only(['index,store,update,delete']);
+        // Correct way: separate strings in the array
+        Route::apiResource('branch', BranchController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::patch('/update/status/{id}', [BranchController::class, 'updateStatus']);
         Route::patch('/update/status/{id}/{status}', [BranchController::class, 'updateActiveStatus']);
@@ -86,7 +89,8 @@ Route::middleware('auth:sanctum')->prefix('branches')->group(function () {
         Route::get('/get/branches/without/managers', [BranchController::class, 'getBranchesWithoutManagers']);
         Route::get('/get/cities/coordinates', [BranchController::class, 'getCityFromCoordinates']);
         Route::get('/get/cities', [BranchController::class, 'getCities']);
-        Route::get('/{city}', [BranchController::class, 'getBranchesInCity']);
+
+        Route::get('/agents/{city}', [BranchController::class, 'getBranchesforAgents']);
         Route::get('/without/managers/{city}', [BranchController::class, 'getBranchesInCityWithoutManagers']);
         Route::get('/new/branch-code', [BranchController::class, 'getNewBranchCode']);
     });
@@ -160,18 +164,19 @@ Route::middleware('auth:sanctum')->prefix('dashboards')->group(function () {
 
 Route::middleware('auth:sanctum')->prefix('tokens')->group(function () {
 
-    Route::apiResource('token', TokenController::class)->only(['index', 'show']);
+    Route::apiResource('token', TokenController::class)->only(['index', 'store', 'show']);
 
-    Route::post('/create/{branch_id}/{counter_id}/{service_id}/{user_id}', [TokenController::class, 'create']);
     Route::patch('/redirect/{id}', [TokenController::class, 'redirect']);
     Route::get('/current/token/{counterId}', [TokenController::class, 'getCurrentToken']);
     Route::get('/assign/token/{counterId}/{tokenId}', [TokenController::class, 'assignToken']);
     Route::get('/my/tokens/{userId}', [TokenController::class, 'getMyTokens']);
+    Route::get('/get/queue/{counterId}', [TokenController::class, 'getQueue']);
+
 
     Route::middleware('role:service_agent')->group(function () {
         Route::apiResource('token', TokenController::class)->only('update');
         Route::get('/get/next/{counterId}', [TokenController::class, 'getNextToken']);
-        Route::get('/get/queue/{counterId}', [TokenController::class, 'getQueue']);
+
     });
 
     Route::middleware('role:manager')->group(function () {

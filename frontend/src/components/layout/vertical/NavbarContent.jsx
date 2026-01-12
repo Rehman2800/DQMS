@@ -32,6 +32,7 @@ const NavbarContent = () => {
   const [isMounted, setIsMounted] = useState(false)
 
   useEffect(() => {
+    console.log(user)
     setIsMounted(true)
   }, [user.id]);
 
@@ -97,7 +98,7 @@ const NavbarContent = () => {
 
 
       {/* Right Section */}
-      <div className="flex items-center gap-3 sm:gap-4">
+      <div className="flex items-center gap-1 sm:gap-4">
 
         {/* Notifications */}
         <Tooltip title="Notifications" arrow>
@@ -116,9 +117,8 @@ const NavbarContent = () => {
         */}
         <div className="flex items-center min-w-[100px] justify-end">
           {!isMounted ? (
-            // Optional: A small placeholder so the layout doesn't jump
-            <div className="h-9 w-24 bg-gray-100 animate-pulse rounded-md"/>
-          ) : user ? (
+            <div className="h-9 w-10 bg-gray-100 animate-pulse rounded-md"/>
+          ) : user?.id != null ? (
             <UserDropdown user={user}/>
           ) : (
             <Button

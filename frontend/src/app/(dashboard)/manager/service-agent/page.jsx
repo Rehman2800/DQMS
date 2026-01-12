@@ -158,8 +158,8 @@ export default function Page() {
                     {`${agent?.user?.first_name} ${agent?.user?.last_name}`}
                   </td>
                   <td className="p-4 text-center text-gray-700">{agent?.user?.email}</td>
-                  <td className="p-4 text-center text-gray-700">{agent?.user?.location}</td>
-                  <td className="p-4 text-center text-gray-700">{agent?.counter?.number || 'Unassigned'}</td>
+                  <td className="p-4 text-center text-gray-700">{agent?.user?.location.split(',')[0].trim()}</td>
+                  <td className="p-4 text-center text-gray-700">{agent?.counter?.number || '-'}</td>
                   <td className="p-4 text-center">
                       <span className={`px-3 py-1 text-sm font-semibold rounded-full ${
                         agent?.user?.status === 'online' ? 'text-green-700 bg-green-100' : 'text-red-700 bg-red-100'

@@ -30,20 +30,13 @@ import {useRouter} from 'next/navigation'
 import axiosAuth from '@/lib/axios.js'
 import Cookies from 'js-cookie'
 import {useLoader} from "@/context/LoaderContext.js";
+import {useAuth} from "@/hooks/useAuth.js";
 
 export default function Page() {
   const {setLoading} = useLoader()
   const navigate = useRouter()
 
-  const userCookie = Cookies.get('user')
-  const [users, setUser] = useState()
-  useEffect(() => {
-    try {
-      setUser(JSON.parse(userCookie))
-    } catch (e) {
-      setUser(null)
-    }
-  }, [])
+  const user = useAuth()
 
 
   const recordsPerPage = 10

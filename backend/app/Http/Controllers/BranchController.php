@@ -8,25 +8,24 @@ use App\Models\Branch;
 use App\Models\Counter;
 use App\Models\Employee;
 use App\Models\Service;
-use http\Env\Response;
+
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Validator;
-use function Pest\Laravel\get;
+
 
 class BranchController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(): JsonResponse
     {
         $branchList = Branch::with(['employees.user', 'counters'])->get();
 
         return response()->json([
             'status' => true,
-            'branches' => $branchList
+            'branches' => $branchList,
         ], 200);
     }
 
@@ -491,6 +490,16 @@ class BranchController extends Controller
         ]);
     }
 
+    public function getBranchesforAgents($city)
+    {
+        $branches = Branch::with('employees.user')->where('city', $city)->get();
+
+        return response()->json([
+            'status' => true,
+            'branches' => $branches
+        ]);
+    }
+
 
     public function getCities()
     {
@@ -506,13 +515,6 @@ class BranchController extends Controller
     public function getBranchesInCity($city)
     {
         $branches = Branch::with('employees.user')->where('status', 'active')->where('city', $city)->get();
-
-        if (!$branches) {
-            return response()->json([
-                'status' => false,
-                'message' => 'No branch offering this service'
-            ], 404);
-        }
 
         return response()->json([
             'status' => true,

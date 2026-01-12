@@ -24,6 +24,7 @@ import { toast } from 'sonner'
 import axiosAuth from '@/lib/axios.js'
 import Cookies from 'js-cookie'
 import { useLoader } from '@/context/LoaderContext'
+import {useAuth} from "@/hooks/useAuth.js";
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -38,16 +39,7 @@ const BadgeContentSpan = styled('span')({
 const UserDropdown = () => {
 
   const { setLoading } = useLoader();
-  const [user, setUser] = useState();
-  useEffect(() => {
-    setLoading(false)
-    const userCookie = Cookies.get('user');
-    try {
-      setUser(JSON.parse(userCookie));
-    } catch (e) {
-      console.log(e)
-    }
-  }, []);
+  const user = useAuth()
 
 
   // States
@@ -129,7 +121,7 @@ const UserDropdown = () => {
                       <Typography className="font-medium" color="text.primary">
                         {user ? `${user?.first_name} ${user?.last_name}` : 'John Doe'}
                       </Typography>
-                      <Typography variant="caption"> {user.is_employee ? user?.employee?.role : 'user'} </Typography>
+                      <Typography variant="caption"> {user?.is_employee ? user?.employee?.role : 'user'} </Typography>
                     </div>
                   </div>
                   <Divider className="mlb-1" />
