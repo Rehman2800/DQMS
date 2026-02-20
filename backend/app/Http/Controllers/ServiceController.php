@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Validator;
 class ServiceController extends Controller
 {
 
-    public function index() : JsonResponse
+    public function index(): JsonResponse
     {
         $serviceList = Service::get();
 
@@ -26,7 +26,7 @@ class ServiceController extends Controller
     }
 
 
-    public function store(ServiceStoreRequest $request) : JsonResponse
+    public function store(ServiceStoreRequest $request): JsonResponse
     {
         $service = Service::create($request->validated());
 
@@ -39,7 +39,7 @@ class ServiceController extends Controller
     }
 
 
-    public function show(int $id) : JsonResponse
+    public function show(int $id): JsonResponse
     {
         $service = Service::find($id);
 
@@ -50,7 +50,7 @@ class ServiceController extends Controller
     }
 
 
-    public function update(ServiceUpdateRequest $request, string $id) : JsonResponse
+    public function update(ServiceUpdateRequest $request, string $id): JsonResponse
     {
         $service = Service::find($id);
 
@@ -77,9 +77,6 @@ class ServiceController extends Controller
         ], 200);
 
     }
-
-
-
 
 
     public function getArchivedServices()
@@ -170,7 +167,6 @@ class ServiceController extends Controller
     }
 
 
-
     public function servicesNotInBranch(string $branchId)
     {
         try {
@@ -229,7 +225,6 @@ class ServiceController extends Controller
     }
 
 
-
     public function getServicesNotBooked($userId)
     {
         $services = Service::with(['branches', 'counters'])->get();
@@ -251,7 +246,6 @@ class ServiceController extends Controller
     }
 
 
-
     public function serviceActiveInBranches(string $serviceId)
     {
         $service = Service::find($serviceId);
@@ -267,6 +261,29 @@ class ServiceController extends Controller
         return response()->json([
             'status' => 'true',
             'branches' => $branches
+        ], 200);
+    }
+
+    public function getNewServiceCode(): JsonResponse
+    {
+        $lastService = Service::orderBy('id', 'desc')->first();
+
+        if (!$lastService) {
+            return response()->json([
+                'status' => true,
+                'code' => 'B-101'
+            ], 200);
+        }
+
+        $string = $lastService->code;
+
+        // Split the string into an array using the hyphen as a separator
+        $parts = explode('-', $string);
+        $newCode = $parts[1] + 1;
+
+        return response()->json([
+            'status' => true,
+            'serviceCode' => 'Sr-' . $newCode
         ], 200);
     }
 

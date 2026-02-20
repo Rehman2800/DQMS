@@ -26,7 +26,7 @@ class BranchController extends Controller
         return response()->json([
             'status' => true,
             'branches' => $branchList,
-        ], 200);
+        ]);
     }
 
     /**
@@ -554,31 +554,25 @@ class BranchController extends Controller
     public function getNewBranchCode()
     {
 
-        try {
-            $lastBranch = Branch::orderBy('id', 'desc')->first();
+        $lastBranch = Branch::orderBy('id', 'desc')->first();
 
-            if (!$lastBranch) {
-                return response()->json([
-                    'status' => true,
-                    'code' => 'B-101'
-                ], 200);
-            }
-
-            $string = $lastBranch->code;
-// Split the string into an array using the hyphen as a separator
-            $parts = explode('-', $string);
-            $newCode = $parts[1] + 1;
-
+        if (!$lastBranch) {
             return response()->json([
                 'status' => true,
-                'branchCode' => 'B-' . $newCode
+                'code' => 'B-101'
             ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'error' => $e->getMessage()
-            ], 500);
         }
+
+        $string = $lastBranch->code;
+// Split the string into an array using the hyphen as a separator
+        $parts = explode('-', $string);
+        $newCode = $parts[1] + 1;
+
+        return response()->json([
+            'status' => true,
+            'branchCode' => 'B-' . $newCode
+        ], 200);
+
+
     }
 }

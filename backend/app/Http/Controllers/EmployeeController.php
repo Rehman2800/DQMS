@@ -81,22 +81,16 @@ class EmployeeController extends Controller
 
     public function destroy(string $id): JsonResponse
     {
-        try {
-            $employee = Employee::find($id);
 
-            $employee->delete();
-            return response()->json([
-                'status' => true,
-                'message' => 'Employee archived successfully'
-            ], 200);
+        $employee = Employee::find($id);
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Failed to archive employee due to server error',
-                'error' => $e->getMessage()
-            ], 500);
-        }
+        $employee->delete();
+        return response()->json([
+            'status' => true,
+            'message' => 'Employee archived successfully'
+        ], 200);
+
+
     }
 
 
@@ -143,7 +137,6 @@ class EmployeeController extends Controller
             'status' => true,
             'message' => 'Employee restored successfully'
         ], 200);
-
 
     }
 
@@ -193,7 +186,7 @@ class EmployeeController extends Controller
     }
 
 
-    public function assignBranch(string $id, string $branchId)
+    public function assignBranch(string $id, string $branchId): JsonResponse
     {
         $manager = Employee::find($id);
         $branch = Branch::find($branchId);
@@ -211,15 +204,28 @@ class EmployeeController extends Controller
     public function removeBranch(string $id): JsonResponse
     {
 
-        $employee = Employee::find($id);
-        $branch = Branch::find($employee->branch_id);
+        $employee = Employee::findOrFail($id);
+        $branch = Branch::findOrFail($employee->branch_id);
 
         $result = DB::transaction(function () use ($employee, $branch) {
             $employee->branch_id = null;
-            $employee->save();
 
-            $branch->status = 'inactive';
-            $branch->save();
+
+            if ($employee->role === 'manager') {
+                $branch->status = 'inactive';
+                $branch->save();
+            }
+
+            if ($employee->role === 'service_agent') {
+
+                $counter = Counter::findOrFail($employee->counter_id);
+                $counter->status = 'inactive';
+                $counter->save();
+
+                $employee->counter_id = null;
+            }
+
+            $employee->save();
         });
 
 
@@ -230,7 +236,7 @@ class EmployeeController extends Controller
     }
 
 
-    public function assignCounter(string $id, string $branchId, string $counterId)
+    public function assignCounter(string $id, string $branchId, string $counterId): JsonResponse
     {
         $agent = Employee::find($id);
         $counter = Counter::find($agent->counter_id);
@@ -282,15 +288,9 @@ class EmployeeController extends Controller
      */
 
 
-    public function getArchivedAgents(string $branchId)
+    public function getArchivedAgents(string $branchId): JsonResponse
     {
         $employee = Employee::onlyTrashed()->with('user')->where('branch_id', $branchId)->where('role', 'service_agent')->get();
-        if (!$employee) {
-            return response()->json([
-                'status' => false,
-                'message' => 'No employee archived'
-            ], 404);
-        }
 
         return response()->json([
             'agents' => $employee,
@@ -299,16 +299,13 @@ class EmployeeController extends Controller
     }
 
 
-    public
-    function alertEmployee($id)
-    {
-        $user = User::find($id);
-
-        // This triggers the logic we wrote in the Notification class
-        $user->notify(new WebPushNotification(
-            $user->first_name,
-            "New Task Assigned!",
-            "Check your dashboard for details."
-        ));
-    }
+//    public function alertEmployee($id):JsonResponse
+//    {
+//        $user = User::find($id);
+//
+//        $user->notify(new WebPushNotification(
+//            $user->first_name,
+//            "New Task Assigned!",
+//        ));
+//    }
 }

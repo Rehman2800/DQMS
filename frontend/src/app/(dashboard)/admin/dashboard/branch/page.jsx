@@ -93,7 +93,7 @@ export default function Page() {
   }, [branchData])
 
   const data = branchData
-  const totalPages = branchData.length
+  const totalPages = branchData?.length
 
   const [filteredBranches, setFilter] = useState([])
 
@@ -238,9 +238,7 @@ export default function Page() {
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> code</th>
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> name</th>
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> city</th>
-                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> branch
-                  admin
-                </th>
+                <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> Manager </th>
                 <th className="p-4 text-center font-semibold text-gray-700 uppercase tracking-wide text-sm"> total
                   counters
                 </th>
@@ -263,25 +261,25 @@ export default function Page() {
                         className="p-4 text-center text-gray-700 whitespace-nowrap capitalize">{branch.city}</td>
                       <td className="p-4 text-center text-gray-700 whitespace-nowrap">
 
-                        {branch.employees.map((emp, i) => (
+                        {branch?.employees?.map((emp, i) => (
                           emp.role === 'manager' && (
                             <span key={emp.id}>{emp.user.first_name} {emp.user.last_name}</span>
                           )
                         ))}
 
                       </td>
-                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch.counters.length}
+                      <td className="p-4 text-center text-gray-700 whitespace-nowrap">{branch?.counters?.length}
                       </td>
 
                       {/* status badge */}
                       <td className="p-4 text-center whitespace-nowrap">
                           <span
-                            className={`px-3 py-1 text-sm font-semibold rounded-full ${branch.status === 'active'
+                            className={`px-3 py-1 text-sm font-semibold rounded-full ${branch?.status === 'active'
                               ? 'text-green-700 bg-green-100'
                               : 'text-red-700 bg-red-100'
                             }`}
                           >
-                            {branch.status === 'active' ? 'Active' : 'Inactive'}
+                            {branch?.status === 'active' ? 'Active' : 'Inactive'}
                           </span>
                       </td>
 

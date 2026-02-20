@@ -21,10 +21,7 @@ const WorkPanel = () => {
 
   const [counterId, setCounterId] = useState()
   useEffect(() => {
-
-      console.log('User Data: ', user)
       setCounterId(user?.employees?.counter_id)
-
   }, [user])
 
 
@@ -48,7 +45,8 @@ const WorkPanel = () => {
     updateInterval: 1000,
     autostart: false
   })
-  const { seconds: graceSeconds, minutes: graceMinutes } = graceTimer.getTimeValues()
+
+  const { minutes: graceMinutes, seconds: graceSeconds } = graceTimer.getTimeValues()
 
 
   //******************************************* Actions *************************************************
@@ -84,9 +82,6 @@ const WorkPanel = () => {
   const handleComplete = async (tokenId, newStatus) => {
     try {
       const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/token/${tokenId}`, { tokenStatus: newStatus });
-
-      console.log("Token Id: ",tokenId)
-      console.log("Status: " ,newStatus )
     } catch (error) {
       console.error(error)
     }

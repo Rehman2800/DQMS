@@ -22,7 +22,7 @@ export default function CancelToken({ open, onClose, token, refresh }) {
 
   const cancelToken = async () => {
     try {
-      const res = await axiosAuth().patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${token.id}`, { tokenStatus: 'cancelled' })
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/token/${token.id}`, { tokenStatus: 'cancelled' })
       if (res.data.status === true) {
         toast.success('Token cancelled successfully')
         refresh(true)

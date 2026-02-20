@@ -392,9 +392,12 @@ const Register = ({mode}) => {
             {/* Links */}
             <Typography align="center" sx={{mt: 2}}>
               Already have an account?{' '}
-              <Link href="/login" className="text-primary">
+              <span onClick={()=>{
+                setLoading(true)
+                navigate.push('/login')
+              }} className="text-purple-500 cursor-pointer">
                 Sign in instead
-              </Link>
+              </span>
             </Typography>
           </form>
         </CardContent>

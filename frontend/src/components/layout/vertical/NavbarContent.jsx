@@ -32,7 +32,6 @@ const NavbarContent = () => {
   const [isMounted, setIsMounted] = useState(false)
 
   useEffect(() => {
-    console.log(user)
     setIsMounted(true)
   }, [user.id]);
 
@@ -101,16 +100,16 @@ const NavbarContent = () => {
       <div className="flex items-center gap-1 sm:gap-4">
 
         {/* Notifications */}
-        <Tooltip title="Notifications" arrow>
-          <IconButton
-            className="text-gray-600 hover:text-indigo-600 transition-all duration-200"
-            size="large"
-          >
-            <Badge color="error" variant="dot" overlap="circular">
-              <Bell size={22}/>
-            </Badge>
-          </IconButton>
-        </Tooltip>
+        {/*<Tooltip title="Notifications" arrow>*/}
+        {/*  <IconButton*/}
+        {/*    className="text-gray-600 hover:text-indigo-600 transition-all duration-200"*/}
+        {/*    size="large"*/}
+        {/*  >*/}
+        {/*    <Badge color="error" variant="dot" overlap="circular">*/}
+        {/*      <Bell size={22}/>*/}
+        {/*    </Badge>*/}
+        {/*  </IconButton>*/}
+        {/*</Tooltip>*/}
 
         {/* 3. CRITICAL FIX: Only render User logic after mounting.
             This prevents the server/client mismatch (Hydration Error).

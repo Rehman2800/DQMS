@@ -1,22 +1,26 @@
 'use client'
-import { createContext, useContext, useState } from 'react'
-import { BeatLoader } from 'react-spinners'
+import {createContext, useContext, useState} from 'react'
+import {BarLoader, BeatLoader, BounceLoader, ClimbingBoxLoader, RiseLoader} from 'react-spinners'
 import Box from '@mui/material/Box'
-import { keyframes } from '@mui/system'
+import {keyframes} from '@mui/system'
 
 
 const fadeIn = keyframes`
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 `
 
 const LoaderContext = createContext(null)
 
-export function LoaderProvider({ children }) {
+export function LoaderProvider({children}) {
   const [loading, setLoading] = useState(false)
 
   return (
-    <LoaderContext.Provider value={{ loading, setLoading }}>
+    <LoaderContext.Provider value={{loading, setLoading}}>
       {children}
 
       {loading && (
@@ -29,7 +33,7 @@ export function LoaderProvider({ children }) {
             height: '100vh',
             backgroundColor: 'rgba(255, 255, 255, 0.6)',
             backdropFilter: 'blur(6px)',
-            WebkitBackdropFilter: 'blur(6px)',
+            WebkitBackdropFilter: 'blur(6px)', //This makes sure that it works on safari browser.
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
@@ -37,19 +41,9 @@ export function LoaderProvider({ children }) {
             animation: `${fadeIn} 0.3s ease forwards`
           }}
         >
-          <Box
-            sx={{
-              padding: 3,
-              backgroundColor: 'rgba(255, 255, 255, 0.85)',
-              borderRadius: 4,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.1)',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center'
-            }}
-          >
-            <BeatLoader loading={true} size={15} color='#6d28d9' />
-          </Box>
+
+          <RiseLoader loading={true} size={15} color='#6d28d9'/>
+
         </Box>
       )}
     </LoaderContext.Provider>

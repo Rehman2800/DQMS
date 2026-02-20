@@ -1,16 +1,16 @@
 'use client'
 
 // React Imports
-import { useRef } from 'react'
+import {useRef} from 'react'
 
 // Next Imports
 import Link from 'next/link'
 
 // MUI Imports
-import { styled, useTheme } from '@mui/material/styles'
+import {styled, useTheme} from '@mui/material/styles'
 
 // Component Imports
-import VerticalNav, { NavHeader } from '@menu/vertical-menu'
+import VerticalNav, {NavHeader} from '@menu/vertical-menu'
 import VerticalMenu from './VerticalMenu'
 import Logo from '@components/layout/shared/Logo'
 
@@ -20,7 +20,7 @@ import useVerticalNav from '@menu/hooks/useVerticalNav'
 // Style Imports
 import navigationCustomStyles from '@core/styles/vertical/navigationCustomStyles'
 
-const StyledBoxForShadow = styled('div')(({ theme }) => ({
+const StyledBoxForShadow = styled('div')(({theme}) => ({
   top: 60,
   left: -8,
   zIndex: 2,
@@ -39,7 +39,7 @@ const StyledBoxForShadow = styled('div')(({ theme }) => ({
 const Navigation = () => {
   // Hooks
   const theme = useTheme()
-  const { isBreakpointReached, toggleVerticalNav } = useVerticalNav()
+  const {isBreakpointReached, toggleVerticalNav} = useVerticalNav()
 
   // Refs
   const shadowRef = useRef(null)
@@ -66,10 +66,10 @@ const Navigation = () => {
       {/* Nav Header including Logo & nav toggle icons  */}
       <NavHeader>
 
-        {isBreakpointReached && <i className='ri-close-line text-xl' onClick={() => toggleVerticalNav(false)} />}
+        {isBreakpointReached && <i className='ri-close-line text-xl' onClick={() => toggleVerticalNav(false)}/>}
       </NavHeader>
-      <StyledBoxForShadow ref={shadowRef} />
-      <VerticalMenu scrollMenu={scrollMenu} />
+      <StyledBoxForShadow ref={shadowRef}/>
+      <VerticalMenu scrollMenu={scrollMenu}/>
     </VerticalNav>
   )
 }

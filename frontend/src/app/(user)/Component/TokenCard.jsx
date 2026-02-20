@@ -32,8 +32,19 @@ export default function TokenCard({token, refresh}) {
     }
   }
 
+  const [queue, setQueue] = useState()
+  const getQueue = async () => {
+    try {
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/queue/${token?.counter?.id}`)
+      console.log("Queue Response:" ,res)
+      setQueue(res.data.tokens.length)
+    } catch (error) {
+      console.error(error)
+    }
+  }
 
   useEffect(() => {
+    getQueue()
     getServingToken()
   }, [])
 
@@ -96,6 +107,11 @@ export default function TokenCard({token, refresh}) {
           <Box className="flex items-center gap-2">
             <Activity size={20} className="text-indigo-500"/>
             <Typography sx={{fontWeight: 600, fontSize: 16}}>Now Serving: {servingToken?.number || '-'}</Typography>
+          </Box>
+
+          <Box className="flex items-center gap-2">
+            <Activity size={20} className="text-indigo-500"/>
+            <Typography sx={{fontWeight: 600, fontSize: 16}}>Clients in Queue: {queue ?? '-'}</Typography>
           </Box>
         </Box>
       </CardContent>

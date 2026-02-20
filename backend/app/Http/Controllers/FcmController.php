@@ -14,17 +14,17 @@ class FcmController extends Controller
         ]);
 
         $token = $request->token;
-        $user = auth()->user();
+        $userId = $request->user_id;
 
         // 1. Remove this token from ANY other user first
         // This prevents User B from receiving User A's notifications
         FcmToken::where('token', $token)
-            ->where('user_id', '!=', $user->id)
+            ->where('user_id', '!=', $userId)
             ->delete();
 
         // 2. Update or Create the token for the current user
         FcmToken::updateOrCreate(
-            ['user_id' => $user->id, 'token' => $token],
+            ['user_id' => $userId, 'token' => $token],
             ['last_used_at' => now()]
         );
 

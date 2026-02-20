@@ -86,7 +86,7 @@ const Login = ({ mode }) => {
     } catch (error) {
       console.error(error)
       setErrMsg(error?.response?.data?.errors);
-      toast.error(error?.response?.data?.message)
+      toast.error(error?.response?.data?.message || "Server error: Please try again later")
     }
   }
 

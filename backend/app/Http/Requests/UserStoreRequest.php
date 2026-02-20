@@ -26,7 +26,7 @@ class UserStoreRequest extends FormRequest
             'first_name' => 'required|string|max:30',
             'last_name' => 'required|string|max:30',
             'email' => 'required|email|unique:users,email|max:50',
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->mixedCase()->numbers()->symbols()->max(255)->uncompromised()],
+            'password' => ['required', 'confirmed', Password::min(7)->letters()->mixedCase()->numbers()->symbols()->max(255)->uncompromised()],
             'gender' => 'required|in:male,female,prefer_not_to_say',
             'date_of_birth' => 'required|date',
             'phone_number' => 'required|phone:INTERNATIONAL|max:25',

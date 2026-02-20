@@ -5,31 +5,23 @@ import CardContent from '@mui/material/CardContent'
 import { Button, TextField, Box, Typography, Skeleton } from '@mui/material'
 import { MonitorDot, Building2, MapPin, Hash } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import Cookies from 'js-cookie'
-import axios from 'axios'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import { useLoader } from '@/context/LoaderContext'
-import axiosAuth from "@/lib/axios.js"; // Importing your loader
+import axiosAuth from "@/lib/axios.js";
+import {useAuth} from "@/hooks/useAuth.js";
 
 const CardAddCounter = () => {
   const navigate = useRouter()
-  const { setLoading } = useLoader() // Use your global loader
+  const { setLoading } = useLoader()
+  const user = useAuth()
 
-  const [user, setUser] = useState()
   const [counterNo, setCounterNo] = useState()
   const [branchData, setBranchData] = useState()
   const [counterLocation, setCounterLocation] = useState('')
   const [isFetching, setIsFetching] = useState(true)
 
-  useEffect(() => {
-    try {
-      const userData = Cookies.get('user')
-      if (userData) setUser(JSON.parse(userData))
-    } catch (e) {
-      setUser(null)
-    }
-  }, [])
+
 
   const branchId = user?.employees?.branch_id;
 
@@ -49,15 +41,15 @@ const CardAddCounter = () => {
 
   useEffect(() => {
     getCounterNumber()
-  }, [user, branchId])
+  }, [user.id, branchId])
 
   const handleOnSubmit = async (e) => {
     e.preventDefault()
-    setLoading(true) // Trigger your full-page loader
+    setLoading(true)
     try {
       const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_COUNTER_ENDPOINT}/counter`, {
         branchId: branchId,
-        location: counterLocation // Assuming your API takes the location
+        location: counterLocation
       })
       if (res.data.status === true) {
         toast.success(res.data.message)
@@ -66,11 +58,11 @@ const CardAddCounter = () => {
     } catch (e) {
       console.log(e)
       toast.error('Cannot create counter at the moment')
-      setLoading(false) // Hide loader if there is an error
+      setLoading(false)
     }
   }
 
-  // Reusable Info Card Component
+
   const InfoDisplay = ({ icon: Icon, label, value, bgColor, iconColor, loading }) => (
     <Box className={`flex items-center gap-4 p-4 rounded-xl border border-gray-100 shadow-sm`} sx={{ backgroundColor: '#f9fafb' }}>
       <div className={`p-3 ${bgColor} rounded-lg shadow-sm`}>
@@ -119,7 +111,7 @@ const CardAddCounter = () => {
               {/* Branch Name Card */}
               <InfoDisplay
                 icon={Building2}
-                label="Target Branch"
+                label="Branch Name"
                 value={branchData?.name}
                 bgColor="bg-purple-600"
                 loading={isFetching}

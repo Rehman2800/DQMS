@@ -40,6 +40,7 @@ const Page = () => {
 
     try {
       const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/redirect/${id}`, { redirect_reason })
+      console.log(res)
       if (res.data.status === true) {
         toast.success(res.data.message)
         setLoading(true)

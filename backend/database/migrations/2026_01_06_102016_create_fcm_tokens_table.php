@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             // Matching your user_id foreign key requirement
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->text('token'); // Use text because tokens can be very long
+            $table->text('token');
             $table->timestamps();
         });
     }

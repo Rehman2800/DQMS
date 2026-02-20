@@ -10,19 +10,13 @@ import NotificationInitializer from '@components/NotificationInitializer.jsx'
 
 
 const Layout = async ({ children }) => {
-  const cookieStore = await cookies()
-  const userData = cookieStore.get('user')
 
-  let user = null
-  if (userData) {
-    user = JSON.parse(userData.value)
-  }
 
   const direction = 'ltr'
 
   return (
     <Providers direction={direction}>
-      {user && <NotificationInitializer userId={user.id} />}
+
       <LayoutWrapper
         verticalLayout={
           <VerticalLayout

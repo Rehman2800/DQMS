@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Employee;
 use App\Models\Token;
 use App\Models\Counter;
 use App\Models\User;
 use App\Notifications\TicketAssignedNotification;
+use App\Notifications\WebPushNotification;
 use http\Env\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,7 +40,6 @@ class TokenController extends Controller
         }
 
 
-
         $last_token = Token::where('branch_id', $request->branch_id)
             ->whereDate('ndate', now('Asia/Karachi')->toDateString())
             ->max('number');
@@ -53,6 +54,7 @@ class TokenController extends Controller
             'service_id' => $request->service_id,
             'counter_id' => $request->counter_id,
         ]);
+
 
         return response()->json([
             'status' => true,
@@ -98,12 +100,25 @@ class TokenController extends Controller
     {
 
         $token = Token::find($id);
+        $user = User::find($token->user_id);
+        $manager = Employee::with('user')->where('role', 'manager')->where('branch_id', $token->branch_id)->first();
+        $counter = Counter::find($token->counter_id);
 
 
         $token->redirected = true;
         $token->status = 'waiting';
         $token->redirect_reason = $request->redirect_reason;
         $token->save();
+
+        $manager->user->notify(new WebPushNotification(
+            "New Redirect",
+            "Token has been redirected from counter no " . $counter->number,
+        ));
+
+        $user->notify(new WebPushNotification(
+            $user->first_name . ' ' . $user->last_name,
+            "Your token is in redirect process"
+        ));
 
         return response()->json([
             'status' => true,
@@ -113,17 +128,26 @@ class TokenController extends Controller
     }
 
 
-    public function assignToken($counterId, $tokenId)
+    public function assignToken($counterId, $tokenId) // Redirecting Token
     {
 
         $token = Token::find($tokenId);
         $counter = Counter::find($counterId);
+        $user = User::find($token->user_id);
+
 
         // Assign token
         $token->counter_id = $counterId;
         $token->redirected = 0;
         $token->redirect_reason = null;
         $token->save();
+
+
+        $user->notify(new WebPushNotification(
+            $user->first_name . ' ' . $user->last_name,
+            "You have been Re-Assigned to counter no " . $counter->number,
+        ));
+
 
         return response()->json([
             'status' => true,
@@ -192,82 +216,47 @@ class TokenController extends Controller
      */
     public function getRedirectedTokens(string $id)
     {
-        try {
-            $token = Token::with(['user', 'counter', 'service'])->where('branch_id', $id)->whereNot('status', 'cancelled')->where('redirected', true)->get();
+        $token = Token::with(['user', 'counter', 'service'])->where('branch_id', $id)->whereNot('status', 'cancelled')->where('redirected', true)->get();
 
-            if (!$token) {
-                return response()->json([
-                    'status' => false,
-                    'message' => 'No token redirected',
-                ], 404);
-            }
+        return response()->json([
+            'token' => $token,
+            'status' => true
+        ], 200);
 
-            return response()->json([
-                'token' => $token,
-                'status' => true
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Server Error',
-                'error' => $e->getMessage()
-            ], 400);
-        }
     }
 
 
     public function getCountersOfferingServiceOfToken(string $branchId, string $tokenId)
     {
-        try {
 
-            $token = Token::with('service')->find($tokenId);
-            if (!$token) {
-                return response()->json([
-                    'message' => 'Token does not exist',
-                    'status' => false
-                ], 404);
-            }
-
-            $counters = Counter::where('branch_id', $branchId)
-                ->where('status', 'active')
-                ->whereHas('services', function ($q) use ($token) {
-                    $q->where('service_id', $token->service_id);
-                })
-                ->get();
-
-            if (!$counters) {
-                return response()->json([
-                    'message' => 'No counter exists',
-                    'status' => false
-                ], 404);
-            }
+        $token = Token::with('service')->find($tokenId);
 
 
-            $remainingCounters = $counters->reject(function ($counter) use ($token) {
-                return $counter->id == $token->counter_id;
-            });
-
-            if ($remainingCounters->isEmpty()) {
-                return response()->json([
-                    'message' => 'No counter exists',
-                    'status' => false
-                ], 404);
-            }
+        $counters = Counter::where('branch_id', $branchId)
+            ->where('status', 'active')
+            ->whereHas('services', function ($q) use ($token) {
+                $q->where('service_id', $token->service_id);
+            })
+            ->get();
 
 
+        $remainingCounters = $counters->reject(function ($counter) use ($token) {
+            return $counter->id == $token->counter_id;
+        });
+
+        if ($remainingCounters->isEmpty()) {
             return response()->json([
-                'counters' => $remainingCounters->values(),
-                'status' => true
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'message' => 'Server Error',
-                'error' => $e->getMessage(),
+                'message' => 'No counter exists',
                 'status' => false
-            ]);
+            ], 404);
         }
+
+
+        return response()->json([
+            'counters' => $remainingCounters->values(),
+            'status' => true
+        ], 200);
+
 
     }
 
@@ -291,5 +280,14 @@ class TokenController extends Controller
             'status' => true
         ], 200);
 
+    }
+
+    public function tokensBookedToday($branchId): JsonResponse
+    {
+        $tokens = Token::where('branch_id', $branchId)->get();
+        return response()->json([
+            'tokens' => $tokens,
+            'status' => true
+        ], 200);
     }
 }

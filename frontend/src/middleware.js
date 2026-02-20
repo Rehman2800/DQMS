@@ -68,8 +68,7 @@ export function middleware(request) {
     }
   }
 
-  // 6. ALL OTHER ROUTES (User routes like /booked-token)
-  // If we got here, the user is logged in and the route is allowed
+
   return NextResponse.next()
 }
 

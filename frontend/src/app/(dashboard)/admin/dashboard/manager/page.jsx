@@ -76,39 +76,31 @@ const Page = () => {
     setTriggerRefresh(false)
   }, [triggerRefresh])
 
-  const [totalManagers, setTotalManagers] = useState(0)
-  const [activeManagers, setActiveManagers] = useState(0)
-  const [inActiveManagers, setInActiveManagers] = useState(0)
-  const [archivedManagers, setArchivedManagers] = useState(0)
+  const [totalManager, setTotalManager] = useState(0)
+  const [activeManager, setActiveManager] = useState(0)
+  const [inActiveManager, setInActiveManager] = useState(0)
+
 
   useEffect(() => {
-    let total = 0
-    let active = 0
-    let inActive = 0
-    let archived = 0
-    const calculateBranchStatusCount = () => {
-      managerData.forEach((manager) => {
+    if (!managerData) return;
 
-        total++
+    setTotalManager(managerData.length);
 
-        if (manager.status === 'active') {
-          active++
-        } else if (manager.status === 'inactive') {
-          inActive++
-        }
+    const onlineCount = managerData.filter((emp) =>
+      emp?.user?.status === 'online'
+    ).length;
 
-        if (manager.deleted_at !== null) {
-          archived++
-        }
-      })
-    }
+    const offlineCount = managerData.filter((emp) => {
+      return (
+        emp?.user?.status === 'offline'
+      );
 
-    calculateBranchStatusCount()
-    setTotalManagers(total)
-    setActiveManagers(active)
-    setInActiveManagers(inActive)
-    setArchivedManagers(archived)
-  }, [managerData])
+    }).length;
+
+    setActiveManager(onlineCount);
+    setInActiveManager(offlineCount)
+  }, [managerData]);
+
 
   const [managerId, setManagerId] = useState()
   const [activeManagerDialog, setActiveManagerDialog] = useState(false)
@@ -150,9 +142,9 @@ const Page = () => {
 
       {/* === Summary Cards === */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-        <CustomCard color="blue" heading="Total Managers" icon={Building2} number={totalManagers} />
-        <CustomCard color="green" heading="Active Managers" icon={Cog} number={activeManagers} />
-        <CustomCard color="red" heading="Inactive Managers" icon={Activity} number={inActiveManagers} />
+        <CustomCard color="blue" heading="Total Managers" icon={Building2} number={totalManager} />
+        <CustomCard color="green" heading="Active Managers" icon={Cog} number={activeManager} />
+        <CustomCard color="red" heading="Inactive Managers" icon={Activity} number={inActiveManager} />
         {/* <CustomCard color="gray" heading="Archived Managers" icon={ShieldX} number={archivedManagers} /> */}
       </div>
 

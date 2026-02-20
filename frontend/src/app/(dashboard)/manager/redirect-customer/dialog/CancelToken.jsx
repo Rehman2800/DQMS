@@ -22,9 +22,9 @@ export default function CancelToken({ open, onClose, tokenId, onSuccess }) {
   const [token, setToken] = useState()
   const getToken = async () => {
     try {
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/${tokenId}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/token/${tokenId}`)
       setToken(res.data.token)
-      console.log(res)
+      console.log("Token Response: ",res)
     } catch (error) {
       console.error(error)
     }
@@ -36,7 +36,7 @@ export default function CancelToken({ open, onClose, tokenId, onSuccess }) {
 
   const handleCancelToken = async () => {
     try {
-      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/update/status/${tokenId}`, { tokenStatus: 'cancelled' })
+      const res = await axiosAuth.patch(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/token/${tokenId}`, { tokenStatus: 'cancelled' })
       if (res.data.status === true) {
         toast.success("Token cancelled")
         onSuccess();

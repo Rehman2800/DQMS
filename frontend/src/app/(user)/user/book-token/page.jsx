@@ -31,16 +31,19 @@ export default function TokenBookingUI() {
   const next = () => setStep(prev => prev + 1)
   const back = () => setStep(prev => prev - 1)
 
+
+  const userId = user?.id;
   const [services, setServices] = useState([])
   const getServices = async () => {
-    if (!user) {
+    if (!userId) {
       setLoadingServices(true)
       return
     }
 
     try {
-      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/services/not-booked/${user?.id}`)
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/get/services/not-booked/${userId}`)
       setServices(res.data.remaining_services)
+      console.log("Services: ",res.data.remaining_services)
     } catch (error) {
       console.error(error)
     } finally {
@@ -50,7 +53,8 @@ export default function TokenBookingUI() {
 
   useEffect(() => {
     getServices()
-  }, [user])
+  }, [userId])
+
 
   const [cities, setCities] = useState([])
   const getCities = async () => {

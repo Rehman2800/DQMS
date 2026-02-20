@@ -1,166 +1,178 @@
 'use client'
 
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-import { Button, TextField } from '@mui/material'
-import { Cog, Hash, FileText, Tag } from 'lucide-react'
-import axios from 'axios'
-import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
-import { useRouter } from 'next/navigation'
-import axiosAuth from "@/lib/axios.js";
+import * as React from 'react'
+import {useEffect, useState} from 'react'
+import {useRouter} from 'next/navigation'
+import {toast} from 'sonner'
+
+// UI Components
+import {Card, CardContent, Button, TextField, Grid, Box, Typography, Skeleton} from '@mui/material'
+import {Cog, Hash, Tag, FileText, PlusCircle} from 'lucide-react'
+
+// Hooks & Libs
+import axiosAuth from "@/lib/axios.js"
+import {useLoader} from "@/context/LoaderContext.js"
 
 const CardAddService = () => {
-  const navigate = useRouter();
+  const {setLoading} = useLoader()
+  const navigate = useRouter()
 
-  const [service, setService] = useState({})
+  const [service, setService] = useState({
+    name: '',
+    description: '',
+    code: ''
+  })
   const [backendError, setBackendError] = useState({})
 
+
+  const getNewServiceCode = async () => {
+    try {
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/new/code`)
+
+      setService(prev => ({...prev, code: res.data.serviceCode}))
+    } catch (e) {
+      console.error("Error fetching code:", e)
+      toast.error("Could not generate service code")
+    }
+  }
+
+  useEffect(() => {
+    getNewServiceCode()
+  }, [])
 
   const handleOnChange = (e) => {
     setService({
       ...service,
       [e.target.name]: e.target.value
     })
-
     setBackendError({
       ...backendError,
       [e.target.name]: null
     })
   }
 
-
   const handleOnSubmit = async (e) => {
     e.preventDefault()
-
     try {
-      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/create`, service)
-      console.log('Response', res)
-
+      setLoading(true)
+      const res = await axiosAuth.post(`${process.env.NEXT_PUBLIC_SERVICE_ENDPOINT}/service`, service)
       if (res.data.status === true) {
-        toast.success(res.data.message);
+        toast.success(res.data.message)
+        setLoading(true)
         navigate.push('/admin/dashboard/service')
       }
-
     } catch (error) {
-      console.error('Error', error)
-
-      if (error.response.data.status === false) {
+      if (error.response?.data?.status === false) {
         const field = error.response.data.error
-        console.log('Field', field)
         setBackendError({
-          code: Array.isArray(field?.code) ? field.code[0] : field?.code ?? null,
-          name: Array.isArray(field?.name) ? field.name[0] : field?.name ?? null,
-          description: Array.isArray(field?.description) ? field.description[0] : field?.description ?? null
+          name: Array.isArray(field?.name) ? field.name[0] : field?.name,
+          description: Array.isArray(field?.description) ? field.description[0] : field?.description
         })
-
       }
+    } finally {
+      setLoading(false)
     }
   }
 
-  useEffect(() => {
-    console.log('Backend Errors', backendError)
-  }, [backendError])
-
   return (
-    <div className="flex justify-center">
-      <Card className="w-[700px] rounded-2xl shadow-xl border border-gray-200">
-        {/* === Header === */}
-        <div
-          className="h-44 bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-700 flex items-center justify-center gap-3 rounded-t-2xl shadow-md">
-          <div className="p-4 bg-white rounded-xl shadow-inner">
-            <Cog size={38} className="text-blue-600" />
+    <div className='flex justify-center p-5'>
+      <Card className='w-[850px] shadow-2xl border-t-4 border-blue-600 rounded-xl'>
+
+        {/* === Header (Matched to Modern Reference) === */}
+        <div className='h-32 bg-blue-600 flex items-center px-10 border-b'>
+          <div className='p-3 bg-blue-400 rounded-lg shadow-lg mr-5 text-white'>
+            <PlusCircle size={30}/>
           </div>
-          <h1 className="text-white text-3xl font-bold tracking-wide">Add Service</h1>
+          <div>
+            <h1 className='text-2xl font-bold text-white'>Add New Service</h1>
+            <p className='text-blue-100 font-medium'>Create a new entry in the service catalog</p>
+          </div>
         </div>
 
-        {/* === Form === */}
-        <CardContent className="p-8">
+        <CardContent className='p-10'>
           <form onSubmit={handleOnSubmit}>
-            <div className="flex flex-col gap-6">
 
-              {/* Service Code */}
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-blue-500 rounded-lg">
-                  <Hash size={22} color="white" />
-                </div>
-                <TextField
-                  fullWidth
-                  label="Service Code"
-                  placeholder="e.g. S-101"
-                  variant="outlined"
-                  name={'code'}
-                  onChange={handleOnChange}
-                  error={Boolean(backendError?.code)}
-                  helperText={backendError?.code}
-                />
-              </div>
+            {/* ROW 1: INFO CARDS (The "Code" is now here) */}
+            <Grid container spacing={3} className='mb-10'>
+              <Grid item xs={6}>
+                <Box className='p-4 bg-blue-50 border border-blue-100 rounded-xl flex items-center'>
+                  <Hash size={32} className='text-blue-600 mr-4'/>
+                  <div>
+                    <p className='text-xs font-bold text-blue-600 uppercase tracking-tighter'>Service Code</p>
+                    <p className='text-lg font-bold text-gray-800'>
+                      {service.code || (<Skeleton height={30} width='100%'/>)}
+                    </p>
+                  </div>
+                </Box>
+              </Grid>
+              <Grid item xs={6}>
+                <Box className='p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center'>
+                  <Tag size={32} className='text-emerald-600 mr-4'/>
+                  <div>
+                    <p className='text-xs font-bold text-emerald-600 uppercase tracking-tighter'>Live Preview</p>
+                    <p className='text-lg font-bold text-gray-800 truncate'>
+                      {service.name || 'Service Name'}
+                    </p>
+                  </div>
+                </Box>
+              </Grid>
+            </Grid>
 
-              {/* Service Name */}
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-indigo-500 rounded-lg">
-                  <Tag size={22} color="white" />
-                </div>
+            {/* ROW 2: INPUT FIELDS */}
+            <Grid container spacing={3}>
+              <Grid item xs={12}>
                 <TextField
                   fullWidth
                   label="Service Name"
                   placeholder="e.g. Token Issuance"
-                  variant="outlined"
-                  name={'name'}
-                  error={Boolean(backendError.name)}
-                  helperText={backendError.name}
+                  name="name"
+                  value={service.name}
                   onChange={handleOnChange}
-
+                  error={Boolean(backendError?.name)}
+                  helperText={backendError?.name}
                 />
-              </div>
+              </Grid>
 
-              {/* Description */}
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-green-500 rounded-lg self-start">
-                  <FileText size={22} color="white" />
-                </div>
+              <Grid item xs={12}>
                 <TextField
                   fullWidth
                   multiline
                   rows={4}
                   label="Description"
-                  name={'description'}
+                  name="description"
                   placeholder="Enter service details..."
-                  variant="outlined"
+                  value={service.description}
                   onChange={handleOnChange}
                   error={Boolean(backendError?.description)}
                   helperText={backendError?.description}
                 />
-              </div>
+              </Grid>
+            </Grid>
 
-              {/* Buttons */}
-              <div className="flex justify-center gap-4 mt-4">
-                <Button
-                  variant="outlined"
-                  color="secondary"
-                  sx={{
-                    borderRadius: '12px',
-                    px: 4,
-                    py: 1,
-                    textTransform: 'none'
-                  }}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  variant="contained" type={'submit'}
-                  sx={{
-                    backgroundColor: '#2563eb',
-                    '&:hover': { backgroundColor: '#1d4ed8' },
-                    borderRadius: '12px',
-                    px: 4,
-                    py: 1,
-                    textTransform: 'none'
-                  }}
-                >
-                  Save
-                </Button>
-              </div>
+            {/* ACTIONS */}
+            <div className='mt-10 pt-6 border-t flex justify-end gap-3'>
+              <Button
+                onClick={() => navigate.back()}
+                variant='outlined'
+                color="inherit"
+                sx={{px: 4, borderRadius: '8px'}}
+              >
+                Cancel
+              </Button>
+              <Button
+                type='submit'
+                variant='contained'
+                color="primary"
+                sx={{
+                  px: 6,
+                  py: 1.5,
+                  fontWeight: 'bold',
+                  borderRadius: '8px',
+                  backgroundColor: '#2563eb'
+                }}
+              >
+                Save Service
+              </Button>
             </div>
           </form>
         </CardContent>

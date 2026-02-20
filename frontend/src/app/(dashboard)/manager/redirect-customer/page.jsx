@@ -25,15 +25,31 @@ const Page = () => {
   const [tokenId, setTokenId] = useState(null)
   const [openCancelDialog, setOpenCancelDialog] = useState(false)
 
+  const branchId = user?.employees?.branch_id
+
+  const [tokenData, setTokenData] = useState(null);
+
+  const getTokensData = useCallback(async () => {
+    if (!branchId) return
+
+    try {
+      const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/total/${branchId}`);
+      console.log("Token Data: ", tokenData)
+      setTokenData(res.data.tokens);
+    } catch (e) {
+      console.log(e)
+    }
+
+  });
 
   const getRedirectedClients = useCallback(async () => {
-    const branchId = user?.employees?.branch_id
+
     if (!branchId) return
 
     try {
       setLoading(true)
       const res = await axiosAuth.get(`${process.env.NEXT_PUBLIC_TOKEN_ENDPOINT}/get/redirected/${branchId}`)
-
+      console.log("Redirecetd: ", res.data.token)
       if (res?.data?.status === true) {
         setClients(res.data.token)
       }
@@ -44,10 +60,11 @@ const Page = () => {
     }
   }, [user?.employees?.branch_id, setLoading])
 
-  // 2. Single useEffect for data fetching
+
   useEffect(() => {
+    getTokensData()
     getRedirectedClients()
-  }, [getRedirectedClients])
+  }, [branchId])
 
   const closeCancelDialog = () => {
     setOpenCancelDialog(false)
@@ -71,9 +88,9 @@ const Page = () => {
 
       {/* Stats Cards */}
       <div className="flex flex-wrap justify-between gap-6 mb-12">
-        <CustomCard color="blue" heading="Total Tokens" icon={Cog} number={clients.length}/>
-        <CustomCard color="purple" heading="Tokens Redirected" icon={Activity} number="7"/>
-        <CustomCard color="red" heading="Cancelled Tokens" icon={ShieldX} number="3"/>
+        <CustomCard color="blue" heading="Tokens Booked Today" icon={Cog} number={tokenData?.length ?? 0}/>
+        <CustomCard color="purple" heading="Tokens Redirected Today" icon={Activity} number={clients?.length}/>
+        {/*<CustomCard color="red" heading="Cancelled Tokens" icon={ShieldX} number="3"/>*/}
       </div>
 
       {/* Search Box */}
@@ -135,7 +152,7 @@ const Page = () => {
                     <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.number}</td>
                     <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.service?.name}</td>
                     <td className="p-4 text-center text-gray-700 whitespace-nowrap">{client?.counter?.number}</td>
-                    <td className="p-4 text-center text-gray-700 italic text-sm">{client?.reason || 'N/A'}</td>
+                    <td className="p-4 text-center text-gray-700 italic text-sm">{client?.redirect_reason || 'N/A'}</td>
                     <td className="p-4 text-center">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>

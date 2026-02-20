@@ -25,7 +25,7 @@ class WebPushNotification extends Notification
 // Define which channels this notification uses
     public function via($notifiable)
     {
-        return ['firebase']; // We will trigger this manually or via a custom driver
+        return ['firebase']; //Since we are using firebase so we'll use its driver
     }
 
     /**
