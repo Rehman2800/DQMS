@@ -75,7 +75,7 @@ export default function TokenCard({token, refresh}) {
             Token # {token.number}
           </Typography>
           <Typography sx={{fontSize: 14, color: '#ef4444', fontWeight: 500}}>
-            Est Wait:
+            Est Wait Time: -
           </Typography>
         </Box>
 

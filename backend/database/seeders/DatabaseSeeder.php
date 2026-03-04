@@ -42,9 +42,9 @@ class DatabaseSeeder extends Seeder
             Employee::create($employee);
         }
 
-        foreach (DevelopmentData::$TOKENS as $token) {
-            Token::create($token);
-        }
+        // foreach (DevelopmentData::$TOKENS as $token) {
+        //     Token::create($token);
+        // }
 //********************************** Seeding_Data_for_Pivot_Tables ********************************\\
 
         //BRANCH_SERVICE

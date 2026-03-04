@@ -152,7 +152,7 @@ class Dashboard
 
         // ******************************** Token stats ****************************************************
         $todayToken = Token::where('branch_id', $user->employees->branch_id)->where('counter_id', $user->employees->counter_id)
-            ->whereDate('created_at', Carbon::today())
+            ->whereDate('ndate', Carbon::today())
             ->count();
         $completedToken = Token::where('branch_id', $user->employees->branch_id)->where('counter_id', $user->employees->counter_id)->whereDate('created_at', Carbon::today())->where('status', 'completed')->count();
         $pendingToken = Token::where('branch_id', $user->employees->branch_id)->where('counter_id', $user->employees->counter_id)->whereDate('created_at', Carbon::today())->where('status', 'waiting')->count();

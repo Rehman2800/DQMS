@@ -192,9 +192,9 @@ export default function Page() {
                             : '-'}
                         </td>
                         <td className="p-4 text-center text-gray-700 whitespace-nowrap">{counter?.services?.length}</td>
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{50}</td>
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'3 hr'}</td>
-                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'10 min'}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{0}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'-'}</td>
+                        <td className="p-4 text-center text-gray-700 whitespace-nowrap">{'-'}</td>
 
                         <td>
                           <span

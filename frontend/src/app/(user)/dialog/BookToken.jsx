@@ -90,9 +90,7 @@ export default function BookToken({open, onClose, counterId}) {
             </AlertDialogTitle>
 
             <AlertDialogDescription className="text-gray-600 text-sm mt-2 leading-relaxed">
-              You are about to book token for the
-              <span className="font-semibold text-purple-600"> Cash Withdrawal </span>
-              service.
+              You are about to book token 
               <br/>
               Please confirm to continue.
             </AlertDialogDescription>

@@ -141,7 +141,7 @@ const CardUser = () => {
                   disabled={!selectedCity}
                   options={branches}
                   getOptionLabel={(option) => option.name || ""}
-                  onChange={(event, newValue) => setSelectedBranch(newValue.id)}
+                  onChange={(event, newValue) => setSelectedBranch(newValue?.id)}
                   renderInput={(params) => <TextField {...params} label="Search Target Branch" variant="outlined" />}
                 />
               </Grid>

@@ -55,7 +55,6 @@ class TokenController extends Controller
             'counter_id' => $request->counter_id,
         ]);
 
-
         return response()->json([
             'status' => true,
             'token' => $token
@@ -110,15 +109,15 @@ class TokenController extends Controller
         $token->redirect_reason = $request->redirect_reason;
         $token->save();
 
-        $manager->user->notify(new WebPushNotification(
-            "New Redirect",
-            "Token has been redirected from counter no " . $counter->number,
-        ));
+        // $manager->user->notify(new WebPushNotification(
+        //     "New Redirect",
+        //     "Token has been redirected from counter no " . $counter->number,
+        // ));
 
-        $user->notify(new WebPushNotification(
-            $user->first_name . ' ' . $user->last_name,
-            "Your token is in redirect process"
-        ));
+        // $user->notify(new WebPushNotification(
+        //     $user->first_name . ' ' . $user->last_name,
+        //     "Your token is in redirect process"
+        // ));
 
         return response()->json([
             'status' => true,
@@ -143,10 +142,10 @@ class TokenController extends Controller
         $token->save();
 
 
-        $user->notify(new WebPushNotification(
-            $user->first_name . ' ' . $user->last_name,
-            "You have been Re-Assigned to counter no " . $counter->number,
-        ));
+        // $user->notify(new WebPushNotification(
+        //     $user->first_name . ' ' . $user->last_name,
+        //     "You have been Re-Assigned to counter no " . $counter->number,
+        // ));
 
 
         return response()->json([

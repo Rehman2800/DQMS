@@ -188,11 +188,27 @@ class EmployeeController extends Controller
 
     public function assignBranch(string $id, string $branchId): JsonResponse
     {
-        $manager = Employee::find($id);
+        $employee = Employee::find($id);
         $branch = Branch::find($branchId);
 
-        $manager->branch_id = $branchId;
-        $manager->save();
+        $employee->branch_id = $branchId;
+        
+
+        if ($employee->role === 'service_agent' && $employee->counter_id) {
+
+                $counter = Counter::findOrFail($employee->counter_id);
+
+                if ($counter) {
+                $counter->status = 'inactive';
+                $counter->save();
+
+                $employee->counter_id = null;
+                $employee->save();
+                }
+                
+            }
+
+            $employee->save();
 
         return response()->json([
             'message' => 'Branch Assigned successfully',
@@ -223,6 +239,7 @@ class EmployeeController extends Controller
                 $counter->save();
 
                 $employee->counter_id = null;
+                $employee->save();
             }
 
             $employee->save();

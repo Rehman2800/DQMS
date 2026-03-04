@@ -195,7 +195,7 @@ const WorkPanel = () => {
     },
     {
       title: 'Estimated Time',
-      value: '1h 40min',
+      value: '-',
       icon: Layers,
       color: 'from-emerald-500 to-teal-600'
     }
@@ -205,7 +205,7 @@ const WorkPanel = () => {
   const customer = {
     name: 'Ali',
     service: 'Currency Exchange',
-    avgTime: '5m',
+    avgTime: '-',
     currentToken: 33,
     serviceTime: '2:40s'
   }

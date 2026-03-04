@@ -19,7 +19,7 @@ export default function ModernTokenCard(counter) {
 
   const token = {
     number: 50,
-    estWait: '1h 40min',
+    estWait: '-',
     location: 'Main Hall',
     nowServing: 'Token 35'
   }

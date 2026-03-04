@@ -156,14 +156,14 @@ class DevelopmentData
         [
             "role" => "service_agent",
             "user_id" => 4,
-            "branch_id" => 1,
-            "counter_id" => 1,
+            // "branch_id" => 1,
+            // "counter_id" => 1,
         ],
         [
             "role" => "service_agent",
             "user_id" => 5,
-            "branch_id" => 1,
-            "counter_id" => 2,
+            // "branch_id" => 1,
+            // "counter_id" => 2,
         ],
         [
             "role" => "service_agent",
@@ -217,21 +217,21 @@ class DevelopmentData
             "name" => "Cash Withdraw",
             "Description" => "The Cash Withdraw Service enables customers to securely withdraw cash from their bank accounts at their convenience."
         ],
-        [
-            "code" => "Sr-102",
-            "name" => "Currency Exchange",
-            "Description" => "The Currency Exchange Service allows customers to safely convert one currency to another at competitive rates."
-        ],
-        [
-            "code" => "Sr-103",
-            "name" => "Utility Bills",
-            "Description" => "The Utility Bills Service helps customers conveniently pay their utility bills, such as electricity, water, and gas, directly from their accounts."
-        ],
-        [
-            "code" => "Sr-104",
-            "name" => "Remittance",
-            "Description" => "The Remittance Service enables customers to securely send money to friends or family, both locally and internationally."
-        ],
+        // [
+        //     "code" => "Sr-102",
+        //     "name" => "Currency Exchange",
+        //     "Description" => "The Currency Exchange Service allows customers to safely convert one currency to another at competitive rates."
+        // ],
+        // [
+        //     "code" => "Sr-103",
+        //     "name" => "Utility Bills",
+        //     "Description" => "The Utility Bills Service helps customers conveniently pay their utility bills, such as electricity, water, and gas, directly from their accounts."
+        // ],
+        // [
+        //     "code" => "Sr-104",
+        //     "name" => "Remittance",
+        //     "Description" => "The Remittance Service enables customers to securely send money to friends or family, both locally and internationally."
+        // ],
     ];
 
     public static array $COUNTERS = [
@@ -257,43 +257,43 @@ class DevelopmentData
         ],
     ];
 
-    public static array $TOKENS = [
-        [
-            'number' => 1,
-            'status' => 'waiting',
-            'user_id' => 8,
-            'service_id' => 1,
-            'counter_id' => 1,
-            'branch_id' => 1,
+    // public static array $TOKENS = [
+    //     [
+    //         'number' => 1,
+    //         'status' => 'waiting',
+    //         'user_id' => 8,
+    //         'service_id' => 1,
+    //         'counter_id' => 1,
+    //         'branch_id' => 1,
 
-        ],
-        [
-            'number' => 2,
-            'status' => 'waiting',
-            'user_id' => 9,
-            'service_id' => 2,
-            'counter_id' => 1,
-            'branch_id' => 1,
+    //     ],
+    //     [
+    //         'number' => 2,
+    //         'status' => 'waiting',
+    //         'user_id' => 9,
+    //         'service_id' => 2,
+    //         'counter_id' => 1,
+    //         'branch_id' => 1,
 
-        ],
-        [
-            'number' => 3,
-            'status' => 'waiting',
-            'user_id' => 10,
-            'service_id' => 1,
-            'counter_id' => 1,
-            'branch_id' => 1,
-        ],
+    //     ],
+    //     [
+    //         'number' => 3,
+    //         'status' => 'waiting',
+    //         'user_id' => 10,
+    //         'service_id' => 1,
+    //         'counter_id' => 1,
+    //         'branch_id' => 1,
+    //     ],
 
-        [
-            'number' => 4,
-            'status' => 'waiting',
-            'user_id' => 11,
-            'service_id' => 1,
-            'counter_id' => 1,
-            'branch_id' => 1,
-        ]
-    ];
+    //     [
+    //         'number' => 4,
+    //         'status' => 'waiting',
+    //         'user_id' => 11,
+    //         'service_id' => 1,
+    //         'counter_id' => 1,
+    //         'branch_id' => 1,
+    //     ]
+    // ];
 
     public static array $BRANCH_SERVICE = [
         [
@@ -308,36 +308,36 @@ class DevelopmentData
             "status" => 'active',
             "avg_wait_time" => 10
         ],
-        [
-            "branch_id" => 1,
-            "service_id" => 3,
-            "status" => 'active',
-            "avg_wait_time" => 10
-        ],
-        [
-            "branch_id" => 1,
-            "service_id" => 4,
-            "status" => 'active',
-            "avg_wait_time" => 10
-        ],
+        // [
+        //     "branch_id" => 1,
+        //     "service_id" => 3,
+        //     "status" => 'active',
+        //     "avg_wait_time" => 10
+        // ],
+        // [
+        //     "branch_id" => 1,
+        //     "service_id" => 4,
+        //     "status" => 'active',
+        //     "avg_wait_time" => 10
+        // ],
         [
             "branch_id" => 2,
             "service_id" => 1,
             "status" => 'active',
             "avg_wait_time" => 10
         ],
-        [
-            "branch_id" => 2,
-            "service_id" => 3,
-            "status" => 'active',
-            "avg_wait_time" => 10
-        ],
-        [
-            "branch_id" => 2,
-            "service_id" => 5,
-            "status" => 'active',
-            "avg_wait_time" => 10
-        ],
+        // [
+        //     "branch_id" => 2,
+        //     "service_id" => 3,
+        //     "status" => 'active',
+        //     "avg_wait_time" => 10
+        // ],
+        // [
+        //     "branch_id" => 2,
+        //     "service_id" => 5,
+        //     "status" => 'active',
+        //     "avg_wait_time" => 10
+        // ],
     ];
 
     public static array $COUNTER_SERVICE = [
@@ -353,29 +353,29 @@ class DevelopmentData
             "service_status" => "active",
             'est_wait_time' => '10'
         ],
-        [
-            "service_id" => 3,
-            "counter_id" => 2,
-            "service_status" => "active",
-            'est_wait_time' => '10'
-        ],
+        // [
+        //     "service_id" => 3,
+        //     "counter_id" => 2,
+        //     "service_status" => "active",
+        //     'est_wait_time' => '10'
+        // ],
         [
             "service_id" => 2,
             "counter_id" => 2,
             "service_status" => "active",
             'est_wait_time' => '10'
         ],
-        [
-            "service_id" => 4,
-            "counter_id" => 3,
-            "service_status" => "active",
-            'est_wait_time' => '10'
-        ],
-        [
-            "service_id" => 5,
-            "counter_id" => 4,
-            "service_status" => "active",
-            'est_wait_time' => '10'
-        ],
+        // [
+        //     "service_id" => 4,
+        //     "counter_id" => 3,
+        //     "service_status" => "active",
+        //     'est_wait_time' => '10'
+        // ],
+        // [
+        //     "service_id" => 5,
+        //     "counter_id" => 4,
+        //     "service_status" => "active",
+        //     'est_wait_time' => '10'
+        // ],
     ];
 }

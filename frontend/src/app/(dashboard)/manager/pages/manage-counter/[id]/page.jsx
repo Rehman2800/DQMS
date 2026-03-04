@@ -213,7 +213,7 @@ const ManageCounterPage = () => {
               </td>
 
               <td className="p-4 text-center text-gray-700">
-                {service?.pivot?.est_wait_time}
+                {'-'}
               </td>
 
               <td className="p-4 text-center">

@@ -183,8 +183,8 @@ const ServiceAgentDashboard = () => {
         {/* TOP KPI STATS */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            {label: 'Tokens Today', val: data?.token?.total, icon: Ticket, color: 'text-blue-600', bg: 'bg-blue-50'},
-            {label: 'Avg Wait', val: '14m', icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50'},
+            {label: 'Active Tokens', val: data?.token?.total, icon: Ticket, color: 'text-blue-600', bg: 'bg-blue-50'},
+            {label: 'Avg Wait', val: '-', icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50'},
             {
               label: 'Completed',
               val: data?.token?.completed,

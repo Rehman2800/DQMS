@@ -115,18 +115,18 @@ const Page = () => {
       {/* === Header Section === */}
       <div className="text-center mb-12">
         <h1 className="text-4xl font-bold text-gray-800 mb-2 tracking-tight">
-          Manage Managers
+          Manage Service Agents
         </h1>
         <p className="text-gray-500">
-          Oversee, assign, and manage branch administrators efficiently
+          Oversee, assign, and manage counters efficiently
         </p>
       </div>
 
       {/* === Summary Cards === */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-        <CustomCard color="blue" heading="Total Managers" icon={Building2} number={totalAgents}/>
-        <CustomCard color="green" heading="Active Managers" icon={Cog} number={activeAgents}/>
-        <CustomCard color="red" heading="Inactive Managers" icon={Activity} number={inActiveAgents}/>
+        <CustomCard color="blue" heading="Total Agents" icon={Building2} number={totalAgents}/>
+        <CustomCard color="green" heading="Active Agents" icon={Cog} number={activeAgents}/>
+        <CustomCard color="red" heading="Inactive Agents" icon={Activity} number={inActiveAgents}/>
         {/* <CustomCard color="gray" heading="Archived Managers" icon={ShieldX} number={archivedManagers} /> */}
       </div>
 
@@ -140,7 +140,7 @@ const Page = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             type="text"
-            placeholder="Search branch admins..."
+            placeholder="Search agent..."
             className="w-72 h-11 rounded-xl border border-gray-300 bg-gray-50 pl-10 pr-4 text-gray-700 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all duration-200"
           />
         </div>
@@ -149,7 +149,7 @@ const Page = () => {
       {/* === Table Section === */}
       <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
         <h2 className="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
-          <Cog size={22} className="text-blue-600"/> List of Managers </h2>
+          <Cog size={22} className="text-blue-600"/> List of Service Agent </h2>
 
         <Card
           className="w-full rounded-2xl shadow-lg border border-gray-100 backdrop-blur-sm bg-white/70 overflow-hidden transition-all duration-300"
